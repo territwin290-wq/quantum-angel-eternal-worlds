@@ -1,0 +1,17 @@
+name = "quantum-link-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-05"
+
+[vars]
+SERVICE_STAGE = "development"
+
+[[durable_objects.bindings]]
+name = "CALL_ROOMS"
+class_name = "CallRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CallRoom"]
+
+# Add a production ALLOWED_ORIGIN and secrets using Wrangler after creating
+# the Cloudflare account. Never commit API secrets or TURN credentials.
