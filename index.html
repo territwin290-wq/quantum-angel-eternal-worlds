@@ -253,7 +253,6 @@ function renderAbilities(){
  card.append(h,para,count,bar);$("abilityCards").appendChild(card);
  });
 }
-}
 function gainAbility(which,amount,message){
  const key=which==="devourer"?"devourerXP":"sageXP";
  character[key]=(character[key]||0)+amount;
