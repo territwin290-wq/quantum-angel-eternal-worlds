@@ -135,6 +135,11 @@ function renderAbilities(){
  const d=devNames[character.devourerStage],g=sageNames[character.sageStage];
  const pct=x=>Math.min(100,(x%3)/3*100);
  $("abilityCards").innerHTML="";
+ const starter=document.createElement("div");starter.className="ability-card";
+ const starterTitle=document.createElement("h4");starterTitle.textContent="Chosen starting abilities";
+ const starterText=document.createElement("p");starterText.className="note";
+ starterText.textContent=character.gifts.length?character.gifts.join(" · "):"No starting gifts recorded";
+ starter.append(starterTitle,starterText);$("abilityCards").appendChild(starter);
  const pathCards=[["Devourer Path",d,character.devourerXP,pct(character.devourerXP),"Consumes eligible discoveries to analyze and assimilate traits."],["Sage Path",g,character.sageXP,pct(character.sageXP),"Analyzes patterns, reveals clues and helps formulate new techniques."]];
  const giftDescriptions=Object.fromEntries(gifts);
  character.gifts.forEach(gift=>pathCards.push(["Starting Gift",gift,"Unlocked",100,giftDescriptions[gift]||"A unique gift on your personal path."]));
