@@ -17,7 +17,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: APP_ORIGIN
-        value: https://territwin290-wq.github.io
+        value: https://quantum-link-api.onrender.com
       - key: API_PUBLIC_URL
         value: https://quantum-link-api.onrender.com
       - key: DATABASE_URL
