@@ -57,7 +57,7 @@ function cookieOptions() {
 }
 function baseUrl() { return (APP_ORIGIN || "http://localhost:4173").replace(/\/$/, ""); }
 async function sendActionEmail(to, subject, action, token) {
-  const url = action === "verify" ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token) : baseUrl() + "/quantum-link/reset-password/?token=" + encodeURIComponent(token);
+  const url = action === "verify" ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token) : baseUrl() + "/reset-password/?token=" + encodeURIComponent(token);
   if (!transporter) {
     if (production) throw new Error("Email delivery is not configured.");
     console.info("[DEV ONLY] " + subject + ": " + url);
