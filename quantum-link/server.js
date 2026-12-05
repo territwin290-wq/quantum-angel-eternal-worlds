@@ -77,19 +77,6 @@ function cookieOptions() {
   return { httpOnly: true, secure: production, sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400000 };
 }
 function baseUrl() { return (APP_ORIGIN || "http://localhost:4173").replace(/\/$/, ""); }
-async function sendActionEmail(to, subject, action, token) {
-  const url = action === "verify" ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token) : baseUrl() + "/reset-password/?token=" + encodeURIComponent(token);
-  if (!transporter) {
-    if (production) throw new Error("Email delivery is not configured.");
-    console.info("[DEV ONLY] " + subject + ": " + url);
-    return;
-  }
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to, subject,
-    text: "Use this one-time link to continue: " + url + "\nIf you did not request this, you can ignore this email."
-  });
-}
 async function createEmailToken(userId, purpose) {
   const token = randomToken();
   await pool.query("INSERT INTO quantum_email_tokens(user_id, token_hash, purpose, expires_at) VALUES($1,$2,$3,NOW() + INTERVAL '30 minutes')", [userId, digest(token), purpose]);
