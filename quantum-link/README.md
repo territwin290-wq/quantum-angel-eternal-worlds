@@ -27,7 +27,8 @@ This is **source code only**. It is not deployed, does not yet have a production
 3. Install dependencies: `npm install`.
 4. Configure environment variables:
    - `DATABASE_URL`
-   - `APP_ORIGIN` (for example `http://localhost:4173`)
+   - `APP_ORIGIN` (exact browser app origin, for example `http://localhost:4173`)
+   - `API_PUBLIC_URL` (public API origin, for example `https://api.quantum.link`)
    - `PORT` (optional, defaults to 3000)
    - `NODE_ENV` (use `development` locally)
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
@@ -57,7 +58,7 @@ Passwords must be 12–128 characters. Usernames are 3–24 letters, numbers or 
 - Add MFA/passkeys, device/session management, account deletion/export and abuse reporting.
 - Add CSRF protection appropriate to the final app/API origin topology.
 - Review privacy policy, terms, retention and Canadian privacy requirements.
-- Deploy behind HTTPS and test rate limits, email flows, session revocation and recovery.
+- Deploy behind HTTPS and test rate limits, email flows, session revocation and recovery. Prefer app/API subdomains under the same registrable domain so secure cookies work reliably; configure `APP_ORIGIN` and `API_PUBLIC_URL` exactly.
 - Do not put database, SMTP or signing secrets in the browser, Git repository or game client.
 
 QUANTUM LINK should use reviewed standards and libraries for cryptography. Do not invent a custom encryption protocol.
