@@ -1,0 +1,29 @@
+name: QUANTUM LINK checks
+
+on:
+  push:
+    paths:
+      - "quantum-link/**"
+      - "render.yaml"
+      - ".github/workflows/quantum-link-ci.yml"
+  pull_request:
+    paths:
+      - "quantum-link/**"
+      - "render.yaml"
+      - ".github/workflows/quantum-link-ci.yml"
+
+jobs:
+  syntax-and-package-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantum-link
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: quantum-link/package-lock.json
+      - run: npm install
+      - run: npm run check
