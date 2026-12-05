@@ -37,7 +37,9 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 #sceneMessage{padding:10px 14px;color:#c7d9f5;background:#0a1325;min-height:44px}
 @media(min-width:700px){.game-controls{justify-content:center;gap:40px}}
 .mina-sanctuary{margin-top:16px;padding:18px;border:1px solid #a994ed;border-radius:16px;background:radial-gradient(circle at 50% 0,#554b8b88,#101a35 70%);text-align:center}.mina-aura{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#fff4c9 0 12%,#b9a7ff 35%,#6559a8 65%,#20294c 100%);box-shadow:0 0 24px #bca5ff99,0 0 55px #8cecff44}.mina-sanctuary h3{color:#e4d8ff;margin-bottom:6px}.mina-quote{max-width:650px;margin:10px auto;color:#edf0ff}.mina-title{color:#8cecff;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
-.mina-heaven{margin:16px 0;padding:20px;border:1px solid #b9a7ff;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#8173c977,#1a2445 48%,#0b1429);text-align:center;position:relative;overflow:hidden}.mina-heaven:before{content:"✦  ✧       ✦       ·       ✧  ✦";display:block;color:#f5e7b1;letter-spacing:.6em;margin-bottom:10px}.heaven-throne{font-size:3rem;filter:drop-shadow(0 0 18px #d8c5ff);margin:4px}.mina-phone{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid #6e80b3;border-radius:14px;background:linear-gradient(120deg,#182747,#24204a);margin:14px 0}.phone-screen{flex:1;min-width:210px;padding:12px;border-radius:12px;background:#080f20;border:1px solid #52658f}.phone-message{min-height:54px;color:#e8e2ff}.phone-actions{display:flex;gap:8px;flex-wrap:wrap}.divine-message{padding:10px;margin:8px 0;border-left:3px solid #bca5ff;background:#111b35;border-radius:8px;text-align:left}..world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
+.mina-heaven{margin:16px 0;padding:20px;border:1px solid #b9a7ff;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#8173c977,#1a2445 48%,#0b1429);text-align:center;position:relative;overflow:hidden}.mina-heaven:before{content:"✦  ✧       ✦       ·       ✧  ✦";display:block;color:#f5e7b1;letter-spacing:.6em;margin-bottom:10px}.heaven-throne{font-size:3rem;filter:drop-shadow(0 0 18px #d8c5ff);margin:4px}.mina-phone{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid #6e80b3;border-radius:14px;background:linear-gradient(120deg,#182747,#24204a);margin:14px 0}.phone-screen{flex:1;min-width:210px;padding:12px;border-radius:12px;background:#080f20;border:1px solid #52658f}.phone-message{min-height:54px;color:#e8e2ff}.phone-actions{display:flex;gap:8px;flex-wrap:wrap}.divine-message{padding:10px;margin:8px 0;border-left:3px solid #bca5ff;background:#111b35;border-radius:8px;text-align:left}
+.phone-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:12px 0}.phone-app{padding:12px;border:1px solid #52658f;border-radius:13px;background:#111d38;text-align:left}.phone-app strong{display:block;color:#f5d78a}.phone-app small{color:#aab8d3}.browser-shell{margin-top:14px;padding:14px;border:1px solid #52658f;border-radius:14px;background:#080f20}.browser-bar{display:flex;gap:8px;flex-wrap:wrap}.browser-bar input{flex:1;min-width:160px}.browser-shortcuts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.browser-shortcuts button{padding:8px 10px;font-size:.88rem}.browser-note{font-size:.82rem;color:#aab8d3}.browser-bookmarks{display:flex;gap:7px;flex-wrap:wrap}.browser-bookmarks button{font-size:.82rem;padding:7px 9px}.phone-future{border:1px dashed #7182aa;padding:12px;border-radius:12px;margin-top:12px;color:#c5d2ee}
+..world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
 .world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
 .world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
 </style>
@@ -120,6 +122,22 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div style="font-size:2rem">📱</div><div class="phone-screen"><div class="mina-title">DIVINE LINE · MINA</div><div class="phone-message" id="minaPhoneMessage">No new messages. Your divine connection is ready.</div><div id="minaMessageLog"></div></div>
 <div class="phone-actions"><button id="openDivinePhone" class="primary">Open phone</button><button id="callMina">Call Mina</button><button id="messageMina">Message Mina</button></div>
 </div>
+<div class="phone-apps">
+<button class="phone-app" id="launchBrowser"><span style="font-size:1.6rem">🌐</span><strong>Internet Browser</strong><small>Search the web and open websites</small></button>
+<button class="phone-app" id="showContacts"><span style="font-size:1.6rem">👥</span><strong>Contacts</strong><small>In-game contacts prototype</small></button>
+<button class="phone-app" id="showCallPlan"><span style="font-size:1.6rem">📞</span><strong>Calling</strong><small>Real calls are a future upgrade</small></button>
+</div>
+<div id="browserPanel" class="browser-shell hidden">
+<h4>🌐 Divine Browser</h4>
+<p class="browser-note">Search with DuckDuckGo or enter a website address. Pages open in your device's real browser, so normal internet security and sign-in protections remain in place.</p>
+<div class="browser-bar"><input id="browserAddress" type="text" placeholder="Search the web or enter a website (example.com)" autocomplete="url"><button class="primary" id="browserGo">Go</button></div>
+<div class="browser-shortcuts"><button data-browser-url="https://duckduckgo.com">DuckDuckGo</button><button data-browser-url="https://www.wikipedia.org">Wikipedia</button><button data-browser-url="https://www.youtube.com">YouTube</button><button data-browser-url="https://www.google.com">Google</button></div>
+<div class="actions"><button id="browserBookmark">☆ Save bookmark</button><button id="browserOpenLast">Open last page</button></div>
+<h4>Saved bookmarks</h4><div class="browser-bookmarks" id="browserBookmarks"><span class="browser-note">No bookmarks saved yet.</span></div>
+<p class="browser-note" id="browserStatus" role="status">Your browser is ready.</p>
+</div>
+<div id="contactsPanel" class="phone-future hidden"><strong>👥 Contacts</strong><p>Contact cards and in-game player messaging are planned here. Real-world contacts will only be added with the player's explicit permission.</p></div>
+<div id="callingPanel" class="phone-future hidden"><strong>📞 Real-world calling: future milestone</strong><p>Real calls will require a secure calling provider, account verification, microphone permission, consent from participants and applicable regional support. This prototype does not place real calls or access your phone contacts.</p></div>
 <div id="divinePhonePanel" class="ability-panel hidden"><h4>📱 Divine Phone</h4><p class="note">A private in-game connection to Mina. She can send story guidance, invitations and world alerts.</p><div class="cards"><button class="choice" data-mina-topic="guidance"><strong>Ask for guidance</strong><small>Ask Mina about your path.</small></button><button class="choice" data-mina-topic="world"><strong>Ask about this world</strong><small>Hear what she senses beyond the horizon.</small></button><button class="choice" data-mina-topic="memory"><strong>Talk about your first life</strong><small>Reflect on the memories you carried forward.</small></button></div><p class="status" id="minaPhoneStatus" role="status"></p></div>
 <div class="ability-panel">
 <h3>✧ Living Ability Codex</h3>
@@ -306,6 +324,29 @@ $("endFirstLife").onclick=()=>{
  };
 };
 $("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+function openRealBrowser(raw){
+ let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";return;}
+ let url;
+ try{
+  if(/^https?:\/\//i.test(value)){url=new URL(value);}
+  else if(/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value)){url=new URL("https://"+value);}
+  else{url=new URL("https://duckduckgo.com/");url.searchParams.set("q",value);}
+  if(!["http:","https:"].includes(url.protocol))throw new Error("Only web addresses are supported.");
+ }catch(e){$("browserStatus").textContent="That address could not be opened. Try a search phrase or a valid website.";return;}
+ const opened=window.open(url.href,"_blank","noopener,noreferrer");
+ $("browserStatus").textContent=opened===null?"Your browser blocked the new tab. Allow pop-ups for this game, then try again.":"Opened "+url.hostname+" in your device browser.";
+ localStorage.setItem("eternalWorldsLastUrl",url.href);
+}
+$("launchBrowser").onclick=()=>{$("browserPanel").classList.toggle("hidden");$("browserPanel").scrollIntoView({behavior:"smooth",block:"nearest"});};
+$("browserGo").onclick=()=>openRealBrowser($("browserAddress").value);
+$("browserAddress").addEventListener("keydown",e=>{if(e.key==="Enter")openRealBrowser($("browserAddress").value);});
+document.querySelectorAll("[data-browser-url]").forEach(b=>b.onclick=()=>{ $("browserAddress").value=b.dataset.browserUrl;openRealBrowser(b.dataset.browserUrl);});
+$("browserOpenLast").onclick=()=>{const last=localStorage.getItem("eternalWorldsLastUrl");if(last)openRealBrowser(last);else $("browserStatus").textContent="You have not opened a page yet.";};
+$("browserBookmark").onclick=()=>{let value=$("browserAddress").value.trim();if(!value){$("browserStatus").textContent="Enter a website address before bookmarking.";return;}let url;try{url=/^https?:\/\//i.test(value)?new URL(value):new URL("https://"+value);}catch(e){$("browserStatus").textContent="Enter a valid website address to bookmark.";return;}if(!["http:","https:"].includes(url.protocol)){ $("browserStatus").textContent="Only web addresses can be bookmarked.";return;}let list=JSON.parse(localStorage.getItem("eternalWorldsBookmarks")||"[]");if(!list.includes(url.href))list.unshift(url.href);localStorage.setItem("eternalWorldsBookmarks",JSON.stringify(list.slice(0,12)));renderBrowserBookmarks();$("browserStatus").textContent="Bookmark saved on this device.";};
+function renderBrowserBookmarks(){const box=$("browserBookmarks");if(!box)return;box.innerHTML="";const list=JSON.parse(localStorage.getItem("eternalWorldsBookmarks")||"[]");if(!list.length){box.textContent="No bookmarks saved yet.";return;}list.forEach(url=>{const b=document.createElement("button");b.textContent=new URL(url).hostname;b.onclick=()=>{ $("browserAddress").value=url;openRealBrowser(url);};box.appendChild(b);});}
+renderBrowserBookmarks();
+$("showContacts").onclick=()=>{$("contactsPanel").classList.toggle("hidden");$("callingPanel").classList.add("hidden");};
+$("showCallPlan").onclick=()=>{$("callingPanel").classList.toggle("hidden");$("contactsPanel").classList.add("hidden");};
 function minaNotify(message){const box=$("minaPhoneMessage"),log=$("minaMessageLog");box.textContent=message;const entry=document.createElement("div");entry.className="divine-message";entry.textContent="Mina: "+message;log.prepend(entry);const history=JSON.parse(localStorage.getItem("eternalWorldsMinaMessages")||"[]");history.unshift({message,at:new Date().toISOString()});localStorage.setItem("eternalWorldsMinaMessages",JSON.stringify(history.slice(0,20)));}
 $("visitMinaHeaven").onclick=()=>{$("minaHeavenVisit").classList.remove("hidden");$("minaHeavenDialogue").textContent=character&&character.firstLife?"Welcome back, "+character.name+". I still remember the first life that brought you to my gate.":"Welcome, traveler. Every world has a story, and yours is only beginning.";};
 $("leaveMinaHeaven").onclick=()=>$("minaHeavenVisit").classList.add("hidden");
