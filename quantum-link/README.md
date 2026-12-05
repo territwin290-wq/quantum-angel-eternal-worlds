@@ -1,41 +1,51 @@
-# QUANTUM LINK API foundation
+# QUANTUM LINK identity service
 
-This folder contains the first backend foundation for a standalone QUANTUM LINK service.
+This folder contains the first deployable identity-service foundation for QUANTUM LINK.
 
-## Current scope
+## Included
 
 - QUANTUM ID registration with unique usernames and email addresses
 - Argon2id password hashing
-- Email verification tokens
-- Sign-in with opaque, hashed server-side sessions in HttpOnly cookies
-- Sign-out, account lookup and password-reset flow
-- Rate limits on authentication endpoints
-- PostgreSQL schema and basic security headers
+- Single-use email verification and password-reset tokens (stored as SHA-256 digests)
+- Opaque server-side sessions in HttpOnly cookies
+- Sign-in, sign-out, current-account lookup and password recovery
+- Authentication rate limits, security headers and origin checks
+- PostgreSQL schema and migration runner
+- Same-origin web portal for registration, login and password recovery
+- Render deployment blueprint
 
-This is **source code only**. It is not deployed, does not yet have a production database or SMTP credentials, and does not yet provide messaging, voice/video calling, SMS or mobile carrier connectivity.
+This is an early identity service. It does not yet provide messaging, voice/video calling, SMS, phone numbers or mobile carrier connectivity. The free Render blueprint is suitable for a temporary prototype only, not production accounts or sensitive long-term data. Free services can sleep and free database storage has lifecycle limits. Use a paid, backed-up database and production hosting before inviting real users.
 
-## Requirements
+## Deploy a prototype on Render
 
-- Node.js 20+
-- PostgreSQL 14+
-- SMTP account for verification and password-reset emails
+1. Push this repository to GitHub (the blueprint is `quantum-link/render.yaml`).
+2. Sign in to Render and choose **New → Blueprint**.
+3. Select `territwin290-wq/quantum-angel-eternal-worlds` and review the services before applying.
+4. Render will provision the web service and a free PostgreSQL database for prototype testing.
+5. In the `quantum-link-api` service environment, supply the SMTP values:
+   - `SMTP_HOST`
+   - `SMTP_USER`
+   - `SMTP_PASS`
+   - `SMTP_FROM`
+   The blueprint sets port 587. Use a mail provider account/domain you control. Never put these values in GitHub files or the browser.
+6. Wait for the deployment and database migration to complete.
+7. Open `https://quantum-link-api.onrender.com/api/health`. A healthy service returns JSON with `status: "ok"`.
+8. Open `https://quantum-link-api.onrender.com` to use the registration and sign-in portal.
+
+The blueprint uses a same-origin portal and API so the secure session cookie is first-party. If the service name or Render URL is changed, update `APP_ORIGIN` and `API_PUBLIC_URL` to the exact deployed origin and redeploy.
 
 ## Local setup
 
-1. Create a PostgreSQL database.
-2. Apply the schema: `psql "$DATABASE_URL" -f schema.sql`.
-3. Install dependencies: `npm install`.
-4. Configure environment variables:
-   - `DATABASE_URL`
-   - `APP_ORIGIN` (exact browser app origin, for example `http://localhost:4173`)
-   - `API_PUBLIC_URL` (public API origin, for example `https://api.quantum.link`)
-   - `PORT` (optional, defaults to 3000)
-   - `NODE_ENV` (use `development` locally)
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
-   - `SMTP_SECURE=true` when using implicit TLS
-5. Start with `npm start`.
+Requirements: Node.js 20+ and PostgreSQL 14+.
 
-In development, if SMTP is not configured, verification/reset links are printed to the server console for local testing only. Production startup deliberately refuses to run without SMTP and APP_ORIGIN.
+1. Create a PostgreSQL database.
+2. Copy `.env.example` to `.env` and fill in local values.
+3. Run `npm install`.
+4. Run `npm run db:migrate`.
+5. Run `npm run check`.
+6. Run `npm start` and open `http://localhost:3000`.
+
+In development, when SMTP is not configured, verification and reset links are printed to the server console for local testing only. Production startup refuses to run without SMTP and `APP_ORIGIN`.
 
 ## API
 
@@ -48,17 +58,15 @@ In development, if SMTP is not configured, verification/reset links are printed 
 - `POST /api/auth/forgot-password` with `{ "email" }`
 - `POST /api/auth/reset-password` with `{ "token", "password" }`
 
-Passwords must be 12–128 characters. Usernames are 3–24 letters, numbers or underscores. Verification and reset tokens expire after 30 minutes and are stored only as SHA-256 digests. Session tokens are random, stored as digests and expire after 30 days.
+Passwords must be 12–128 characters. Usernames are 3–24 letters, numbers or underscores. Verification and reset tokens expire after 30 minutes. Session tokens expire after 30 days. Password reset revokes all existing sessions.
 
-## Production gates before public launch
+## Before public launch
 
-- Run dependency and security audits; add automated integration tests.
-- Configure managed PostgreSQL backups, monitoring and alerting.
-- Configure verified SMTP delivery, SPF, DKIM and DMARC.
-- Add MFA/passkeys, device/session management, account deletion/export and abuse reporting.
-- Add CSRF protection appropriate to the final app/API origin topology.
-- Review privacy policy, terms, retention and Canadian privacy requirements.
-- Deploy behind HTTPS and test rate limits, email flows, session revocation and recovery. Prefer app/API subdomains under the same registrable domain so secure cookies work reliably; configure `APP_ORIGIN` and `API_PUBLIC_URL` exactly.
-- Do not put database, SMTP or signing secrets in the browser, Git repository or game client.
-
-QUANTUM LINK should use reviewed standards and libraries for cryptography. Do not invent a custom encryption protocol.
+- Use paid managed hosting and database with backups, monitoring and alerting.
+- Configure a verified sending domain with SPF, DKIM and DMARC.
+- Add automated integration tests, MFA/passkeys, device/session management, account deletion/export and abuse reporting.
+- Add robust CSRF protection and review the final origin/cookie topology.
+- Complete a security review, privacy policy, terms, retention policy and Canadian privacy-law review.
+- Test email delivery, rate limits, verification, session revocation, account recovery, backups and restore.
+- Do not put database, SMTP or other secrets in the Git repository, browser or game client.
+- Use reviewed cryptographic standards and libraries. Do not invent a custom encryption protocol.
