@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b20"><title>QUANTUM LINK · Your identity</title>
+<style>
+:root{color-scheme:dark;--bg:#090b20;--panel:#141a39;--line:#35406f;--ink:#f5f6ff;--muted:#aab4d8;--cyan:#67e8f9;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#39316e,transparent 55%),var(--bg);color:var(--ink);font:15px system-ui,sans-serif}header{padding:20px max(18px,calc((100% - 980px)/2));border-bottom:1px solid #ffffff20;letter-spacing:.12em;font-weight:850}header span{color:var(--cyan)}main{max-width:980px;margin:40px auto;padding:0 18px}.hero h1{font-size:clamp(34px,7vw,58px);margin:10px 0;background:linear-gradient(90deg,#fff,var(--cyan),var(--violet));color:transparent;background-clip:text}.muted{color:var(--muted);line-height:1.65}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}.card{background:#141a39eF;border:1px solid var(--line);border-radius:18px;padding:22px}h2{margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin-top:12px}input{width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#090e25;color:white;font:inherit}button{margin-top:16px;border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(100deg,#6654c9,#197f9a);color:white;font-weight:750;font:inherit;cursor:pointer}.secondary{background:#29315d}.wide{width:100%}.status{min-height:26px;margin-top:12px;color:var(--cyan);font-size:13px;overflow-wrap:anywhere}.profile{display:none}.profile.show{display:block}.small{font-size:12px;color:var(--muted)}a{color:var(--cyan)}@media(max-width:700px){.layout{grid-template-columns:1fr}main{margin:25px auto}}
+</style></head><body>
+<header>QUANTUM <span>LINK</span> ∞</header><main>
+<section class="hero"><div class="small">QUANTUM ANGEL COMMUNICATIONS</div><h1>Your worlds.<br>Your people. One link.</h1><p class="muted">One QUANTUM ID for your future games, devices and communications. This is the live account-service interface when deployed. Keep your password private.</p></section>
+<div class="layout">
+<section class="card"><h2>Create your QUANTUM ID</h2><form id="register">
+<label>Username<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required autocomplete="username" placeholder="Your unique username"></label>
+<label>Email address<input name="email" type="email" maxlength="320" required autocomplete="email" placeholder="you@example.com"></label>
+<label>Password<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="At least 12 characters"></label>
+<button class="wide">Create account</button></form><div class="status" id="registerStatus" role="status"></div><p class="small">You'll need to verify your email before signing in.</p></section>
+<section class="card"><h2>Sign in</h2><form id="login">
+<label>Email address<input name="email" type="email" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="wide">Sign in securely</button></form><div class="status" id="loginStatus" role="status"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2 style="font-size:18px">Password recovery</h2><form id="forgot"><label>Account email<input name="email" type="email" required autocomplete="email"></label><button class="secondary">Send recovery link</button></form><div class="status" id="forgotStatus" role="status"></div></section>
+</div>
+<section class="card profile" id="profile" style="margin-top:16px"><h2>Your QUANTUM ID session</h2><p id="profileText" class="muted"></p><button id="logout" class="secondary">Sign out</button><div class="status" id="profileStatus"></div></section>
+<p class="small" style="margin-top:22px">QUANTUM LINK is an early service. Never share verification links or passwords. Account registration does not yet enable messaging, voice/video calls, SMS or mobile carrier service.</p>
+</main>
+<script>
+async function api(path,body){const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},credentials:'same-origin',body:body?JSON.stringify(body):undefined});const data=await r.json().catch(()=>({error:'Unexpected server response.'}));if(!r.ok)throw new Error(data.error||'Request failed.');return data}
+function status(id,message){document.getElementById(id).textContent=message}
+function values(form){return Object.fromEntries(new FormData(form).entries())}
+document.getElementById('register').addEventListener('submit',async e=>{e.preventDefault();status('registerStatus','Creating account…');try{const d=await api('/auth/register',values(e.currentTarget));status('registerStatus',d.message);e.currentTarget.reset()}catch(x){status('registerStatus',x.message)}});
+document.getElementById('login').addEventListener('submit',async e=>{e.preventDefault();status('loginStatus','Signing in…');try{const d=await api('/auth/login',values(e.currentTarget));status('loginStatus','Signed in successfully.');e.currentTarget.reset();showProfile(d.user)}catch(x){status('loginStatus',x.message)}});
+document.getElementById('forgot').addEventListener('submit',async e=>{e.preventDefault();status('forgotStatus','Sending request…');try{const d=await api('/auth/forgot-password',values(e.currentTarget));status('forgotStatus',d.message);e.currentTarget.reset()}catch(x){status('forgotStatus',x.message)}});
+function showProfile(u){document.getElementById('profile').classList.add('show');document.getElementById('profileText').textContent=u.username+' · '+u.email}
+document.getElementById('logout').addEventListener('click',async()=>{try{const d=await api('/auth/logout',{});status('profileStatus',d.message);document.getElementById('profile').classList.remove('show')}catch(e){status('profileStatus',e.message)}});
+(async()=>{try{const d=await api('/auth/me');showProfile(d.user)}catch(_){}})();
+</script></body></html>
