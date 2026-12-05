@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const express = require("express");
 const helmet = require("helmet");
+const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 const argon2 = require("argon2");
 const nodemailer = require("nodemailer");
@@ -12,6 +13,7 @@ const production = process.env.NODE_ENV === "production";
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const APP_ORIGIN = process.env.APP_ORIGIN;
+const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || "http://localhost:3000").replace(/\/$/, "");
 const COOKIE = "quantum_session";
 const SESSION_DAYS = 30;
 
@@ -22,6 +24,7 @@ if (production && !process.env.SMTP_HOST) throw new Error("SMTP must be configur
 app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
+app.use(cors({ origin: APP_ORIGIN || true, credentials: true }));
 app.use(express.json({ limit: "20kb" }));
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
@@ -54,7 +57,7 @@ function cookieOptions() {
 }
 function baseUrl() { return (APP_ORIGIN || "http://localhost:4173").replace(/\/$/, ""); }
 async function sendActionEmail(to, subject, action, token) {
-  const url = baseUrl() + "/quantum-link/" + action + "?token=" + encodeURIComponent(token);
+  const url = action === "verify" ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token) : baseUrl() + "/quantum-link/reset-password/?token=" + encodeURIComponent(token);
   if (!transporter) {
     if (production) throw new Error("Email delivery is not configured.");
     console.info("[DEV ONLY] " + subject + ": " + url);
