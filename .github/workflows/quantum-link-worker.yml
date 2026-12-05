@@ -1,0 +1,25 @@
+name: QUANTUM LINK Worker CI
+
+on:
+  pull_request:
+    paths:
+      - "quantum-link-worker/**"
+      - ".github/workflows/quantum-link-worker.yml"
+  push:
+    paths:
+      - "quantum-link-worker/**"
+      - ".github/workflows/quantum-link-worker.yml"
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantum-link-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run typecheck
