@@ -18,7 +18,14 @@ button.primary{background:linear-gradient(110deg,#8d6a2d,#6652a9);border-color:v
 button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:2px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.choice{display:block;text-align:left;min-height:100%;background:#0b142b;border-color:#34466d}.choice[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 20px #5de6ff22}
 .choice strong{display:block;color:var(--gold);margin-bottom:4px}.choice small{color:var(--muted)}
-.hidden{display:none!important}.status{color:var(--cyan);min-height:1.5em}.world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
+.hidden{display:none!important}
+.ability-panel{margin:16px 0;padding:16px;border:1px solid #52658f;border-radius:14px;background:#0a1329}
+.ability-card{padding:13px;border:1px solid #3c527e;border-radius:12px;background:#0c1831}
+.ability-card h4{margin:0 0 5px;color:var(--gold)}
+.progress{height:9px;border-radius:99px;background:#263653;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}
+.ability-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.status{color:var(--cyan);min-height:1.5em}.world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
 .world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
 .world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
 </style>
@@ -45,6 +52,17 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </section>
 <section class="panel hidden" id="game">
 <h2 id="welcome">Your journey begins</h2>
+<div class="ability-panel">
+<h3>✧ Living Ability Codex</h3>
+<p class="note">Your abilities learn from your actions. Practice, discoveries and mastery unlock new forms.</p>
+<div class="cards" id="abilityCards"></div>
+<div class="ability-actions">
+<button id="trainDevourer">Practice Devourer</button>
+<button id="trainSage">Train Sage</button>
+<button class="primary" id="evolveBtn">Attempt Evolution</button>
+</div>
+<p class="status" id="abilityStatus" role="status"></p>
+</div>
 <div class="world"><h3>First Light: The Infinity Frontier</h3><p>You awaken on a grassy rise overlooking a quiet valley. Far away, crystal peaks catch the dawn. A trail descends toward a small settlement, while an ancient archway hums with dormant Aetheris.</p><p id="worldEvent">The wind carries the sound of distant bells.</p></div>
 <h3 style="margin-top:18px">What will you do?</h3>
 <div class="cards">
@@ -82,7 +100,7 @@ const gifts=[
 ["Absolute Aegis","Manifest a defensive barrier that grows with mastery."],
 ["Chrono Perception","Sharpen awareness of motion and fleeting moments."],
 ["World Architect","Sense structures, materials and possibilities for creation."],
-["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."]
+["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."],\n["Sage Engine","A thinking companion that analyzes patterns, advises you and grows through study."]
 ];
 let selectedRace="Human",selectedGift="Devourer Core",character=null;
 function renderChoices(id,data,select){const root=document.getElementById(id);root.innerHTML="";data.forEach(([title,desc])=>{const b=document.createElement("button");b.className="choice";b.setAttribute("aria-pressed",String(title===select()));b.innerHTML="<strong></strong><small></small>";b.querySelector("strong").textContent=title;b.querySelector("small").textContent=desc;b.addEventListener("click",()=>{if(id==="races")selectedRace=title;else selectedGift=title;renderAll()});root.appendChild(b)})}
@@ -90,11 +108,50 @@ function renderAll(){renderChoices("races",races,()=>selectedRace);renderChoices
 renderAll();
 const $=id=>document.getElementById(id);
 $("beginBtn").onclick=()=>$("creator").scrollIntoView({behavior:"smooth"});
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGift,origin:$("origin").value,createdAt:new Date().toISOString()};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
-function enterWorld(){if(!character)return;$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your "+character.gift+" stirs quietly within you. The frontier awaits.";$("game").scrollIntoView({behavior:"smooth"})}
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGift,origin:$("origin").value,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+function enterWorld(){if(!character)return;character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your "+character.gift+" stirs quietly within you. The frontier awaits.";renderAbilities();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character)enterWorld();else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
-document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const messages={village:"You follow the trail. The villagers greet you cautiously, then ask for help investigating strange lights near the old well.",arch:"Runes shimmer across the stone. The arch responds to your presence, revealing a fragment of an unfamiliar map.",wilds:"Beyond the rise, luminous tracks cross the grass. Something small and curious watches from the edge of the trees.",meditate:"You steady your breathing. Your starting gift answers with a faint pulse. Practice has begun."};$("actionStatus").textContent=messages[b.dataset.action]});
-$("saveBtn").onclick=()=>{if(character){localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("actionStatus").textContent="Journey saved on this device."}};
+function renderAbilities(){
+ const devNames=["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"];
+ const sageNames=["Sage Engine","Grand Oracle","Infinite Strategist","Origin Intelligence"];
+ const d=devNames[character.devourerStage],g=sageNames[character.sageStage];
+ const pct=x=>Math.min(100,(x%3)/3*100);
+ $("abilityCards").innerHTML="";
+ [["Devourer Path",d,character.devourerXP,pct(character.devourerXP),"Consumes eligible discoveries to analyze and assimilate traits."],["Sage Path",g,character.sageXP,pct(character.sageXP),"Analyzes patterns, reveals clues and helps formulate new techniques."]].forEach(([path,name,x,p,desc])=>{
+ const card=document.createElement("div");card.className="ability-card";
+ const h=document.createElement("h4");h.textContent=path+" · "+name;
+ const para=document.createElement("p");para.className="note";para.textContent=desc;
+ const count=document.createElement("small");count.textContent="Mastery: "+x+" insight · Next evolution at "+((Math.floor(x/3)+1)*3)+" insight";
+ const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=p+"%";bar.appendChild(fill);
+ card.append(h,para,count,bar);$("abilityCards").appendChild(card);
+ });
+}
+function gainAbility(which,amount,message){
+ const key=which==="devourer"?"devourerXP":"sageXP";
+ character[key]=(character[key]||0)+amount;
+ $("abilityStatus").textContent=message+" ("+amount+" insight gained)";
+ renderAbilities();
+}
+$("trainDevourer").onclick=()=>gainAbility("devourer",1,"You study a discovered essence. The Devourer learns its pattern.");
+$("trainSage").onclick=()=>gainAbility("sage",1,"You examine the world and refine a new analysis.");
+$("evolveBtn").onclick=()=>{
+ const paths=[["devourerXP","devourerStage",["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"],"Devourer"],["sageXP","sageStage",["Sage Engine","Grand Oracle","Infinite Strategist","Origin Intelligence"],"Sage"]];
+ const ready=paths.filter(([xp,stage,names])=>character[stage]<3&&character[xp]>=((character[stage]+1)*3));
+ if(!ready.length){$("abilityStatus").textContent="No evolution is ready yet. Each path needs 3 more insight for its next form.";return}
+ const [xp,stage,names,label]=ready[0];character[stage]++;$("abilityStatus").textContent=label+" evolution awakened: "+names[character[stage]]+"!";
+ if(character[stage]===3&&label==="Devourer")character.traits.push("Assimilation mastery");
+ if(character[stage]===3&&label==="Sage")character.traits.push("Predictive analysis");
+ renderAbilities();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
+};
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{
+ const messages={village:"You follow the trail. The villagers greet you cautiously, then ask for help investigating strange lights near the old well.",arch:"Runes shimmer across the stone. The arch responds to your presence, revealing a fragment of an unfamiliar map.",wilds:"Beyond the rise, luminous tracks cross the grass. Something small and curious watches from the edge of the trees.",meditate:"You steady your breathing. Your starting gift answers with a faint pulse. Practice has begun."};
+ $("actionStatus").textContent=messages[b.dataset.action];
+ if(b.dataset.action==="wilds")gainAbility("devourer",1,"You discover an unusual creature essence.");
+ else if(b.dataset.action==="arch")gainAbility("sage",1,"The ancient runes reveal a pattern.");
+ else if(b.dataset.action==="village")gainAbility("sage",1,"A villager shares local knowledge.");
+ else {gainAbility("devourer",1,"Focused practice strengthens your core.");gainAbility("sage",1,"Focused practice sharpens your analysis.");}
+});
+$("saveBtn").onclick=()=>{if(character){localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("actionStatus").textContent="Journey and ability progress saved on this device."}};
 $("resetBtn").onclick=()=>{$("game").classList.add("hidden");$("creator").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
 </script>
 </body></html>
