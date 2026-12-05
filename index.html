@@ -63,6 +63,18 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </div>
 <p class="status" id="abilityStatus" role="status"></p>
 </div>
+<div class="ability-panel" id="assimilationPanel">
+<h3>✧ Primal Assimilation</h3>
+<p class="note">Slime characters with Devourer Core can absorb an essence or item imprint and learn compatible traits. NPC essence echoes are copied without erasing that NPC from the living world.</p>
+<div class="cards">
+<button class="choice" data-assimilate="glimmerfox"><strong>Glimmerfox</strong><small>Monster · Learn: Mirage Step</small></button>
+<button class="choice" data-assimilate="stonehide"><strong>Stonehide Beetle</strong><small>Monster · Learn: Granite Carapace</small></button>
+<button class="choice" data-assimilate="emberrelic"><strong>Ember Relic</strong><small>Item · Learn: Flame Channel</small></button>
+<button class="choice" data-assimilate="villagekeeper"><strong>Village Keeper's Echo</strong><small>NPC · Learn: Appraisal and local lore imprint</small></button>
+</div>
+<h4>Assimilated traits</h4><div id="assimilatedList" class="note">No traits assimilated yet.</div>
+<p class="status" id="assimilationStatus" role="status"></p>
+</div>
 <div class="world"><h3>First Light: The Infinity Frontier</h3><p>You awaken on a grassy rise overlooking a quiet valley. Far away, crystal peaks catch the dawn. A trail descends toward a small settlement, while an ancient archway hums with dormant Aetheris.</p><p id="worldEvent">The wind carries the sound of distant bells.</p></div>
 <h3 style="margin-top:18px">What will you do?</h3>
 <div class="cards">
@@ -127,9 +139,34 @@ renderAll();
 const $=id=>document.getElementById(id);
 $("beginBtn").onclick=()=>$("creator").scrollIntoView({behavior:"smooth"});
 $("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
-function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();$("game").scrollIntoView({behavior:"smooth"})}
+function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character)enterWorld();else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
-function renderAbilities(){
+function renderAssimilation(){
+ const panel=$("assimilationPanel");
+ const enabled=character.race==="Slime"&&character.gifts.includes("Devourer Core");
+ panel.classList.toggle("hidden",!enabled);
+ const list=$("assimilatedList");list.textContent=character.assimilatedAbilities.length?character.assimilatedAbilities.map(a=>a.name+" ("+a.sourceType+")").join(" · "):"No traits assimilated yet.";
+}
+const assimilationTargets={
+ glimmerfox:{name:"Mirage Step",source:"Glimmerfox",sourceType:"Monster",description:"A short deceptive dash that leaves a fading afterimage."},
+ stonehide:{name:"Granite Carapace",source:"Stonehide Beetle",sourceType:"Monster",description:"Temporarily harden your outer surface against impact."},
+ emberrelic:{name:"Flame Channel",source:"Ember Relic",sourceType:"Item",description:"Channel heat through your body to kindle controlled flame."},
+ villagekeeper:{name:"Appraisal Echo",source:"Village Keeper",sourceType:"NPC",description:"A copied echo of appraisal knowledge and frontier lore. The original NPC remains alive, remembers their experiences and continues their life."}
+};
+document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventListener("click",()=>{
+ const target=assimilationTargets[button.dataset.assimilate];
+ if(character.race!=="Slime"||!character.gifts.includes("Devourer Core")){
+  $("assimilationStatus").textContent="Primal Assimilation requires the Slime species and Devourer Core.";return;
+ }
+ if(character.assimilatedAbilities.some(a=>a.name===target.name)){
+  $("assimilationStatus").textContent="Already assimilated: "+target.name+".";return;
+ }
+ character.assimilatedAbilities.push(target);
+ character.devourerXP=(character.devourerXP||0)+1;
+ $("assimilationStatus").textContent="Assimilated "+target.source+"! Learned "+target.name+": "+target.description;
+ renderAssimilation();renderAbilities();
+}));
+
  const devNames=["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"];
  const sageNames=["Sage Engine","Grand Oracle","Infinite Strategist","Origin Intelligence"];
  const d=devNames[character.devourerStage],g=sageNames[character.sageStage];
@@ -177,7 +214,7 @@ document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{
  else if(b.dataset.action==="village")gainAbility("sage",1,"A villager shares local knowledge.");
  else {gainAbility("devourer",1,"Focused practice strengthens your core.");gainAbility("sage",1,"Focused practice sharpens your analysis.");}
 });
-$("saveBtn").onclick=()=>{if(character){localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("actionStatus").textContent="Journey and ability progress saved on this device."}};
+$("saveBtn").onclick=()=>{if(character){localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("actionStatus").textContent="Journey, ability progress and assimilated traits saved on this device."}};
 $("resetBtn").onclick=()=>{$("game").classList.add("hidden");$("creator").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
 </script>
 </body></html>
