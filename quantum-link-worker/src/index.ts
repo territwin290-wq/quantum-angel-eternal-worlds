@@ -1,3 +1,5 @@
+export { CallRoom } from "./call-room";
+
 export interface Env {
   SERVICE_STAGE: string;
   ALLOWED_ORIGIN?: string;
