@@ -14,7 +14,7 @@ This folder contains the first deployable identity-service foundation for QUANTU
 - Same-origin web portal for registration, login and password recovery
 - Render deployment blueprint
 
-This is an early identity service. It does not yet provide messaging, voice/video calling, SMS, phone numbers or mobile carrier connectivity. The free Render blueprint is suitable for a temporary prototype only, not production accounts or sensitive long-term data. Free services can sleep and free database storage has lifecycle limits. Use a paid, backed-up database and production hosting before inviting real users.
+Email delivery uses the Resend HTTPS API. This is an early identity service. It does not yet provide messaging, voice/video calling, SMS, phone numbers or mobile carrier connectivity. The free Render blueprint is suitable for a temporary prototype only, not production accounts or sensitive long-term data. Free services can sleep and free database storage has lifecycle limits. Use a paid, backed-up database and production hosting before inviting real users.
 
 ## Deploy a prototype on Render
 
@@ -22,12 +22,10 @@ This is an early identity service. It does not yet provide messaging, voice/vide
 2. Sign in to Render and choose **New → Blueprint**.
 3. Select `territwin290-wq/quantum-angel-eternal-worlds` and review the services before applying.
 4. Render will provision the web service and a free PostgreSQL database for prototype testing.
-5. In the `quantum-link-api` service environment, supply the SMTP values:
-   - `SMTP_HOST`
-   - `SMTP_USER`
-   - `SMTP_PASS`
-   - `SMTP_FROM`
-   The blueprint sets port 587. Use a mail provider account/domain you control. Never put these values in GitHub files or the browser.
+5. In the `quantum-link-api` service environment, supply the Resend settings:
+   - `RESEND_API_KEY`: create a secret API key in your Resend dashboard.
+   - `RESEND_FROM`: a sender identity on a domain verified in Resend, for example `QUANTUM LINK <accounts@yourdomain.com>`.
+   Verify the sending domain and configure the DNS records Resend provides. Never put the API key in GitHub files or the browser.
 6. Wait for the deployment and database migration to complete.
 7. Open `https://quantum-link-api.onrender.com/api/health`. A healthy service returns JSON with `status: "ok"`.
 8. Open `https://quantum-link-api.onrender.com` to use the registration and sign-in portal.
@@ -45,7 +43,7 @@ Requirements: Node.js 20+ and PostgreSQL 14+.
 5. Run `npm run check`.
 6. Run `npm start` and open `http://localhost:3000`.
 
-In development, when SMTP is not configured, verification and reset links are printed to the server console for local testing only. Production startup refuses to run without SMTP and `APP_ORIGIN`.
+In development, when Resend is not configured, verification and reset links are printed to the server console for local testing only. Production startup refuses to run without `RESEND_API_KEY`, `RESEND_FROM` and `APP_ORIGIN`. The backend calls the Resend HTTPS API directly, so no SMTP host, username or password is needed.
 
 ## API
 
@@ -68,5 +66,5 @@ Passwords must be 12–128 characters. Usernames are 3–24 letters, numbers or 
 - Add robust CSRF protection and review the final origin/cookie topology.
 - Complete a security review, privacy policy, terms, retention policy and Canadian privacy-law review.
 - Test email delivery, rate limits, verification, session revocation, account recovery, backups and restore.
-- Do not put database, SMTP or other secrets in the Git repository, browser or game client.
+- Do not put database, Resend API keys or other secrets in the Git repository, browser or game client.
 - Use reviewed cryptographic standards and libraries. Do not invent a custom encryption protocol.
