@@ -36,6 +36,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 .game-actions{display:flex;gap:8px;flex-wrap:wrap}.game-actions button{padding:10px 12px}
 #sceneMessage{padding:10px 14px;color:#c7d9f5;background:#0a1325;min-height:44px}
 @media(min-width:700px){.game-controls{justify-content:center;gap:40px}}
+.mina-sanctuary{margin-top:16px;padding:18px;border:1px solid #a994ed;border-radius:16px;background:radial-gradient(circle at 50% 0,#554b8b88,#101a35 70%);text-align:center}.mina-aura{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#fff4c9 0 12%,#b9a7ff 35%,#6559a8 65%,#20294c 100%);box-shadow:0 0 24px #bca5ff99,0 0 55px #8cecff44}.mina-sanctuary h3{color:#e4d8ff;margin-bottom:6px}.mina-quote{max-width:650px;margin:10px auto;color:#edf0ff}.mina-title{color:#8cecff;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
 .world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
 .world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
 .world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
@@ -268,10 +269,25 @@ const endingStories={
 $("endFirstLife").onclick=()=>{
  if(!firstLife)return;
  firstLife.ending=$("lifeCause").value;firstLife.endingSummary=endingStories[firstLife.ending];firstLife.reincarnated=true;
- $("lifeEnding").innerHTML="<h3>✧ Between lives</h3><p class='lead'>"+firstLife.endingSummary+"</p><p>Your memories, relationships and the person you were are carried into the next chapter. Beyond the silence, a new presence calls to you.</p><button class='primary' id='awakenBeyond'>Awaken beyond Earth</button>";
+ $("lifeEnding").innerHTML="<h3>✧ Between lives</h3><p class='lead'>"+firstLife.endingSummary+"</p><p>Your memories, relationships and the person you were are carried into the next chapter. Beyond the silence, a new presence calls to you.</p><div class='mina-sanctuary'><div class='mina-aura' aria-hidden='true'>✧</div><div class='mina-title'>Keeper of the Infinite Gate</div><h3>Mina · Goddess of Reincarnation</h3><p class='mina-quote' id='minaDialogue'>A gentle light gathers around you. Someone has come to welcome you beyond the end of your first life.</p><button class='primary' id='meetMina'>Speak with Mina</button><button class='primary hidden' id='awakenBeyond'>Begin my second life</button></div>";
+ $("meetMina").onclick=()=>{
+  const greetings={
+   stabbing:"You tried to protect someone, even when the world turned against you. That courage is part of your story, and I will carry its echo with you.",
+   car:"Your first journey ended in a moment you never expected. You do not have to understand it all now. You have a new horizon waiting.",
+   truck:"Fate arrived without warning. But this ending is not the end of who you are. There are worlds still waiting to know you.",
+   plane:"You travelled farther than you ever imagined. Now, if you wish, we can take that journey beyond the sky.",
+   lightning:"Even the storm could not extinguish the light of your story. Welcome to the space between worlds.",
+   illness:"You endured more than anyone should have to. The love and memories you leave behind will remain part of your story here.",
+   other:"Your first chapter closed in a way no one could have predicted. Every ending leaves a door I can help you open."
+  };
+  firstLife.minaEncounter=true;firstLife.reincarnationGuide="Mina";
+  $("minaDialogue").textContent="“I am Mina, Keeper of the Infinite Gate. "+(greetings[firstLife.ending]||greetings.other)+" I will not choose who you become. That choice belongs to you. Tell me, what kind of life would you like to live next?”";
+  $("meetMina").classList.add("hidden");$("awakenBeyond").classList.remove("hidden");
+  localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
+ };
  $("awakenBeyond").onclick=()=>{
   $("firstLife").classList.add("hidden");$("creator").classList.remove("hidden");$("creator").scrollIntoView({behavior:"smooth"});
-  $("name").value=firstLife.name;$("creatorStatus").textContent="Your first life is remembered. Now create the character you will become.";
+  $("name").value=firstLife.name;$("creatorStatus").textContent="Mina has opened the Infinite Gate. Your first life is remembered. Now choose who you will become.";
   $("createBtn").textContent="Reincarnate into Eternal Worlds";
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
