@@ -18,7 +18,7 @@ This is an early identity service. It does not yet provide messaging, voice/vide
 
 ## Deploy a prototype on Render
 
-1. Push this repository to GitHub (the blueprint is `quantum-link/render.yaml`).
+1. Push this repository to GitHub (the blueprint is `render.yaml`).
 2. Sign in to Render and choose **New → Blueprint**.
 3. Select `territwin290-wq/quantum-angel-eternal-worlds` and review the services before applying.
 4. Render will provision the web service and a free PostgreSQL database for prototype testing.
