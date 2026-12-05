@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d20">
+<title>QUANTUM ANGEL ∞: ETERNAL WORLDS</title>
+<style>
+:root{color-scheme:dark;--bg:#080c1b;--panel:#111a32;--line:#34466d;--gold:#f5d78a;--cyan:#7cecff;--violet:#bca5ff;--muted:#aab8d3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#283a70 0,#101a36 38%,var(--bg) 76%);color:#f4f6ff;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid #34466d;background:#080c1bcc}
+.logo{font-size:clamp(1.7rem,6vw,3rem);letter-spacing:.08em;color:var(--gold);text-shadow:0 0 22px #d9b96a66;font-weight:800}.sub{color:var(--cyan);letter-spacing:.18em;font-size:.78rem}
+main{max-width:980px;margin:auto;padding:20px;display:grid;gap:18px}.panel{background:linear-gradient(145deg,#172342ed,#0d1429f2);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0005}
+h1,h2,h3{margin-top:0}h2{color:var(--gold);font-size:1.25rem}.lead{color:#d5def3}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:.9rem;margin:0 0 6px}input,select{width:100%;padding:12px;border:1px solid #52658f;border-radius:10px;background:#080f22;color:white;font:inherit}
+button{border:1px solid #8b9dc5;border-radius:12px;padding:12px 16px;background:linear-gradient(120deg,#263c69,#493b7b);color:white;font-weight:700;font:inherit;cursor:pointer}
+button.primary{background:linear-gradient(110deg,#8d6a2d,#6652a9);border-color:var(--gold);color:#fff8e7}
+button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.choice{display:block;text-align:left;min-height:100%;background:#0b142b;border-color:#34466d}.choice[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 20px #5de6ff22}
+.choice strong{display:block;color:var(--gold);margin-bottom:4px}.choice small{color:var(--muted)}
+.hidden{display:none!important}.status{color:var(--cyan);min-height:1.5em}.world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
+.world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
+.world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
+</style>
+</head>
+<body>
+<header><div class="logo">QUANTUM ANGEL ∞</div><div class="sub">ETERNAL WORLDS</div></header>
+<main>
+<section class="panel">
+<h1>One character. One persistent identity. Infinite worlds.</h1>
+<p class="lead">A living fantasy universe shaped by the people who explore it. Begin your journey in the first playable prototype.</p>
+<div class="actions"><button class="primary" id="beginBtn">Begin your journey</button><button id="continueBtn">Continue saved character</button></div>
+<p class="note">Prototype build 0.1 · Character data is saved locally in this browser on this device.</p>
+</section>
+<section class="panel" id="creator">
+<h2>✧ Create your adventurer</h2>
+<div class="grid">
+<div><label for="name">Character name</label><input id="name" maxlength="24" placeholder="Choose a name"></div>
+<div><label for="origin">Origin</label><select id="origin"><option>Wanderer from beyond</option><option>Child of the First Kingdom</option><option>Born beneath the Crystal Mountains</option><option>Awakened in an ancient ruin</option><option>Exiled heir</option></select></div>
+</div>
+<h3>Choose any beginning</h3><div class="cards" id="races"></div>
+<h3 style="margin-top:18px">Choose your starting gift</h3><div class="cards" id="gifts"></div>
+<p class="note">Your starting species shapes your origin, not your destiny. Evolution and new abilities will be earned through play.</p>
+<button class="primary" id="createBtn">Awaken in Eternal Worlds</button><p class="status" id="creatorStatus" role="status"></p>
+</section>
+<section class="panel hidden" id="game">
+<h2 id="welcome">Your journey begins</h2>
+<div class="world"><h3>First Light: The Infinity Frontier</h3><p>You awaken on a grassy rise overlooking a quiet valley. Far away, crystal peaks catch the dawn. A trail descends toward a small settlement, while an ancient archway hums with dormant Aetheris.</p><p id="worldEvent">The wind carries the sound of distant bells.</p></div>
+<h3 style="margin-top:18px">What will you do?</h3>
+<div class="cards">
+<button class="choice" data-action="village"><strong>Visit the frontier village</strong><small>Meet its people and learn what this world needs.</small></button>
+<button class="choice" data-action="arch"><strong>Study the ancient arch</strong><small>Investigate the strange Aetheris resonance.</small></button>
+<button class="choice" data-action="wilds"><strong>Explore the wilds</strong><small>Search for creatures, resources and hidden paths.</small></button>
+<button class="choice" data-action="meditate"><strong>Practice your gift</strong><small>Take the first step toward mastering your power.</small></button>
+</div>
+<p class="status" id="actionStatus" role="status"></p>
+<div class="actions"><button id="saveBtn">Save journey</button><button id="resetBtn">Return to title</button></div>
+</section>
+</main>
+<footer>QUANTUM ANGEL ∞ · A world still being written</footer>
+<script>
+const races=[
+["Human","Versatile and adaptable. A thousand possible paths."],
+["High Elf","Long-lived wanderers with a natural sense for Aetheris."],
+["Dragonkin","Descendants of ancient scaled powers."],
+["Slime","A small, flexible lifeform with unusual evolution potential."],
+["Wolfkin","Keen senses, pack instincts and swift movement."],
+["Foxkin","Clever, perceptive and naturally attuned to illusion."],
+["Dwarf","Resilient makers with a gift for craft and stone."],
+["Vampire","A night-born lineage with a mysterious life force."],
+["Demon","A formidable otherworldly heritage, yours to define."],
+["Celestial","A radiant spirit-born species with a connection to the higher realms."],
+["Elemental","A living embodiment of an element."],
+["Spirit","An ethereal being able to shape its own form."],
+["Golem","An awakened construct seeking its own purpose."],
+["Insectoid","A diverse species with extraordinary adaptations."],
+["Fairy","A small magical being with an affinity for nature."]
+];
+const gifts=[
+["Devourer Core","Analyze and absorb properties from compatible discoveries."],
+["Infinite Archive","Store knowledge, patterns and researched techniques."],
+["Absolute Aegis","Manifest a defensive barrier that grows with mastery."],
+["Chrono Perception","Sharpen awareness of motion and fleeting moments."],
+["World Architect","Sense structures, materials and possibilities for creation."],
+["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."]
+];
+let selectedRace="Human",selectedGift="Devourer Core",character=null;
+function renderChoices(id,data,select){const root=document.getElementById(id);root.innerHTML="";data.forEach(([title,desc])=>{const b=document.createElement("button");b.className="choice";b.setAttribute("aria-pressed",String(title===select()));b.innerHTML="<strong></strong><small></small>";b.querySelector("strong").textContent=title;b.querySelector("small").textContent=desc;b.addEventListener("click",()=>{if(id==="races")selectedRace=title;else selectedGift=title;renderAll()});root.appendChild(b)})}
+function renderAll(){renderChoices("races",races,()=>selectedRace);renderChoices("gifts",gifts,()=>selectedGift)}
+renderAll();
+const $=id=>document.getElementById(id);
+$("beginBtn").onclick=()=>$("creator").scrollIntoView({behavior:"smooth"});
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGift,origin:$("origin").value,createdAt:new Date().toISOString()};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+function enterWorld(){if(!character)return;$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your "+character.gift+" stirs quietly within you. The frontier awaits.";$("game").scrollIntoView({behavior:"smooth"})}
+$("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character)enterWorld();else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
+document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{const messages={village:"You follow the trail. The villagers greet you cautiously, then ask for help investigating strange lights near the old well.",arch:"Runes shimmer across the stone. The arch responds to your presence, revealing a fragment of an unfamiliar map.",wilds:"Beyond the rise, luminous tracks cross the grass. Something small and curious watches from the edge of the trees.",meditate:"You steady your breathing. Your starting gift answers with a faint pulse. Practice has begun."};$("actionStatus").textContent=messages[b.dataset.action]});
+$("saveBtn").onclick=()=>{if(character){localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("actionStatus").textContent="Journey saved on this device."}};
+$("resetBtn").onclick=()=>{$("game").classList.add("hidden");$("creator").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+</script>
+</body></html>
