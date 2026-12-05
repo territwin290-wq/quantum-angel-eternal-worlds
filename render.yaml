@@ -17,20 +17,14 @@ services:
       - key: NODE_ENV
         value: production
       - key: APP_ORIGIN
-        value: https://territwin290-wq.github.io
+        value: https://quantum-link-api.onrender.com
       - key: API_PUBLIC_URL
         value: https://quantum-link-api.onrender.com
       - key: DATABASE_URL
         fromDatabase:
           name: quantum-link-db
           property: connectionString
-      - key: SMTP_HOST
+      - key: RESEND_API_KEY
         sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: SMTP_FROM
+      - key: RESEND_FROM
         sync: false

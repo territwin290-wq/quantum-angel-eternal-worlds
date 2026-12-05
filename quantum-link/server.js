@@ -5,7 +5,6 @@ const helmet = require("helmet");
 const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 const argon2 = require("argon2");
-const nodemailer = require("nodemailer");
 const { Pool } = require("pg");
 const { z } = require("zod");
 
@@ -19,7 +18,7 @@ const SESSION_DAYS = 30;
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
 if (production && !APP_ORIGIN) throw new Error("APP_ORIGIN is required in production.");
-if (production && !process.env.SMTP_HOST) throw new Error("SMTP must be configured before production authentication is enabled.");
+if (production && (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM)) throw new Error("Resend API credentials and a verified sender address are required in production.");
 
 app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
@@ -43,12 +42,34 @@ app.use("/api", generalLimiter);
 const emailSchema = z.string().trim().email().max(320);
 const usernameSchema = z.string().trim().min(3).max(24).regex(/^[A-Za-z0-9_]+$/);
 const passwordSchema = z.string().min(12).max(128);
-const transporter = process.env.SMTP_HOST ? nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT || 587),
-  secure: String(process.env.SMTP_SECURE || "false") === "true",
-  auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined
-}) : null;
+async function sendActionEmail(to, subject, action, token) {
+  const url = action === "verify"
+    ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token)
+    : baseUrl() + "/reset-password/?token=" + encodeURIComponent(token);
+  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM) {
+    if (production) throw new Error("Resend email delivery is not configured.");
+    console.info("[DEV ONLY] " + subject + ": " + url);
+    return;
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + process.env.RESEND_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM,
+      to: [to],
+      subject,
+      text: "Use this one-time link to continue: " + url + "\\nIf you did not request this, you can ignore this email."
+    })
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    console.error("Resend email delivery failed:", response.status, detail.slice(0, 500));
+    throw new Error("Email delivery failed. Please try again later.");
+  }
+}
 
 function randomToken() { return crypto.randomBytes(32).toString("base64url"); }
 function digest(value) { return crypto.createHash("sha256").update(value).digest("hex"); }
@@ -56,19 +77,6 @@ function cookieOptions() {
   return { httpOnly: true, secure: production, sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400000 };
 }
 function baseUrl() { return (APP_ORIGIN || "http://localhost:4173").replace(/\/$/, ""); }
-async function sendActionEmail(to, subject, action, token) {
-  const url = action === "verify" ? API_PUBLIC_URL + "/api/auth/verify?token=" + encodeURIComponent(token) : baseUrl() + "/quantum-link/reset-password/?token=" + encodeURIComponent(token);
-  if (!transporter) {
-    if (production) throw new Error("Email delivery is not configured.");
-    console.info("[DEV ONLY] " + subject + ": " + url);
-    return;
-  }
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to, subject,
-    text: "Use this one-time link to continue: " + url + "\nIf you did not request this, you can ignore this email."
-  });
-}
 async function createEmailToken(userId, purpose) {
   const token = randomToken();
   await pool.query("INSERT INTO quantum_email_tokens(user_id, token_hash, purpose, expires_at) VALUES($1,$2,$3,NOW() + INTERVAL '30 minutes')", [userId, digest(token), purpose]);
