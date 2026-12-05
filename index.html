@@ -25,7 +25,18 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 .progress{height:9px;border-radius:99px;background:#263653;overflow:hidden;margin:8px 0}
 .progress span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}
 .ability-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.status{color:var(--cyan);min-height:1.5em}.world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
+.status{color:var(--cyan);min-height:1.5em}.game-screen{border:1px solid #49628e;border-radius:16px;overflow:hidden;background:#07101d}
+.game-hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#101b32;color:#dce8ff;font-size:.9rem}
+.game-hud strong{color:var(--gold)}
+#worldCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#142b2b;image-rendering:pixelated;touch-action:pan-y}
+.game-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#0c1529;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,42px);gap:4px}
+.dpad button{padding:4px;font-size:1.1rem}
+.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+.game-actions{display:flex;gap:8px;flex-wrap:wrap}.game-actions button{padding:10px 12px}
+#sceneMessage{padding:10px 14px;color:#c7d9f5;background:#0a1325;min-height:44px}
+@media(min-width:700px){.game-controls{justify-content:center;gap:40px}}
+.world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
 .world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
 .world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
 </style>
@@ -88,6 +99,21 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <p class="status" id="botanyStatus" role="status"></p>
 <p class="status" id="assimilationStatus" role="status"></p>
 </div>
+<div class="game-screen" id="playScreen">
+<div class="game-hud"><span>🌲 <strong>Infinity Frontier</strong></span><span id="positionHud">Region: Meadow · X: 8 Y: 8</span><span id="nearbyHud">Nearby: Exploring</span></div>
+<canvas id="worldCanvas" width="960" height="540" aria-label="Top-down fantasy world. Move your character, explore, and interact with plants and creatures."></canvas>
+<div id="sceneMessage" role="status">Explore the frontier. Move with the directional pad or WASD / arrow keys. Approach plants and creatures to interact.</div>
+<div class="game-controls">
+<div class="dpad" aria-label="Movement controls">
+<button class="up" data-move="0,-1" aria-label="Move up">▲</button>
+<button class="left" data-move="-1,0" aria-label="Move left">◀</button>
+<button class="down" data-move="0,1" aria-label="Move down">▼</button>
+<button class="right" data-move="1,0" aria-label="Move right">▶</button>
+</div>
+<div class="game-actions">
+<button id="interactBtn">Interact</button><button id="devourBtn" class="primary">Devour</button><button id="battleBtn">Quick attack</button>
+</div>
+</div></div>
 <div class="world"><h3>First Light: The Infinity Frontier</h3><p>You awaken on a grassy rise overlooking a quiet valley. Far away, crystal peaks catch the dawn. A trail descends toward a small settlement, while an ancient archway hums with dormant Aetheris.</p><p id="worldEvent">The wind carries the sound of distant bells.</p></div>
 <h3 style="margin-top:18px">What will you do?</h3>
 <div class="cards">
@@ -229,6 +255,83 @@ document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventLi
  $("assimilationStatus").textContent="Assimilated "+target.source+"! Learned "+target.name+": "+target.description;
  renderAssimilation();renderAbilities();
 }));
+
+
+// Playable top-down frontier prototype
+const worldCanvas=$("worldCanvas"),worldCtx=worldCanvas.getContext("2d");
+const frontier={x:8,y:8,step:0,nearby:null,plants:[
+ {x:4,y:5,name:"Sunleaf Healing Herb",kind:"plant",color:"#f2d66c",harvested:false},
+ {x:13,y:4,name:"Mana Bloom",kind:"plant",color:"#63d9ff",harvested:false},
+ {x:17,y:10,name:"Emberroot",kind:"plant",color:"#ff8856",harvested:false},
+ {x:5,y:13,name:"Frostleaf",kind:"plant",color:"#b4efff",harvested:false},
+ {x:14,y:15,name:"Moonpetal",kind:"plant",color:"#d7b6ff",harvested:false}
+],creatures:[
+ {x:10,y:5,name:"Glimmerfox",kind:"creature",color:"#f2a65a",alive:true},
+ {x:16,y:7,name:"Mossback Slime",kind:"creature",color:"#72e6a2",alive:true},
+ {x:7,y:15,name:"Stonehide Beetle",kind:"creature",color:"#a6aab5",alive:true}
+],npc:{x:11,y:12,name:"Village Keeper",kind:"npc",color:"#e5b78a"}};
+const mapW=20,mapH=16,tile=48;
+const terrain=(x,y)=>{if(x<0||y<0||x>=mapW||y>=mapH)return "wall";if((x===0||y===0||x===19||y===15))return "wall";if((x>1&&x<5&&y>8&&y<12)||(x>14&&x<18&&y>1&&y<4))return "water";if((x===9&&y>1&&y<5)||(x===10&&y===2))return "path";if((y===10&&x>2&&x<18)||(x===10&&y>9&&y<15))return "path";return "grass"};
+function drawFrontier(){
+ const ctx=worldCtx;ctx.clearRect(0,0,960,540);
+ for(let y=0;y<mapH;y++)for(let x=0;x<mapW;x++){
+  const t=terrain(x,y),px=x*tile,py=y*tile;
+  ctx.fillStyle=t==="grass"?( (x*7+y*11)%5===0?"#326b48":"#285b40"):t==="path"?"#9a8059":t==="water"?"#286c83":"#263c42";
+  ctx.fillRect(px,py,tile,tile);
+  ctx.strokeStyle="#ffffff0b";ctx.strokeRect(px,py,tile,tile);
+  if(t==="grass"&&(x*3+y*5)%7===0){ctx.fillStyle="#8dbd6a";ctx.fillRect(px+12,py+15,3,3);ctx.fillRect(px+31,py+31,2,2)}
+  if(t==="water"){ctx.strokeStyle="#8be7ed55";ctx.beginPath();ctx.moveTo(px+7,py+20);ctx.lineTo(px+35,py+20);ctx.stroke()}
+ }
+ // trees and rocks
+ [[2,2],[6,2],[15,2],[18,5],[3,14],[18,13],[2,7],[12,2],[17,14]].forEach(([x,y])=>{
+  const px=x*tile,py=y*tile;ctx.fillStyle="#563f2e";ctx.fillRect(px+20,py+24,9,18);ctx.fillStyle="#174b36";ctx.beginPath();ctx.arc(px+24,py+20,19,0,Math.PI*2);ctx.fill();ctx.fillStyle="#34734b";ctx.beginPath();ctx.arc(px+17,py+13,10,0,Math.PI*2);ctx.fill();
+ });
+ frontier.plants.forEach(p=>{if(p.harvested)return;const px=p.x*tile+24,py=p.y*tile+24;ctx.strokeStyle="#a9df83";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px,py+12);ctx.lineTo(px,py-8);ctx.stroke();ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(px-7,py-8,8,0,Math.PI*2);ctx.arc(px+7,py-12,8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff4";ctx.beginPath();ctx.arc(px,py-11,3,0,Math.PI*2);ctx.fill()});
+ frontier.creatures.forEach(m=>{if(!m.alive)return;const px=m.x*tile+24,py=m.y*tile+24;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(px,py+14,17,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=m.color;ctx.beginPath();ctx.ellipse(px,py,17,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#17202a";ctx.fillRect(px-7,py-4,4,4);ctx.fillRect(px+5,py-4,4,4)});
+ const n=frontier.npc;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(n.x*tile+24,n.y*tile+39,14,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=n.color;ctx.beginPath();ctx.arc(n.x*tile+24,n.y*tile+17,10,0,Math.PI*2);ctx.fill();ctx.fillStyle="#39547d";ctx.fillRect(n.x*tile+13,n.y*tile+27,22,19);
+ const px=frontier.x*tile+24,py=frontier.y*tile+24;ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(px,py+14,16,6,0,0,Math.PI*2);ctx.fill();
+ if(character.race==="Slime"){ctx.fillStyle="#72e6d0";ctx.beginPath();ctx.ellipse(px,py,17,14,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#102a38";ctx.fillRect(px-7,py-3,4,4);ctx.fillRect(px+5,py-3,4,4)}
+ else{ctx.fillStyle="#e9c18e";ctx.beginPath();ctx.arc(px,py-8,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#536fa6";ctx.fillRect(px-10,py,20,22);ctx.fillStyle="#d6e4ff";ctx.fillRect(px-5,py+4,3,3);ctx.fillRect(px+3,py+4,3,3)}
+ ctx.strokeStyle="#ffe9a1";ctx.lineWidth=2;ctx.strokeRect(frontier.x*tile+3,frontier.y*tile+3,tile-6,tile-6);
+ const nearby=getNearby();frontier.nearby=nearby;
+ $("nearbyHud").textContent="Nearby: "+(nearby?nearby.name:"Exploring");
+ $("positionHud").textContent="Region: Meadow · X: "+frontier.x+" Y: "+frontier.y;
+ $("devourBtn").disabled=!(nearby&&(nearby.kind==="plant"||nearby.kind==="creature")&&character.gifts.includes("Devourer Core"));
+ $("interactBtn").disabled=!nearby;
+}
+function getNearby(){
+ const all=[...frontier.plants.filter(p=>!p.harvested),...frontier.creatures.filter(m=>m.alive),frontier.npc];
+ return all.find(o=>Math.abs(o.x-frontier.x)+Math.abs(o.y-frontier.y)<=1)||null;
+}
+function moveFrontier(dx,dy){
+ const nx=Math.max(1,Math.min(18,frontier.x+dx)),ny=Math.max(1,Math.min(14,frontier.y+dy));
+ if(terrain(nx,ny)==="water"||terrain(nx,ny)==="wall"){$("sceneMessage").textContent="The terrain blocks your path.";return}
+ frontier.x=nx;frontier.y=ny;frontier.step++;drawFrontier();
+}
+document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{const [dx,dy]=b.dataset.move.split(",").map(Number);moveFrontier(dx,dy)}));
+document.addEventListener("keydown",e=>{if($("game").classList.contains("hidden"))return;const k=e.key.toLowerCase();const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(dirs[k]){e.preventDefault();moveFrontier(...dirs[k])}});
+$("interactBtn").onclick=()=>{
+ const o=getNearby();if(!o)return;
+ if(o.kind==="plant"){$("sceneMessage").textContent=o.name+" rustles in the breeze. Use Devour to absorb its properties, or return when you have the right ability."}
+ else if(o.kind==="creature")$("sceneMessage").textContent=o.name+" watches you carefully. You can approach, study it, or use Devour if you have the gift.";
+ else $("sceneMessage").textContent="Village Keeper: Welcome, traveler. The frontier has many secrets. I can share local knowledge with you.";
+};
+$("devourBtn").onclick=()=>{
+ const o=getNearby();if(!o||!character.gifts.includes("Devourer Core"))return;
+ if(o.kind==="plant"){
+  const mapping={"Sunleaf Healing Herb":"healingherb","Mana Bloom":"manabloom","Emberroot":"emberroot","Frostleaf":"frostleaf","Moonpetal":"moonpetal"};
+  const id=mapping[o.name];if(id){const b=document.querySelector('[data-plant="'+id+'"]');if(b)b.click();o.harvested=true;$("sceneMessage").textContent="You absorb "+o.name+" and analyze its botanical properties. New alchemy knowledge may be available.";drawFrontier();}
+ }else if(o.kind==="creature"){
+  const mapping={"Glimmerfox":"glimmerfox","Stonehide Beetle":"stonehide"};
+  const id=mapping[o.name];
+  if(id){const b=document.querySelector('[data-assimilate="'+id+'"]');if(b)b.click();}
+  $("sceneMessage").textContent="You study and absorb an essence from "+o.name+". The creature's original identity is not erased in this prototype.";o.alive=false;drawFrontier();
+ }
+};
+$("battleBtn").onclick=()=>{
+ const o=getNearby();if(o&&o.kind==="creature"){$("sceneMessage").textContent="You perform a quick practice strike against "+o.name+". Full real-time combat is a future milestone."}
+ else $("sceneMessage").textContent="No creature is close enough to target. Explore the meadow to find one.";
+};
 
 function renderAbilities(){
  const devNames=["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"];
