@@ -73,6 +73,19 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <button class="choice" data-assimilate="villagekeeper"><strong>Village Keeper's Echo</strong><small>NPC · Learn: Appraisal and local lore imprint</small></button>
 </div>
 <h4>Assimilated traits</h4><div id="assimilatedList" class="note">No traits assimilated yet.</div>
+<h4 style="margin-top:16px">🌱 Botanical Assimilation</h4>
+<p class="note">Devour plants to learn their properties. Discover ingredients, unlock alchemy recipes and brew mixtures from the traits you have studied.</p>
+<div class="cards">
+<button class="choice" data-plant="healingherb"><strong>Sunleaf Healing Herb</strong><small>Plant · Restorative compounds · Unlocks Healing Potion</small></button>
+<button class="choice" data-plant="manabloom"><strong>Mana Bloom</strong><small>Plant · Aether-rich nectar · Unlocks Mana Potion</small></button>
+<button class="choice" data-plant="emberroot"><strong>Emberroot</strong><small>Plant · Heat-resistant oils · Unlocks Ember Tonic</small></button>
+<button class="choice" data-plant="frostleaf"><strong>Frostleaf</strong><small>Plant · Cooling crystal sap · Unlocks Frost Tonic</small></button>
+<button class="choice" data-plant="moonpetal"><strong>Moonpetal</strong><small>Plant · Gentle lunar essence · Combines with Healing Herb for Renewal Draught</small></button>
+</div>
+<h4>Botanical knowledge</h4><div id="botanicalList" class="note">No plant properties learned yet.</div>
+<h4 style="margin-top:16px">✧ Alchemy Workshop</h4><div id="potionRecipes" class="cards"></div>
+<p class="note" id="potionInventory">No potions brewed yet.</p>
+<p class="status" id="botanyStatus" role="status"></p>
 <p class="status" id="assimilationStatus" role="status"></p>
 </div>
 <div class="world"><h3>First Light: The Infinity Frontier</h3><p>You awaken on a grassy rise overlooking a quiet valley. Far away, crystal peaks catch the dawn. A trail descends toward a small settlement, while an ancient archway hums with dormant Aetheris.</p><p id="worldEvent">The wind carries the sound of distant bells.</p></div>
@@ -135,11 +148,11 @@ function renderAll(){
  renderChoices("races",races);renderChoices("gifts",gifts);
  $("giftCount").textContent=selectedGifts.length+" starting gift"+(selectedGifts.length===1?"":"s")+" selected.";
 }
-renderAll();
 const $=id=>document.getElementById(id);
+renderAll();
 $("beginBtn").onclick=()=>$("creator").scrollIntoView({behavior:"smooth"});
 $("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
-function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();$("game").scrollIntoView({behavior:"smooth"})}
+function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();renderBotany();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character)enterWorld();else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
 function renderAssimilation(){
  const panel=$("assimilationPanel");
@@ -147,6 +160,56 @@ function renderAssimilation(){
  panel.classList.toggle("hidden",!enabled);
  const list=$("assimilatedList");list.textContent=character.assimilatedAbilities.length?character.assimilatedAbilities.map(a=>a.name+" ("+a.sourceType+")").join(" · "):"No traits assimilated yet.";
 }
+const plantTargets={
+ healingherb:{name:"Restorative Compounds",plant:"Sunleaf Healing Herb",property:"Supports natural recovery and tissue restoration.",recipe:"Healing Potion"},
+ manabloom:{name:"Aether-Rich Nectar",plant:"Mana Bloom",property:"Stores and releases gentle magical energy.",recipe:"Mana Potion"},
+ emberroot:{name:"Thermal Oils",plant:"Emberroot",property:"Resists heat and carries controlled warmth.",recipe:"Ember Tonic"},
+ frostleaf:{name:"Cryo-Sap",plant:"Frostleaf",property:"Cools and stabilizes volatile mixtures.",recipe:"Frost Tonic"},
+ moonpetal:{name:"Lunar Essence",plant:"Moonpetal",property:"Soothes and harmonizes restorative mixtures.",recipe:"Renewal Draught"}
+};
+const potionRecipes=[
+ {name:"Healing Potion",needs:["Sunleaf Healing Herb"],effect:"A basic restorative brew.",key:"healing"},
+ {name:"Mana Potion",needs:["Mana Bloom"],effect:"Restores a small amount of magical energy.",key:"mana"},
+ {name:"Ember Tonic",needs:["Emberroot"],effect:"Grants brief resistance to heat.",key:"ember"},
+ {name:"Frost Tonic",needs:["Frostleaf"],effect:"Grants brief resistance to cold.",key:"frost"},
+ {name:"Renewal Draught",needs:["Sunleaf Healing Herb","Moonpetal"],effect:"A more refined restorative mixture made by combining two plant properties.",key:"renewal"}
+];
+function renderBotany(){
+ const learned=character.botanicalTraits||[];
+ $("botanicalList").textContent=learned.length?learned.map(p=>p.plant+": "+p.name+" ("+p.property+")").join(" · "):"No plant properties learned yet.";
+ const root=$("potionRecipes");root.innerHTML="";
+ potionRecipes.forEach(recipe=>{
+  const known=recipe.needs.every(n=>learned.some(p=>p.plant===n));
+  const card=document.createElement("div");card.className="ability-card";
+  const h=document.createElement("h4");h.textContent=recipe.name;
+  const p=document.createElement("p");p.className="note";p.textContent=recipe.effect+" Ingredients: "+recipe.needs.join(" + ");
+  const b=document.createElement("button");b.textContent=known?"Brew potion":"Discover ingredients first";b.disabled=!known;
+  b.onclick=()=>{
+   character.potions=character.potions||{};
+   character.potions[recipe.key]=(character.potions[recipe.key]||0)+1;
+   $("botanyStatus").textContent="Brewed "+recipe.name+"! "+recipe.effect;
+   renderBotany();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
+  };
+  card.append(h,p,b);root.appendChild(card);
+ });
+ const potions=character.potions||{};
+ const labels=potionRecipes.filter(r=>potions[r.key]).map(r=>r.name+" × "+potions[r.key]);
+ $("potionInventory").textContent=labels.length?"Brewed potions: "+labels.join(" · "):"No potions brewed yet.";
+}
+document.querySelectorAll("[data-plant]").forEach(button=>button.addEventListener("click",()=>{
+ const plant=plantTargets[button.dataset.plant];
+ if(character.race!=="Slime"||!character.gifts.includes("Devourer Core")){
+  $("botanyStatus").textContent="Botanical Assimilation requires the Slime species and Devourer Core.";return;
+ }
+ character.botanicalTraits=character.botanicalTraits||[];
+ if(character.botanicalTraits.some(p=>p.plant===plant.plant)){
+  $("botanyStatus").textContent="You already understand the properties of "+plant.plant+".";return;
+ }
+ character.botanicalTraits.push({name:plant.name,plant:plant.plant,property:plant.property});
+ character.devourerXP=(character.devourerXP||0)+1;
+ $("botanyStatus").textContent="Assimilated "+plant.plant+"! Learned "+plant.name+". Alchemy knowledge expanded.";
+ renderBotany();renderAbilities();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
+}));
 const assimilationTargets={
  glimmerfox:{name:"Mirage Step",source:"Glimmerfox",sourceType:"Monster",description:"A short deceptive dash that leaves a fading afterimage."},
  stonehide:{name:"Granite Carapace",source:"Stonehide Beetle",sourceType:"Monster",description:"Temporarily harden your outer surface against impact."},
@@ -167,6 +230,7 @@ document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventLi
  renderAssimilation();renderAbilities();
 }));
 
+function renderAbilities(){
  const devNames=["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"];
  const sageNames=["Sage Engine","Grand Oracle","Infinite Strategist","Origin Intelligence"];
  const d=devNames[character.devourerStage],g=sageNames[character.sageStage];
@@ -188,6 +252,7 @@ document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventLi
  const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=p+"%";bar.appendChild(fill);
  card.append(h,para,count,bar);$("abilityCards").appendChild(card);
  });
+}
 }
 function gainAbility(which,amount,message){
  const key=which==="devourer"?"devourerXP":"sageXP";
