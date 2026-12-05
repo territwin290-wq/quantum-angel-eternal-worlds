@@ -100,7 +100,8 @@ const gifts=[
 ["Absolute Aegis","Manifest a defensive barrier that grows with mastery."],
 ["Chrono Perception","Sharpen awareness of motion and fleeting moments."],
 ["World Architect","Sense structures, materials and possibilities for creation."],
-["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."],\n["Sage Engine","A thinking companion that analyzes patterns, advises you and grows through study."]
+["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."],
+["Sage Engine","A thinking companion that analyzes patterns, advises you and grows through study."]
 ];
 let selectedRace="Human",selectedGift="Devourer Core",character=null;
 function renderChoices(id,data,select){const root=document.getElementById(id);root.innerHTML="";data.forEach(([title,desc])=>{const b=document.createElement("button");b.className="choice";b.setAttribute("aria-pressed",String(title===select()));b.innerHTML="<strong></strong><small></small>";b.querySelector("strong").textContent=title;b.querySelector("small").textContent=desc;b.addEventListener("click",()=>{if(id==="races")selectedRace=title;else selectedGift=title;renderAll()});root.appendChild(b)})}
