@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b20"><meta name="description" content="QUANTUM LINK, communication for the QUANTUM ANGEL ecosystem.">
+<title>QUANTUM LINK</title>
+<style>
+:root{color-scheme:dark;--bg:#090b20;--panel:#121633;--line:#303967;--ink:#f4f5ff;--muted:#aab3d8;--violet:#a78bfa;--cyan:#67e8f9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#34306c 0,transparent 55%),var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:850;letter-spacing:.12em}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px}
+main{max-width:1050px;margin:32px auto;padding:0 18px}.hero{margin-bottom:24px}.hero h1{font-size:clamp(30px,6vw,54px);margin:5px 0;background:linear-gradient(90deg,#fff,var(--cyan),var(--violet));color:transparent;background-clip:text}.hero p{color:var(--muted);max-width:650px;line-height:1.6}
+.notice{padding:12px 14px;border:1px solid #8b7bd866;background:#6e5bb51c;border-radius:12px;color:#dedaff;font-size:13px;margin:18px 0}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:16px}.side,.content,.card{background:#111630eF;border:1px solid var(--line);border-radius:18px}.side{padding:12px;height:max-content}.nav{width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}.nav.active,.nav:hover{background:#292b57;color:white}.profile{padding:14px;border-bottom:1px solid var(--line);margin-bottom:8px}.avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#5b4baf,#167b91);font-size:21px;margin-bottom:9px}
+.content{padding:22px;min-height:370px}.pane h2{margin:0 0 8px}.muted{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.card{padding:16px}.card b{display:block;margin-bottom:7px}.pill{display:inline-block;border:1px solid #59639b;border-radius:99px;padding:4px 9px;color:#d7d9ff;font-size:11px}
+button.primary{background:linear-gradient(100deg,#6654c9,#197f9a);border:0;color:white;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+input,textarea{width:100%;background:#090e25;border:1px solid var(--line);color:white;border-radius:10px;padding:12px;font:inherit;margin:8px 0}label{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.hidden{display:none!important}
+footer{max-width:1050px;margin:24px auto;padding:0 18px 30px;color:#8992b8;font-size:12px}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;gap:4px}.profile{display:none}.nav{white-space:nowrap;width:auto}.content{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand">QUANTUM <span>LINK</span> ∞</div><div class="tag">ONE ID · MANY WORLDS</div></header>
+<main>
+<section class="hero"><div class="pill">QUANTUM ANGEL COMMUNICATIONS</div><h1>Your worlds. Your people. One link.</h1><p>A standalone communication experience designed to connect friends, families, players and the wider QUANTUM ANGEL ecosystem.</p></section>
+<div class="notice">Prototype preview: this page demonstrates the product direction. It does not yet create accounts, deliver messages, or place audio/video calls. Those require a secure service backend.</div>
+<div class="layout">
+<aside class="side"><div class="profile"><div class="avatar">∞</div><b>QUANTUM ID</b><div class="tag">Preview profile · not registered</div></div>
+<button class="nav active" data-tab="home">⌂ &nbsp; Overview</button><button class="nav" data-tab="messages">▤ &nbsp; Messages</button><button class="nav" data-tab="contacts">♧ &nbsp; Contacts</button><button class="nav" data-tab="calls">◉ &nbsp; Voice & video</button><button class="nav" data-tab="identity">✧ &nbsp; QUANTUM ID</button><button class="nav" data-tab="privacy">◇ &nbsp; Privacy & safety</button></aside>
+<section class="content">
+<div class="pane" id="home"><h2>Welcome to QUANTUM LINK</h2><p class="muted">A communication layer that can travel with you from your Android phone to Eternal Worlds and beyond.</p><div class="grid"><div class="card"><b>QUANTUM ID</b><span class="muted">One account identity across supported apps and games.</span></div><div class="card"><b>Private messaging</b><span class="muted">One-to-one and group conversations, with delivery and sync.</span></div><div class="card"><b>Voice & video</b><span class="muted">Internet calls with consent, encryption and connection recovery.</span></div><div class="card"><b>Cross-world presence</b><span class="muted">See friends and communicate across supported experiences.</span></div></div></div>
+<div class="pane hidden" id="messages"><h2>Messages</h2><p class="muted">Your conversations will appear here after account and messaging services are online.</p><div class="card"><b>Messaging is not connected yet</b><span class="muted">No message is sent or stored by this preview.</span></div></div>
+<div class="pane hidden" id="contacts"><h2>Contacts</h2><p class="muted">Contacts will be opt-in. You choose who can find you and what information they can see.</p><div class="card"><b>Contact permissions</b><span class="muted">No address book is accessed by this prototype.</span></div></div>
+<div class="pane hidden" id="calls"><h2>Voice & video</h2><p class="muted">Our planned calling stack uses WebRTC for real-time media, secure signaling and relay servers for difficult network connections.</p><div class="grid"><div class="card"><b>Audio calls</b><span class="muted">Microphone permission only when you start or accept a call.</span></div><div class="card"><b>Video calls</b><span class="muted">Camera permission only when you enable video.</span></div></div><p class="tag">Calling is not active in this preview.</p></div>
+<div class="pane hidden" id="identity"><h2>Your QUANTUM ID</h2><p class="muted">A portable identity for the QUANTUM ANGEL ecosystem. Registration, recovery and verification will be implemented with the secure account service.</p><label>Future ID format</label><input value="yourname@quantum.link" disabled><p class="tag">Example only. This is not a registered address.</p></div>
+<div class="pane hidden" id="privacy"><h2>Privacy comes first</h2><div class="grid"><div class="card"><b>Consent-based</b><span class="muted">No calls or contact imports without user action.</span></div><div class="card"><b>Account security</b><span class="muted">Plan for passkeys, recovery controls and abuse reporting.</span></div><div class="card"><b>Encryption</b><span class="muted">Use established, reviewed protocols rather than inventing cryptography.</span></div><div class="card"><b>Safety controls</b><span class="muted">Blocking, reporting, privacy settings and account protection.</span></div></div></div>
+</section></div>
+</main><footer>QUANTUM LINK is an original QUANTUM ANGEL project. This early interface is a local front-end preview, not a functioning telecommunications service.</footer>
+<script>
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
+</script>
+</body></html>
