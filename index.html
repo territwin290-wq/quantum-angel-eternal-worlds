@@ -79,6 +79,15 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <button class="choice" data-life-activity="hobby"><strong>Enjoy a personal hobby</strong><small>Make the days feel like your own.</small></button>
 </div>
 <p class="status" id="lifeActivityStatus" role="status"></p>
+<div class="ability-panel" id="earthPhonePanel">
+<h3>📱 Your Earth Smartphone</h3>
+<p class="note">Your first-life character can use the internet and contact people during the days before reincarnation. Web pages and calls use real services outside the game.</p>
+<div class="grid">
+<div><label for="earthBrowserAddress">Search the web or enter a website</label><input id="earthBrowserAddress" type="text" placeholder="Search or enter example.com" autocomplete="url"></div>
+</div>
+<div class="actions"><button class="primary" id="earthBrowserGo">🌐 Open Internet</button><button id="earthMessenger">📞 Messenger audio / video</button></div>
+<p class="status" id="earthPhoneStatus" role="status">Phone ready. Internet access opens in your device browser. Messenger handles real calls.</p>
+</div>
 <div class="actions"><button class="primary" id="nextLifeDay">Finish this day</button></div>
 <div id="lifeEnding" class="ability-panel hidden">
 <h3>✧ The turning point</h3>
@@ -125,7 +134,8 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div class="phone-apps">
 <button class="phone-app" id="launchBrowser"><span style="font-size:1.6rem">🌐</span><strong>Internet Browser</strong><small>Search the web and open websites</small></button>
 <button class="phone-app" id="showContacts"><span style="font-size:1.6rem">👥</span><strong>Contacts</strong><small>In-game contacts prototype</small></button>
-<button class="phone-app" id="showCallPlan"><span style="font-size:1.6rem">📞</span><strong>Calling</strong><small>Real calls are a future upgrade</small></button>
+<button class="phone-app" id="showCallPlan"><span style="font-size:1.6rem">📞</span><strong>Calling</strong><small>Use Messenger for real audio/video calls</small></button>
+<button class="phone-app" id="openQuantumLink"><span style="font-size:1.6rem">∞</span><strong>QUANTUM LINK</strong><small>Open our connected communications hub</small></button>
 </div>
 <div id="browserPanel" class="browser-shell hidden">
 <h4>🌐 Divine Browser</h4>
@@ -138,7 +148,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </div>
 <div id="contactsPanel" class="phone-future hidden"><strong>👥 Contacts</strong><p>For now, use Facebook Messenger to choose a family member or friend. Your Messenger contacts stay inside Messenger; Eternal Worlds does not read or import your address book.</p><button class="primary" id="messengerFromContacts">Open Facebook Messenger</button></div>
 <div id="callingPanel" class="phone-future hidden"><strong>📞 Connected calling · Facebook Messenger</strong><p>Until QUANTUM ANGEL has its own calling service or a carrier partnership, players can use Messenger for real audio and video calls. Open Messenger, choose a contact, then tap the audio-call or video-call icon.</p><div class="actions"><button class="primary" id="openMessenger">Open Facebook Messenger</button><button id="messengerHelp">How it works</button></div><p class="browser-note" id="messengerStatus" role="status">Calls take place in Messenger, not inside the game. Messenger must be installed or available in your browser, and you control its microphone and camera permissions.</p><div id="messengerHelpPanel" class="hidden"><ol><li>Open Messenger and sign in.</li><li>Choose the person you want to contact.</li><li>Tap the phone icon for audio or the video-camera icon for video.</li><li>End the call in Messenger to return to your game.</li></ol><p class="browser-note">Only call people who are comfortable receiving your call. Data charges and Messenger availability depend on your connection and region.</p></div></div>
-<div id="quantumLinkPanel" class="phone-future"><strong>🌐 QUANTUM LINK · Our own network</strong><p>Our long-term communications platform for Eternal Worlds and the wider QUANTUM ANGEL ecosystem. This is a design preview; independent calls are not active yet.</p><div class="cards"><div class="card"><strong>Phase 1 · Identity & messaging</strong><small>QUANTUM ID, contacts with permission, secure chat and delivery status.</small></div><div class="card"><strong>Phase 2 · Voice & video</strong><small>Build internet calling with WebRTC, encrypted transport, call invitations and reliable relay servers.</small></div><div class="card"><strong>Phase 3 · Connected ecosystem</strong><small>Mobile apps, notifications, family features and cross-game communication.</small></div><div class="card"><strong>Phase 4 · Carrier partnerships</strong><small>Explore phone-number calling, SMS and mobile data through licensed telecom partners.</small></div></div><p class="browser-note">A true mobile carrier network requires regulatory approvals, spectrum or wholesale network access, infrastructure and emergency-calling compliance. We can begin with an internet-based service and expand responsibly.</p></div>
+<div id="quantumLinkPanel" class="phone-future"><strong>🌐 QUANTUM LINK · Our own network</strong><p>Our long-term communications platform for Eternal Worlds and the wider QUANTUM ANGEL ecosystem. This is a design preview; independent calls are not active yet.</p><div class="actions"><button class="primary" id="visitQuantumLink">Open QUANTUM LINK hub</button></div><p class="browser-note" id="quantumLinkStatus" role="status">The hub opens separately so your game session stays available.</p><div class="cards"><div class="card"><strong>Phase 1 · Identity & messaging</strong><small>QUANTUM ID, contacts with permission, secure chat and delivery status.</small></div><div class="card"><strong>Phase 2 · Voice & video</strong><small>Build internet calling with WebRTC, encrypted transport, call invitations and reliable relay servers.</small></div><div class="card"><strong>Phase 3 · Connected ecosystem</strong><small>Mobile apps, notifications, family features and cross-game communication.</small></div><div class="card"><strong>Phase 4 · Carrier partnerships</strong><small>Explore phone-number calling, SMS and mobile data through licensed telecom partners.</small></div></div><p class="browser-note">A true mobile carrier network requires regulatory approvals, spectrum or wholesale network access, infrastructure and emergency-calling compliance. We can begin with an internet-based service and expand responsibly.</p></div>
 <div id="divinePhonePanel" class="ability-panel hidden"><h4>📱 Divine Phone</h4><p class="note">A private in-game connection to Mina. She can send story guidance, invitations and world alerts.</p><div class="cards"><button class="choice" data-mina-topic="guidance"><strong>Ask for guidance</strong><small>Ask Mina about your path.</small></button><button class="choice" data-mina-topic="world"><strong>Ask about this world</strong><small>Hear what she senses beyond the horizon.</small></button><button class="choice" data-mina-topic="memory"><strong>Talk about your first life</strong><small>Reflect on the memories you carried forward.</small></button></div><p class="status" id="minaPhoneStatus" role="status"></p></div>
 <div class="ability-panel">
 <h3>✧ Living Ability Codex</h3>
@@ -326,7 +336,7 @@ $("endFirstLife").onclick=()=>{
 };
 $("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function openRealBrowser(raw){
- let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";return;}
+ let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent="Enter a search phrase or website first.";return;}
  let url;
  try{
   if(/^https?:\/\//i.test(value)){url=new URL(value);}
@@ -335,7 +345,8 @@ function openRealBrowser(raw){
   if(!["http:","https:"].includes(url.protocol))throw new Error("Only web addresses are supported.");
  }catch(e){$("browserStatus").textContent="That address could not be opened. Try a search phrase or a valid website.";return;}
  const opened=window.open(url.href,"_blank","noopener,noreferrer");
- $("browserStatus").textContent=opened===null?"Your browser blocked the new tab. Allow pop-ups for this game, then try again.":"Opened "+url.hostname+" in your device browser.";
+ const message=opened===null?"Your browser blocked the new tab. Allow pop-ups for this game, then try again.":"Opened "+url.hostname+" in your device browser.";
+ $("browserStatus").textContent=message;const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent=message;
  localStorage.setItem("eternalWorldsLastUrl",url.href);
 }
 $("launchBrowser").onclick=()=>{$("browserPanel").classList.toggle("hidden");$("browserPanel").scrollIntoView({behavior:"smooth",block:"nearest"});};
@@ -346,8 +357,14 @@ $("browserOpenLast").onclick=()=>{const last=localStorage.getItem("eternalWorlds
 $("browserBookmark").onclick=()=>{let value=$("browserAddress").value.trim();if(!value){$("browserStatus").textContent="Enter a website address before bookmarking.";return;}let url;try{url=/^https?:\/\//i.test(value)?new URL(value):new URL("https://"+value);}catch(e){$("browserStatus").textContent="Enter a valid website address to bookmark.";return;}if(!["http:","https:"].includes(url.protocol)){ $("browserStatus").textContent="Only web addresses can be bookmarked.";return;}let list=JSON.parse(localStorage.getItem("eternalWorldsBookmarks")||"[]");if(!list.includes(url.href))list.unshift(url.href);localStorage.setItem("eternalWorldsBookmarks",JSON.stringify(list.slice(0,12)));renderBrowserBookmarks();$("browserStatus").textContent="Bookmark saved on this device.";};
 function renderBrowserBookmarks(){const box=$("browserBookmarks");if(!box)return;box.innerHTML="";const list=JSON.parse(localStorage.getItem("eternalWorldsBookmarks")||"[]");if(!list.length){box.textContent="No bookmarks saved yet.";return;}list.forEach(url=>{const b=document.createElement("button");b.textContent=new URL(url).hostname;b.onclick=()=>{ $("browserAddress").value=url;openRealBrowser(url);};box.appendChild(b);});}
 renderBrowserBookmarks();
-function launchMessenger(){const url="https://www.messenger.com/";const opened=window.open(url,"_blank","noopener,noreferrer");const status=$("messengerStatus");if(status)status.textContent=opened===null?"Your browser may have blocked the new tab. Open Messenger from your device's app list, then return here after your call.":"Messenger opened in a new tab. Choose a contact there to start an audio or video call.";}
+function launchMessenger(){const url="https://www.messenger.com/";const opened=window.open(url,"_blank","noopener,noreferrer");const message=opened===null?"Your browser may have blocked the new tab. Open Messenger from your device app list, then return here after your call.":"Messenger opened. Choose a contact and start an audio or video call there.";const status=$("messengerStatus");if(status)status.textContent=message;const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent=message;}
 $("openMessenger").onclick=launchMessenger;
+$("earthMessenger").onclick=launchMessenger;
+$("earthBrowserGo").onclick=()=>openRealBrowser($("earthBrowserAddress").value);
+$("earthBrowserAddress").addEventListener("keydown",e=>{if(e.key==="Enter")openRealBrowser($("earthBrowserAddress").value);});
+function openQuantumLink(){const url=new URL("./quantum-link/",window.location.href);const opened=window.open(url.href,"_blank","noopener,noreferrer");const message=opened===null?"Pop-up blocked. Open the QUANTUM LINK folder from the game site.":"QUANTUM LINK opened in a separate tab. Your game remains available.";const status=$("quantumLinkStatus");if(status)status.textContent=message;}
+$("openQuantumLink").onclick=openQuantumLink;
+$("visitQuantumLink").onclick=openQuantumLink;
 $("messengerFromContacts").onclick=launchMessenger;
 $("messengerHelp").onclick=()=>$("messengerHelpPanel").classList.toggle("hidden");
 $("showContacts").onclick=()=>{$("contactsPanel").classList.toggle("hidden");$("callingPanel").classList.add("hidden");};
