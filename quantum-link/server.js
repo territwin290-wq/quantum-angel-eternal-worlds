@@ -13,7 +13,7 @@ const production = process.env.NODE_ENV === "production";
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const APP_ORIGIN = process.env.APP_ORIGIN;
-const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
 const COOKIE = "quantum_session";
 const SESSION_DAYS = 30;
 
@@ -193,6 +193,8 @@ app.post("/api/auth/reset-password", authLimiter, async (req, res, next) => {
     } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
   } catch (err) { next(err); }
 });
+
+app.use(express.static(path.join(__dirname, "public"), { index: "index.html", extensions: ["html"] }));
 
 app.use((err, _req, res, _next) => {
   console.error(err);
