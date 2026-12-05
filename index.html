@@ -56,12 +56,15 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div class="grid">
 <div><label for="humanName">Human name</label><input id="humanName" maxlength="24" placeholder="Your first-life name"></div>
 <div><label for="humanAge">Age at the beginning</label><select id="humanAge"><option>18</option><option>20</option><option>22</option><option>25</option><option>30</option><option>35</option><option>40</option></select></div>
+<div><label for="humanPresentation">Presentation</label><select id="humanPresentation"><option>Masculine</option><option>Feminine</option><option>Androgynous</option></select></div>
+<div><label for="humanSkin">Skin tone</label><select id="humanSkin"><option>Fair</option><option>Light</option><option>Medium</option><option>Olive</option><option>Brown</option><option>Deep</option></select></div>
 <div><label for="humanHair">Hair</label><select id="humanHair"><option>Black</option><option>Brown</option><option>Blonde</option><option>Red</option><option>White</option><option>Unusual / dyed</option></select></div>
 <div><label for="humanEyes">Eyes</label><select id="humanEyes"><option>Blue</option><option>Brown</option><option>Green</option><option>Grey</option><option>Hazel</option><option>Amber</option></select></div>
 <div><label for="humanStyle">Everyday style</label><select id="humanStyle"><option>Casual</option><option>Sporty</option><option>Formal</option><option>Alternative</option><option>Workwear</option></select></div>
 <div><label for="humanBackground">Life background</label><select id="humanBackground"><option>Ordinary city life</option><option>Small-town life</option><option>Rural life</option><option>Student</option><option>Working professional</option><option>Traveler</option></select></div>
 <div><label for="lifeDays">Length of first life</label><select id="lifeDays"><option value="1">1 in-game day</option><option value="2">2 in-game days</option><option value="3">3 in-game days</option><option value="4">4 in-game days</option><option value="5" selected>5 in-game days</option><option value="6">6 in-game days</option><option value="7">7 in-game days</option><option value="8">8 in-game days</option><option value="9">9 in-game days</option><option value="10">10 in-game days</option></select></div>
 </div>
+<p class="note" id="humanPreview">Your human appearance will be summarized here when you begin.</p>
 <p class="note">The first-life chapter is a fictional, non-graphic story. Your human identity and memories become part of your reincarnation history.</p>
 <button class="primary" id="startFirstLife">Begin my human life</button>
 <div id="humanLifePlay" class="ability-panel hidden">
@@ -233,8 +236,8 @@ const lifeStories=[
 ];
 $("startFirstLife").onclick=()=>{
  const name=$("humanName").value.trim();if(!name){$("lifeActivityStatus").textContent="Choose a name for your human character first.";return}
- firstLife={name,age:$("humanAge").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,totalDays:Number($("lifeDays").value),daysLived:0,memories:[],world:"Virtual Earth"};
- lifeDay=1;lifeActivityCount=0;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 of "+firstLife.totalDays;$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend the day."; $("startFirstLife").disabled=true;
+ firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,totalDays:Number($("lifeDays").value),daysLived:0,memories:[],world:"Virtual Earth"};
+ lifeDay=1;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 of "+firstLife.totalDays;$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend the day."; $("startFirstLife").disabled=true;
 };
 document.querySelectorAll("[data-life-activity]").forEach(b=>b.onclick=()=>{
  if(!firstLife)return;
@@ -273,7 +276,7 @@ $("endFirstLife").onclick=()=>{
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
 };
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:character?.firstLife||null,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();renderBotany();drawFrontier();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character){$("firstLife").classList.add("hidden");$("creator").classList.add("hidden");enterWorld()}else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
 function renderAssimilation(){
