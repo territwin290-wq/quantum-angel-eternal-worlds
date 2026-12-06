@@ -516,7 +516,7 @@ function moveFrontier(dx,dy){
  frontier.x=nx;frontier.y=ny;frontier.step++;drawFrontier();
 }
 document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>{const [dx,dy]=b.dataset.move.split(",").map(Number);moveFrontier(dx,dy)}));
-document.addEventListener("keydown",e=>{if(!$("humanLifePlay").classList.contains("hidden")){const k=e.key.toLowerCase(),d={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(d[k]){e.preventDefault();moveEarth(d[k][0],d[k][1]);return}if(k==="e"){useEarth();return}}if($("game").classList.contains("hidden"))return;const k=e.key.toLowerCase();const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(dirs[k]){e.preventDefault();moveFrontier(...dirs[k])}});
+document.addEventListener("keydown",e=>{if(!$("firstLife").classList.contains("hidden")&&!$("humanLifePlay").classList.contains("hidden")){const k=e.key.toLowerCase(),d={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(d[k]){e.preventDefault();moveEarth(d[k][0],d[k][1]);return}if(k==="e"){useEarth();return}}if($("game").classList.contains("hidden"))return;const k=e.key.toLowerCase();const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(dirs[k]){e.preventDefault();moveFrontier(...dirs[k])}});
 $("interactBtn").onclick=()=>{
  const o=getNearby();if(!o)return;
  if(o.kind==="plant"){$("sceneMessage").textContent=o.name+" rustles in the breeze. Use Devour to absorb its properties, or return when you have the right ability."}
