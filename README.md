@@ -27,6 +27,10 @@ This is an early client-side prototype. Saves currently live in the browser's lo
 - Player-built places, civilizations, creatures, guilds, and NPC legacies shape the world.
 - The long-term vision includes persistent worlds and immersive VR, developed in achievable stages.
 
+## Target platforms
+
+The long-term release target includes PlayStation 4 and 5, Xbox One and Series X|S, and the Nintendo Switch family (including Switch 2). The current browser prototype is not yet a native console build. See [the cross-platform strategy](docs/CROSS_PLATFORM_STRATEGY.md) for engine evaluation, performance tiers, controller support, cross-play architecture, and certification stages.
+
 ## Roadmap
 
 1. Playable character creation and first-world slice.
