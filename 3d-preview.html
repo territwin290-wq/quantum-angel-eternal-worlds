@@ -28,6 +28,7 @@
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
+   <select id="seasonMode" aria-label="Season"><option value="spring">Spring</option><option value="summer" selected>Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
    <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
@@ -59,6 +60,7 @@
  const shadow=new B.ShadowGenerator(isMobile?1024:2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
  const mat=(name,color,rough=.85,metal=0)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.roughness=rough;m.metallic=metal;return m};
  const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18),dragonScale=mat("dragonkin jade scales","#397b55",.3,.28),dragonHorn=mat("dragon horn keratin","#49352b",.42,.12),dragonGold=mat("dragon eyes gold","#f4b942",.22,.35),dragonDark=mat("dragon slit pupils","#17120d",.25,.1);
+ const seasonalSnowMat=new B.StandardMaterial("seasonal snow cover",scene);seasonalSnowMat.diffuseColor=new B.Color3(.82,.9,.96);seasonalSnowMat.specularColor=new B.Color3(.5,.55,.62);seasonalSnowMat.alpha=.96;
  const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
  // Gentle rolling terrain using deterministic vertex displacement.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
@@ -67,8 +69,8 @@
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
- const windTrees=[];
- function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);windTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;[trunk,crown1,crown2].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
+ const windTrees=[],treeSnowCaps=[];
+ function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);windTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:3.7,segments:10},scene);snowCap.position.set(-.3,6.05,0);snowCap.scaling.y=.22;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);[trunk,crown1,crown2,snowCap].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach(v=>tree(...v));
  // Ancient ruin stones and a small gateway.
  for(let i=0;i<7;i++){const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(4+i*1.65,.9,-7-Math.sin(i)*1.6);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
@@ -81,8 +83,8 @@
  const crystalMeshes=[];
  for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights sway with the wind.
- const windFlowers=[];
- for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const group=new B.TransformNode("wind-swaying wildflower",scene);group.position.set(x,0,z);const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.y=.28;stem.material=leaf2;stem.parent=group;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.y=.58;bloom.material=i%3===0?gold:crystal;bloom.parent=group;windFlowers.push(group)}
+ const windFlowers=[],flowerBlooms=[];
+ for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const group=new B.TransformNode("wind-swaying wildflower",scene);group.position.set(x,0,z);const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.y=.28;stem.material=leaf2;stem.parent=group;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.y=.58;bloom.material=i%3===0?gold:crystal;bloom.parent=group;windFlowers.push(group);flowerBlooms.push(bloom)}
 
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
@@ -192,6 +194,23 @@
   quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
  }
  qualitySelect.value="auto";qualitySelect.addEventListener("change",()=>setQuality(qualitySelect.value));setQuality("auto");
+ // Seasonal palette changes are visual previews; the world clock remains separate.
+ const seasonSelect=document.getElementById("seasonMode");
+ const seasonPalettes={
+  spring:{grass:"#638b59",leaf:"#397b4a",leaf2:"#78a95e",path:"#9b8061",water:"#2c8b9b",snow:false},
+  summer:{grass:"#527b50",leaf:"#285c42",leaf2:"#477b4b",path:"#8c7655",water:"#247c91",snow:false},
+  autumn:{grass:"#88764a",leaf:"#a65b32",leaf2:"#c58a3e",path:"#866448",water:"#3b7885",snow:false},
+  winter:{grass:"#a2ad9d",leaf:"#647d78",leaf2:"#9aada2",path:"#9a9b91",water:"#6b9aa6",snow:true}
+ };
+ function setSeason(kind){
+  const p=seasonPalettes[kind]||seasonPalettes.summer;
+  grass.albedoColor=B.Color3.FromHexString(p.grass);leaf.albedoColor=B.Color3.FromHexString(p.leaf);leaf2.albedoColor=B.Color3.FromHexString(p.leaf2);path.albedoColor=B.Color3.FromHexString(p.path);water.albedoColor=B.Color3.FromHexString(p.water);
+  treeSnowCaps.forEach(cap=>cap.isVisible=p.snow);
+  windFlowers.forEach(flower=>flower.setEnabled(kind!=="winter"));
+  seasonSelect.value=kind;
+ }
+ seasonSelect.addEventListener("change",()=>setSeason(seasonSelect.value));
+ setSeason("summer");
  // Day-to-night lighting cycle. The cycle is cosmetic and does not alter game time.
  const dayLength=180;
  function updateSky(t){
