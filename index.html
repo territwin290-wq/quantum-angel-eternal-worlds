@@ -106,6 +106,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </section>
 <section class="panel hidden" id="game">
 <h2 id="welcome">Your journey begins</h2>
+<div class="ability-panel" id="reincarnationPhonePanel"><h3>📱 The Reincarnation-Bound Phone</h3><p class="lead" id="reincarnationPhoneStatus">Your Earth smartphone crossed the Infinite Gate with your soul.</p><p class="note" id="reincarnationPhoneDetail">Its identity and stored connection are preserved through reincarnation. Your new body must still be able to operate it.</p></div>
 <div class="jesus-guidance"><h3>✧ Words of Wisdom</h3><p class="note">Counsel inspired by the compassion and teachings attributed to Jesus in the Gospels.</p><button class="primary" id="seekJesus">Seek Jesus's guidance</button><div id="jesusGuidancePanel" class="hidden"><div class="guidance-topics"><button data-jesus-topic="compassion">Compassion</button><button data-jesus-topic="forgiveness">Forgiveness</button><button data-jesus-topic="courage">Courage</button><button data-jesus-topic="hardship">Hardship</button><button data-jesus-topic="humility">Humility</button><button data-jesus-topic="truth">Truth and integrity</button><button data-jesus-topic="relationships">Relationships</button></div><div class="jesus-answer" id="jesusAnswer" role="status" aria-live="polite">Choose a subject, and reflect on a piece of guidance.</div><p class="divine-note">A respectful fictional portrayal inspired by Gospel teachings, not a claim of new scripture or a substitute for professional or emergency support.</p></div></div>
 <div class="mina-heaven">
 <div class="heaven-throne">👑 ✨</div>
@@ -157,6 +158,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <button class="choice" data-assimilate="stonehide"><strong>Stonehide Beetle</strong><small>Monster · Learn: Granite Carapace</small></button>
 <button class="choice" data-assimilate="emberrelic"><strong>Ember Relic</strong><small>Item · Learn: Flame Channel</small></button>
 <button class="choice" data-assimilate="villagekeeper"><strong>Village Keeper's Echo</strong><small>NPC · Learn: Appraisal and local lore imprint</small></button>
+<button class="choice" data-assimilate="humanoidform"><strong>Village Keeper · Humanoid Form Imprint</strong><small>NPC · Absorb a harmless body-pattern echo to unlock humanoid mimicry and phone use</small></button>
 </div>
 <h4>Assimilated traits</h4><div id="assimilatedList" class="note">No traits assimilated yet.</div>
 <h4 style="margin-top:16px">🌱 Botanical Assimilation</h4>
@@ -335,7 +337,7 @@ $("endFirstLife").onclick=()=>{
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
 };
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function openRealBrowser(raw){
  let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent="Enter a search phrase or website first.";return;}
  let url;
@@ -388,7 +390,9 @@ const jesusCounsel={
 };
 $("seekJesus").onclick=()=>{$("jesusGuidancePanel").classList.toggle("hidden");};
 document.querySelectorAll("[data-jesus-topic]").forEach(b=>b.onclick=()=>{$("jesusAnswer").textContent=jesusCounsel[b.dataset.jesusTopic]||"Choose kindness, seek wisdom and take the next good step.";});
-function enterWorld(){if(!character)return;character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();renderBotany();drawFrontier();$("game").scrollIntoView({behavior:"smooth"})}
+function ensureSoulPhone(){let phone=null;try{phone=JSON.parse(localStorage.getItem("eternalWorldsPhone")||"null")}catch(e){}if(!phone)phone={boundToSoul:true,model:"Earth Smartphone",origin:"First Life on Earth",apps:["Browser","Contacts","Calling","Mina Divine Line"],createdAt:new Date().toISOString()};phone.boundToSoul=true;localStorage.setItem("eternalWorldsPhone",JSON.stringify(phone));return phone}
+function renderReincarnationPhone(){if(!character)return;character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};const slime=character.race==="Slime";const unlocked=!slime||character.phoneAccess.humanoidMimicry;const status=$("reincarnationPhoneStatus"),detail=$("reincarnationPhoneDetail");if(slime&&!unlocked){status.textContent="Phone carried across reincarnation, but currently sealed to your Slime body.";detail.textContent="Requirement: use Devourer Core to absorb a humanoid form imprint with hands and fingers. The prototype offers a harmless Village Keeper echo. A future multiplayer version can also support a willing player who agrees to share a form imprint.";}else if(slime){status.textContent="Phone unlocked: Humanoid Mimicry gives your Slime a usable pair of hands.";detail.textContent="You can switch into the copied humanoid form to operate the phone. Your original Slime form remains available.";}else{status.textContent="Phone ready: your current form can operate the soul-bound device.";detail.textContent="The phone's identity and connection persist through reincarnation. Future species may introduce special ways to hold, speak to or mentally interface with it.";}const ids=["launchBrowser","showContacts","showCallPlan","openQuantumLink","browserGo","browserBookmark","browserOpenLast","callMina","messageMina"];ids.forEach(id=>document.querySelectorAll("#"+id).forEach(b=>{b.disabled=!unlocked;b.title=unlocked?"":"Unlock humanoid mimicry to use the phone";}));document.querySelectorAll("[data-browser-url]").forEach(b=>b.disabled=!unlocked);document.querySelectorAll("#openDivinePhone").forEach(b=>b.disabled=!unlocked);}
+function enterWorld(){if(!character)return;character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderAssimilation();renderBotany();renderReincarnationPhone();drawFrontier();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character){$("firstLife").classList.add("hidden");$("creator").classList.add("hidden");enterWorld()}else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
 function renderAssimilation(){
  const panel=$("assimilationPanel");
@@ -447,6 +451,7 @@ document.querySelectorAll("[data-plant]").forEach(button=>button.addEventListene
  renderBotany();renderAbilities();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
 }));
 const assimilationTargets={
+ humanoidform:{name:"Humanoid Mimicry",source:"Village Keeper",sourceType:"NPC Form Echo",description:"A copied humanoid body-pattern with hands and fingers. The Village Keeper remains alive, remembers everything and continues their own life."},
  glimmerfox:{name:"Mirage Step",source:"Glimmerfox",sourceType:"Monster",description:"A short deceptive dash that leaves a fading afterimage."},
  stonehide:{name:"Granite Carapace",source:"Stonehide Beetle",sourceType:"Monster",description:"Temporarily harden your outer surface against impact."},
  emberrelic:{name:"Flame Channel",source:"Ember Relic",sourceType:"Item",description:"Channel heat through your body to kindle controlled flame."},
@@ -461,9 +466,10 @@ document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventLi
   $("assimilationStatus").textContent="Already assimilated: "+target.name+".";return;
  }
  character.assimilatedAbilities.push(target);
+ if(button.dataset.assimilate==="humanoidform"){character.phoneAccess=character.phoneAccess||{};character.phoneAccess.humanoidMimicry=true;character.activeMimicForm="Human";}
  character.devourerXP=(character.devourerXP||0)+1;
  $("assimilationStatus").textContent="Assimilated "+target.source+"! Learned "+target.name+": "+target.description;
- renderAssimilation();renderAbilities();
+ renderAssimilation();renderAbilities();renderReincarnationPhone();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
 }));
 
 
