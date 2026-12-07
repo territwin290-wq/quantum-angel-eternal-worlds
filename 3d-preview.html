@@ -23,7 +23,7 @@
  <div class="bottom">
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
-   <select id="race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option></select>
+   <select id="race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
    <button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
@@ -98,11 +98,23 @@
  const feathers=[];
  for(let side of [-1,1])for(let i=0;i<4;i++){const feather=part(B.MeshBuilder.CreateSphere("layered angel feather",{diameter:1,segments:10},scene),avatar,new B.Vector3(side*(1.08+i*.12),2.25+i*.34,.18+i*.08),wingmat);feather.scaling.set(.18,.58,.22);feather.rotation.z=side*(-.35-i*.08);feathers.push(feather);}
  const halo=B.MeshBuilder.CreateTorus("celestial halo",{diameter:1.45,thickness:.08,tessellation:40},scene);halo.parent=avatar;halo.position.y=4.35;halo.rotation.x=Math.PI/2;halo.material=gold;halo.isVisible=false;shadow.addShadowCaster(halo);
- const serpent=B.MeshBuilder.CreateTube("lamia tail",{path:[new B.Vector3(0,1,0),new B.Vector3(0,0.2,.8),new B.Vector3(.8,.15,1.6),new B.Vector3(1.3,.15,2.4),new B.Vector3(.4,.15,3.2)],radius:.48,tessellation:16},scene);serpent.parent=avatar;serpent.position.y=.15;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
- const tailTip=part(B.MeshBuilder.CreateSphere("lamia tail tip",{diameter:.82,segments:14},scene),avatar,new B.Vector3(.4,.3,3.2),scale);tailTip.isVisible=false;
+ const lamiaTailPath=[new B.Vector3(0,1.45,-.12),new B.Vector3(-.12,1.02,-.72),new B.Vector3(-.48,.58,-1.38),new B.Vector3(-.82,.36,-2.05),new B.Vector3(-.58,.28,-2.78),new B.Vector3(.05,.24,-3.32),new B.Vector3(.72,.22,-3.68)];
+ const serpent=B.MeshBuilder.CreateTube("lamia flowing tapered tail",{path:lamiaTailPath,radius:.48,tessellation:20,radiusFunction:(i,distance)=>.5*(1-.88*(i/(lamiaTailPath.length-1)))},scene);serpent.parent=avatar;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
+ const tailTip=part(B.MeshBuilder.CreateSphere("lamia tapered tail tip",{diameter:.34,segments:14},scene),avatar,new B.Vector3(.72,.22,-3.68),scale);tailTip.isVisible=false;
  const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
  const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
  const hornR=part(B.MeshBuilder.CreateCylinder("dragon horn right",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(.34,4.05,0),scale);hornR.rotation.z=.28;hornR.isVisible=false;
+ const skeletonBone=mat("ancient ivory bone","#d8cba7",.72,.04),skeletonShadow=mat("bone shadow","#786d59",.9),skeletonSocket=mat("empty eye sockets","#171817",.4);
+ const skull=part(B.MeshBuilder.CreateSphere("skeleton skull",{diameter:1.12,segments:18},scene),avatar,new B.Vector3(0,3.57,0),skeletonBone);skull.scaling.set(.88,1.05,.82);skull.isVisible=false;
+ const jawBone=part(B.MeshBuilder.CreateBox("skeleton jaw",{width:.62,height:.22,depth:.55},scene),avatar,new B.Vector3(0,3.22,.16),skeletonBone);jawBone.isVisible=false;
+ const socketL=part(B.MeshBuilder.CreateSphere("skeleton left eye socket",{diameter:.24,segments:12},scene),avatar,new B.Vector3(-.22,3.63,.39),skeletonSocket);socketL.scaling.set(1,1,.35);socketL.isVisible=false;
+ const socketR=part(B.MeshBuilder.CreateSphere("skeleton right eye socket",{diameter:.24,segments:12},scene),avatar,new B.Vector3(.22,3.63,.39),skeletonSocket);socketR.scaling.set(1,1,.35);socketR.isVisible=false;
+ const noseVoid=part(B.MeshBuilder.CreatePolyhedron("skeleton nose cavity",{type:1,size:.12},scene),avatar,new B.Vector3(0,3.42,.43),skeletonSocket);noseVoid.isVisible=false;
+ const ribs=[];for(let i=0;i<5;i++){const rib=part(B.MeshBuilder.CreateTorus("skeleton rib",{diameter:1,thickness:.075,tessellation:18},scene),avatar,new B.Vector3(0,2.72-i*.22,.12),skeletonBone);rib.scaling.set(.48,.26,.36);rib.rotation.x=.12;ribs.push(rib);}
+ const spineBones=[];for(let i=0;i<7;i++){const vertebra=part(B.MeshBuilder.CreateSphere("skeleton vertebra",{diameter:.22,segments:8},scene),avatar,new B.Vector3(0,2.25+i*.17,-.28),skeletonShadow);vertebra.scaling.set(.9,.72,.85);spineBones.push(vertebra);}
+ const boneHands=[];for(const side of [-1,1]){for(let i=0;i<3;i++){const finger=part(B.MeshBuilder.CreateCapsule("skeleton finger",{height:.42,radius:.045},scene),avatar,new B.Vector3(side*(.82+i*.09),1.7,.08),skeletonBone);finger.rotation.z=side*(.18+i*.16);boneHands.push(finger);}}
+ [jawBone,socketL,socketR,noseVoid,skull,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=false);
+
  const dragonSnout=part(B.MeshBuilder.CreateSphere("dragonkin tapered muzzle",{diameter:1,segments:16},scene),avatar,new B.Vector3(0,3.39,.43),dragonScale);dragonSnout.scaling.set(.43,.27,.48);dragonSnout.isVisible=false;
  const dragonJaw=part(B.MeshBuilder.CreateSphere("dragonkin lower jaw",{diameter:1,segments:14},scene),avatar,new B.Vector3(0,3.19,.38),dragonHorn);dragonJaw.scaling.set(.34,.13,.38);dragonJaw.isVisible=false;
  const dragonEyeL=part(B.MeshBuilder.CreateSphere("dragonkin golden left eye",{diameter:.19,segments:12},scene),avatar,new B.Vector3(-.2,3.61,.47),dragonGold);dragonEyeL.scaling.set(1,.78,.42);dragonEyeL.isVisible=false;
@@ -148,7 +160,7 @@
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
-  if(serpent.isVisible){serpent.rotation.y=Math.sin(t*2.1)*.035;tailTip.position.x=.4+Math.sin(t*2.1)*.16;}
+  if(serpent.isVisible){serpent.rotation.y=Math.sin(t*1.35)*.055;serpent.position.x=Math.sin(t*1.35)*.12;tailTip.position.x=.72+Math.sin(t*1.35)*.12;}
   if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-42,42);avatar.position.z=B.Scalar.Clamp(avatar.position.z,-42,42);
   const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
@@ -160,7 +172,7 @@
  let angelMimic=false;
  const mimicBtn=document.getElementById("mimicBtn");
  function applyRace(r){
-  const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin";
+  const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton";
   const humanoid=!isSlime||angelMimic;
   [torso,head,hair,armL,armR,eyeL,eyeR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);
   bootL.isVisible=bootR.isVisible=humanoid&&!isLamia;
@@ -179,6 +191,11 @@
   hair.isVisible=humanoid&&!isDragon;
   eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon;
   [dragonSnout,dragonJaw,dragonEyeL,dragonEyeR,dragonPupilL,dragonPupilR,dragonBrowL,dragonBrowR,dragonChest].forEach(m=>m.isVisible=isDragon);
+  [skull,jawBone,socketL,socketR,noseVoid,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=isSkeleton);
+  torso.isVisible=humanoid&&!isSkeleton;head.isVisible=humanoid&&!isSkeleton;hair.isVisible=humanoid&&!isDragon&&!isSkeleton;
+  eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon&&!isSkeleton;
+  if(isSkeleton){[armL,armR,legL,legR].forEach(m=>m.material=skeletonBone);shoulderL.material=shoulderR.material=skeletonShadow;bootL.material=bootR.material=skeletonShadow;}
+  else {[armL,armR].forEach(m=>m.material=isDragon?dragonScale:cloth);[legL,legR].forEach(m=>m.material=isDragon?dragonScale:bark);shoulderL.material=shoulderR.material=isDragon?dragonScale:stone;bootL.material=bootR.material=bark;}
   dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);
   [torso,armL,armR,legL,legR,shoulderL,shoulderR].forEach(m=>{if(m!==undefined)m.material=isDragon?dragonScale:(m===torso||m===armL||m===armR?cloth:(m===legL||m===legR?bark:stone));});
   hornL.material=hornR.material=dragonHorn;
