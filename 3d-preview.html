@@ -9,8 +9,8 @@
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091321;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#07101b9c,transparent 24%,transparent 70%,#07101b9c)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}
-@media(max-width:600px){.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{max-width:190px}button{padding:8px 9px}.brand{font-size:10px}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}
+@media(max-width:700px){.move-pad,.action-buttons{display:flex}.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{max-width:190px}button{padding:8px 9px}.brand{font-size:10px}}
 </style>
 </head>
 <body>
@@ -28,6 +28,7 @@
   </div>
  </div>
 </div>
+<div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button></div>
 <div class="center" id="title"><strong>THE INFINITY FRONTIER</strong><div>THE WORLD IS TAKING SHAPE</div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
@@ -94,7 +95,36 @@
  // Ambient post-processing and a subtle lens glow.
  const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
- scene.onBeforeRenderObservable.add(()=>{const t=performance.now()*.001;halo.rotation.y=t*.45;crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;avatar.position.y=Math.sin(t*2)*.035;});
+ const input={x:0,y:0,run:false,jump:false,vy:0};
+ const keys=Object.create(null);
+ window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===" "&&!input.jump){input.vy=7.2;input.jump=true;}});
+ window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+ const pad=document.getElementById("movePad"),knob=document.getElementById("moveKnob");
+ let padPointer=null;
+ function setPad(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}input.x=dx/max;input.y=-dy/max;knob.style.transform="translate("+dx+"px,"+dy+"px)";}
+ pad.addEventListener("pointerdown",e=>{padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);setPad(e);});
+ pad.addEventListener("pointermove",e=>{if(e.pointerId===padPointer)setPad(e);});
+ function releasePad(e){if(e.pointerId!==padPointer)return;padPointer=null;input.x=0;input.y=0;knob.style.transform="translate(0,0)";}
+ pad.addEventListener("pointerup",releasePad);pad.addEventListener("pointercancel",releasePad);
+ document.getElementById("runBtn").addEventListener("click",e=>{input.run=!input.run;e.currentTarget.textContent=input.run?"WALK":"RUN";});
+ document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!input.jump){input.vy=7.2;input.jump=true;}});
+ let lastFrame=performance.now();
+ scene.onBeforeRenderObservable.add(()=>{
+  const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
+  halo.rotation.y=t*.45;crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
+  wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
+  let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
+  const moving=mag>.08,speed=(input.run||keys.shift?10:5.5);
+  if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
+  avatar.position.x=B.Scalar.Clamp(avatar.position.x,-42,42);avatar.position.z=B.Scalar.Clamp(avatar.position.z,-42,42);
+  const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
+  input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
+  avatar.position.y=terrainY+jumpHeight+(moving&&jumpHeight===0?Math.abs(Math.sin(t*12))*.045:0);
+  const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
+  camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*4)));
+ });
  document.getElementById("race").addEventListener("change",e=>{const r=e.target.value;wingL.isVisible=wingR.isVisible=r==="Angel";halo.isVisible=r==="Angel";serpent.isVisible=r==="Lamia";slime.isVisible=r==="Slime";[torso,head,hair,armL,armR,legL,legR].forEach(m=>m.isVisible=r!=="Slime");if(r==="Lamia"){legL.isVisible=legR.isVisible=false;}if(r==="Dragonkin"){head.material=scale;}else{head.material=skin;}});
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
