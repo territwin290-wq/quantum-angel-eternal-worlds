@@ -23,6 +23,7 @@
  <div class="bottom">
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
+   <select id="moodMode" aria-label="Character mood"><option value="calm">Calm</option><option value="curious">Curious</option><option value="alert">Alert</option><option value="joyful">Joyful</option><option value="tired">Tired</option></select>
    <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
@@ -223,7 +224,7 @@
  pad.addEventListener("pointerup",releasePad);pad.addEventListener("pointercancel",releasePad);
  document.getElementById("runBtn").addEventListener("click",e=>{input.run=!input.run;e.currentTarget.textContent=input.run?"WALK":"RUN";});
  document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!input.jump){input.vy=7.2;input.jump=true;}});
- let lastFrame=performance.now();
+ let lastFrame=performance.now();let nextBlinkAt=2.5;
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
   updateSky(t);
@@ -236,7 +237,30 @@
   const gait=moving?Math.sin(t*(input.run?15:9))*.48:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
+  if(moving){avatar.rotation.z=0;head.rotation.x=0;}
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
+  // Living-presence layer: breath, blink, gaze, balance and mood-driven body language.
+  const mood=document.getElementById("moodMode").value;
+  const moodRate={calm:1,curious:1.12,alert:1.28,joyful:1.18,tired:.68}[mood]||1;
+  const breath=1+Math.sin(t*1.65*moodRate)*.012;
+  torso.scaling.y=breath;
+  const headMesh=isSkeletonSelected?skull:head;
+  const gazeYaw=B.Scalar.Clamp((camera.alpha-avatar.rotation.y)*.12,-.22,.22);
+  headMesh.rotation.y=gazeYaw+Math.sin(t*.48)*.025;
+  headMesh.rotation.x=Math.sin(t*.72)*.018+(mood==="curious"?-.10:mood==="tired"?.09:0);
+  const sway=mood==="alert"?.012:mood==="joyful"?.035:mood==="tired"?.045:.022;
+  avatar.rotation.z=moving?0:Math.sin(t*.8)*sway;
+  if(mood==="curious"&&!moving)headMesh.rotation.z=Math.sin(t*.65)*.035;
+  else if(mood==="tired"&&!moving)headMesh.rotation.z=.035;
+  else headMesh.rotation.z=Math.sin(t*.55)*.012;
+  const blinkCycle=(t-nextBlinkAt);
+  const blinkAmount=blinkCycle>=0&&blinkCycle<.18?Math.sin(Math.PI*blinkCycle/.18):0;
+  const blinkScale=1-.92*blinkAmount;
+  [eyeL,eyeR,dragonEyeL,dragonEyeR,socketL,socketR].forEach(eye=>{eye.scaling.y=eye===eyeL||eye===eyeR?.13:eye===dragonEyeL||eye===dragonEyeR?.78:1;eye.scaling.y*=blinkScale;});
+  if(blinkCycle>=.18)nextBlinkAt=t+2.4+Math.abs(Math.sin(t*1.73))*3.8;
+  if(!moving&&mood==="joyful"){armL.rotation.z=-.12+Math.sin(t*1.8)*.035;armR.rotation.z=.12-Math.sin(t*1.8)*.035;}
+  if(!moving&&mood==="alert"){armL.rotation.x=-.08;armR.rotation.x=-.08;}
+  if(!moving&&mood==="tired"){armL.rotation.x=.12;armR.rotation.x=.12;}
   if(cape.isVisible)cape.rotation.z=Math.sin(t*2.1)*.045;
   if(swordRoot.isEnabled())swordRoot.rotation.z=-.08+Math.sin(t*1.7)*.018;
   if(serpent.isVisible){serpent.rotation.y=Math.sin(t*1.35)*.055;serpent.position.x=Math.sin(t*1.35)*.12;tailTip.position.x=.72+Math.sin(t*1.35)*.12;}
