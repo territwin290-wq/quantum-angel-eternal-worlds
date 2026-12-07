@@ -32,10 +32,15 @@
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
 (function(){
- const canvas=document.getElementById("renderCanvas"),quality=document.getElementById("quality");
+ const canvas=document.getElementById("renderCanvas"),quality=document.getElementById("quality"),title=document.getElementById("title");
+ const showError=(message)=>{quality.textContent="3D STARTUP ERROR";title.style.opacity="1";title.innerHTML="<strong>THE FRONTIER NEEDS A FIX</strong><div></div>";title.querySelector("div").textContent=String(message).slice(0,180);};
+ window.addEventListener("error",event=>showError(event.message||"Unknown browser error"));
+ window.addEventListener("unhandledrejection",event=>showError(event.reason?.message||event.reason||"Startup promise failed"));
+ try {
  if(!window.BABYLON){quality.textContent="3D ENGINE COULD NOT LOAD";return;}
  const B=window.BABYLON;
- const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},true);
+ const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:false},false);
+ engine.setHardwareScalingLevel(window.matchMedia("(max-width: 700px)").matches?1.5:1);
  const scene=new B.Scene(engine);
  scene.clearColor=new B.Color4(.035,.065,.09,1);
  scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0032;scene.fogColor=new B.Color3(.16,.27,.29);
@@ -43,7 +48,8 @@
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=55;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
  const sun=new B.DirectionalLight("late-afternoon-sun",new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(18,30,-14);sun.intensity=2.0;
- const shadow=new B.ShadowGenerator(2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
+ const isMobile=window.matchMedia("(max-width: 700px)").matches;
+ const shadow=new B.ShadowGenerator(isMobile?1024:2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
  const mat=(name,color,rough=.85,metal=0)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.roughness=rough;m.metallic=metal;return m};
  const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18);
  const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
@@ -85,15 +91,16 @@
  const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.72,.82,.83);skyMat.alpha=.28;skyMat.disableLighting=true;
  for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
  // Ambient post-processing and a subtle lens glow.
- const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=true;pipeline.bloomEnabled=true;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
+ const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
  scene.onBeforeRenderObservable.add(()=>{const t=performance.now()*.001;halo.rotation.y=t*.45;crystal.rotation.y=t*.3;wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;avatar.position.y=Math.sin(t*2)*.035;});
  document.getElementById("race").addEventListener("change",e=>{const r=e.target.value;wingL.isVisible=wingR.isVisible=r==="Angel";halo.isVisible=r==="Angel";serpent.isVisible=r==="Lamia";slime.isVisible=r==="Slime";[torso,head,hair,armL,armR,legL,legR].forEach(m=>m.isVisible=r!=="Slime");if(r==="Lamia"){legL.isVisible=legR.isVisible=false;}if(r==="Dragonkin"){head.material=scale;}else{head.material=skin;}});
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
- engine.runRenderLoop(()=>scene.render());
+ engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
  quality.textContent=engine.getCaps().maxTextureSize>=4096?"3D RENDERER ONLINE · HIGH DETAIL":"3D RENDERER ONLINE";
  document.getElementById("title").style.opacity="0";setTimeout(()=>document.getElementById("title").remove(),1800);
+} catch(error) { showError(error?.stack||error?.message||error); }
 })();
 </script>
 </body>
