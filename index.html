@@ -472,7 +472,7 @@ document.querySelectorAll("[data-assimilate]").forEach(button=>button.addEventLi
  if(button.dataset.assimilate==="humanoidform"){character.phoneAccess=character.phoneAccess||{};character.phoneAccess.humanoidMimicry=true;character.activeMimicForm="Human";}
  character.devourerXP=(character.devourerXP||0)+1;
  $("assimilationStatus").textContent="Assimilated "+target.source+"! Learned "+target.name+": "+target.description;
- renderAssimilation();renderAbilities();renderReincarnationPhone();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
+ renderAssimilation();renderAbilities();renderRaceEvolution();renderReincarnationPhone();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
 }));
 
 
@@ -555,7 +555,7 @@ $("battleBtn").onclick=()=>{
 
 function raceEvolutionData(){
  const race=character.race;
- if(race==="Slime")return [{id:"slimeApex",name:"Apex Slime",description:"A perfected adaptive core capable of sustaining several assimilated traits.",requirement:"Devourer Core, Aether Maw mastery and 3 assimilated abilities.",ready:(character.devourerStage>=1&&(character.assimilatedAbilities||[]).length>=3),unlocks:"3 simultaneous mimic traits."},{id:"slimeSovereign",name:"Calamity Sovereign",description:"A sovereign monster whose body can adapt to extraordinary magical forces.",requirement:"Apex Slime, World Assimilator mastery and 5 assimilated abilities.",ready:character.raceEvolution==="Apex Slime"&&character.devourerStage>=2&&(character.assimilatedAbilities||[]).length>=5,unlocks:"4 simultaneous mimic traits and sovereign aura."},{id:"slimeDragon",name:"Dragonbound Sovereign",description:"A unique branch that fuses Slime adaptability with an ancient dragon essence.",requirement:"Calamity Sovereign, Origin Devourer mastery and an Ancient Dragon essence.",ready:character.raceEvolution==="Calamity Sovereign"&&character.devourerStage>=3&&(character.assimilatedAbilities||[]).some(a=>/dragon/i.test(a.source||"")),unlocks:"5 simultaneous mimic traits and dragon-form mimicry."}];
+ if(race==="Slime")return [{id:"slimeApex",name:"Apex Slime",description:"A perfected adaptive core capable of sustaining several assimilated traits.",requirement:"Devourer Core, Aether Maw mastery and 3 assimilated abilities.",ready:!character.raceEvolution&&character.devourerStage>=1&&(character.assimilatedAbilities||[]).length>=3,unlocks:"3 simultaneous mimic traits."},{id:"slimeSovereign",name:"Calamity Sovereign",description:"A sovereign monster whose body can adapt to extraordinary magical forces.",requirement:"Apex Slime, World Assimilator mastery and 5 assimilated abilities.",ready:character.raceEvolution==="Apex Slime"&&character.devourerStage>=2&&(character.assimilatedAbilities||[]).length>=5,unlocks:"4 simultaneous mimic traits and sovereign aura."},{id:"slimeDragon",name:"Dragonbound Sovereign",description:"A unique branch that fuses Slime adaptability with an ancient dragon essence.",requirement:"Calamity Sovereign, Origin Devourer mastery and an Ancient Dragon essence.",ready:character.raceEvolution==="Calamity Sovereign"&&character.devourerStage>=3&&(character.assimilatedAbilities||[]).some(a=>/dragon/i.test(a.source||"")),unlocks:"5 simultaneous mimic traits and dragon-form mimicry."}];
  const names={Human:["Awakened Human","Aether Ascendant","Worldborne Paragon"],Elf:["Elder Elf","Worldtree Sage","Eternal Archon"],"High Elf":["Elder High Elf","Worldtree Sage","Eternal Archon"],Dragonkin:["Elder Dragonkin","Dragon Sovereign","World Dragon"],Dwarf:["Runeforged Dwarf","Mountain King","Worldsmith"],Wolfkin:["Dire Wolfkin","Moonfang Alpha","Primal Beast Sovereign"],Foxkin:["Elder Foxkin","Nine-Tailed Luminary","Celestial Kitsune"],Vampire:["Elder Vampire","Crimson Sovereign","Eternal Night Monarch"],Demon:["Greater Demon","Demon Sovereign","Primordial Demon"],Celestial:["Radiant Celestial","Seraphic Archon","Eternal Luminary"],Elemental:["Greater Elemental","Primal Elemental","Elemental Sovereign"],Spirit:["Elder Spirit","Ancestral Warden","Spirit Sovereign"],Golem:["Awakened Golem","Runic Colossus","World Guardian"],Insectoid:["Elder Insectoid","Hive Sovereign","Primordial Swarm"],Fairy:["Elder Fairy","Fae Archon","Worldbloom Sovereign"]};
  const chain=names[race]||["Awakened "+race,"Ascendant "+race,"Eternal "+race],stage=character.raceEvolutionStage||0;
  return chain.map((name,i)=>({name,description:"A deeper expression of your "+race+" nature, shaped by your deeds and mastery.",requirement:i===0?"Reach 3 total insight in either core ability path.":"Unlock the previous evolution and reach "+((i+1)*3)+" total insight.",ready:stage===i&&((character.devourerXP||0)+(character.sageXP||0))>=(i+1)*3,unlocks:"New racial traits, appearance options and future branch discoveries."}));
@@ -601,7 +601,7 @@ function gainAbility(which,amount,message){
  const key=which==="devourer"?"devourerXP":"sageXP";
  character[key]=(character[key]||0)+amount;
  $("abilityStatus").textContent=message+" ("+amount+" insight gained)";
- renderAbilities();
+ renderAbilities();renderRaceEvolution();
 }
 $("trainDevourer").onclick=()=>gainAbility("devourer",1,"You study a discovered essence. The Devourer learns its pattern.");
 $("trainSage").onclick=()=>gainAbility("sage",1,"You examine the world and refine a new analysis.");
@@ -612,7 +612,7 @@ $("evolveBtn").onclick=()=>{
  const [xp,stage,names,label]=ready[0];character[stage]++;$("abilityStatus").textContent=label+" evolution awakened: "+names[character[stage]]+"!";
  if(character[stage]===3&&label==="Devourer")character.traits.push("Assimilation mastery");
  if(character[stage]===3&&label==="Sage")character.traits.push("Predictive analysis");
- renderAbilities();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
+ renderAbilities();renderRaceEvolution();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));
 };
 document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>{
  const messages={village:"You follow the trail. The villagers greet you cautiously, then ask for help investigating strange lights near the old well.",arch:"Runes shimmer across the stone. The arch responds to your presence, revealing a fragment of an unfamiliar map.",wilds:"Beyond the rise, luminous tracks cross the grass. Something small and curious watches from the edge of the trees.",meditate:"You steady your breathing. Your starting gift answers with a faint pulse. Practice has begun."};
