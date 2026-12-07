@@ -209,7 +209,7 @@
  const weatherMat=new B.StandardMaterial("weather particle material",scene);
  weatherMat.diffuseColor=new B.Color3(.78,.88,.96);weatherMat.emissiveColor=new B.Color3(.18,.25,.3);weatherMat.alpha=.68;
  const puddleMat=new B.StandardMaterial("rain puddle ripple material",scene);puddleMat.diffuseColor=new B.Color3(.55,.82,.9);puddleMat.emissiveColor=new B.Color3(.12,.28,.34);puddleMat.alpha=.34;
- const puddleRings=[];for(let i=0;i<7;i++){const ring=B.MeshBuilder.CreateTorus("meadow rain puddle ripple",{diameter:.45+(i%3)*.18,thickness:.018,tessellation:20},scene);ring.rotation.x=Math.PI/2;ring.position.set(-15+(i%4)*9,.09,-14+Math.floor(i/4)*18);ring.material=puddleMat;puddleRings.push(ring);}
+ const puddleRings=[];for(let i=0;i<7;i++){const ring=B.MeshBuilder.CreateTorus("meadow rain puddle ripple",{diameter:.45+(i%3)*.18,thickness:.018,tessellation:20},scene);ring.rotation.x=Math.PI/2;ring.position.set(-15+(i%4)*9,.09,-14+Math.floor(i/4)*18);ring.material=puddleMat;ring.isVisible=false;puddleRings.push(ring);}
  let weatherKind="clear",windStrength=.22;
  function setWeather(kind){
   weatherKind=kind;windStrength=kind==="rain"?.9:kind==="snow"?.58:.22;weatherMeshes.forEach(m=>m.dispose());weatherMeshes.length=0;
