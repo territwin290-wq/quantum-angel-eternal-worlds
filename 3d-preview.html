@@ -106,6 +106,55 @@
  const windFlowers=[],flowerBlooms=[];
  for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const group=new B.TransformNode("wind-swaying wildflower",scene);group.position.set(x,0,z);const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.y=.28;stem.material=leaf2;stem.parent=group;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.y=.58;bloom.material=i%3===0?gold:crystal;bloom.parent=group;windFlowers.push(group);flowerBlooms.push(bloom)}
 
+
+ // Small ambient wildlife: original meadow grazers with low-cost procedural behavior.
+ const grazerBodyMat=mat("meadow grazer coat","#9a7650",.92),grazerLightMat=mat("grazer muzzle and markings","#d8bd91",.88),grazerDarkMat=mat("grazer hooves","#493a2d",.9);
+ const wildlife=[];
+ function createGrazer(x,z,phase){
+  const root=new B.TransformNode("wandering meadow grazer",scene);root.position.set(x,0,z);
+  const body=B.MeshBuilder.CreateSphere("grazer body",{diameter:1,segments:8},scene);body.parent=root;body.position.set(0,1.05,0);body.scaling.set(.82,.48,.43);body.material=grazerBodyMat;
+  const neck=B.MeshBuilder.CreateCylinder("grazer neck",{height:.72,diameterTop:.28,diameterBottom:.43,tessellation:7},scene);neck.parent=root;neck.position.set(0,1.43,.28);neck.rotation.x=-.34;neck.material=grazerBodyMat;
+  const head=B.MeshBuilder.CreateSphere("grazer head",{diameter:.48,segments:8},scene);head.parent=root;head.position.set(0,1.72,.53);head.scaling.set(.82,.78,1);head.material=grazerBodyMat;
+  const muzzle=B.MeshBuilder.CreateSphere("grazer muzzle",{diameter:.23,segments:7},scene);muzzle.parent=root;muzzle.position.set(0,1.62,.73);muzzle.scaling.set(.9,.62,.8);muzzle.material=grazerLightMat;
+  const ears=[];
+  for(const side of [-1,1]){const ear=B.MeshBuilder.CreateSphere("grazer ear",{diameter:.22,segments:6},scene);ear.parent=root;ear.position.set(side*.2,1.91,.49);ear.scaling.set(.55,.48,1.35);ear.rotation.z=side*-.35;ear.material=grazerBodyMat;ears.push(ear);}
+  const legs=[];
+  for(const side of [-1,1])for(const front of [-1,1]){
+   const leg=B.MeshBuilder.CreateCylinder("grazer leg",{height:.66,diameterTop:.13,diameterBottom:.095,tessellation:6},scene);
+   leg.parent=root;leg.position.set(side*.42,.48,front*.25);leg.material=grazerBodyMat;
+   const hoof=B.MeshBuilder.CreateBox("grazer hoof",{width:.14,height:.13,depth:.17},scene);hoof.parent=root;hoof.position.set(side*.42,.12,front*.25+.025);hoof.material=grazerDarkMat;
+   legs.push({mesh:leg,hoof,phase:(side+2)*.8+(front+2)*.7});
+  }
+  const tail=B.MeshBuilder.CreateSphere("grazer tail",{diameter:.2,segments:6},scene);tail.parent=root;tail.position.set(0,1.25,-.47);tail.scaling.set(.65,1.2,.6);tail.material=grazerLightMat;
+  wildlife.push({root,head,neck,ears,legs,tail,homeX:x,homeZ:z,phase,speed:.45+phase*.08,heading:phase});
+ }
+ createGrazer(-20,3,.7);createGrazer(22,-13,1.9);createGrazer(-18,18,3.1);
+ function terrainHeight(x,z){return Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;}
+ function updateWildlife(t,dt){
+  wildlife.forEach((animal,i)=>{
+   const dx=animal.root.position.x-avatar.position.x,dz=animal.root.position.z-avatar.position.z;
+   const distance=Math.hypot(dx,dz);let vx=Math.sin(t*.24+animal.phase)*.32,vz=Math.cos(t*.2+animal.phase)*.32;
+   let fleeing=distance<8;
+   if(fleeing){const inv=1/Math.max(.01,distance);vx=dx*inv;vz=dz*inv;}
+   else{
+    const hx=animal.homeX-animal.root.position.x,hz=animal.homeZ-animal.root.position.z;
+    vx+=B.Scalar.Clamp(hx*.12,-.45,.45);vz+=B.Scalar.Clamp(hz*.12,-.45,.45);
+   }
+   const len=Math.hypot(vx,vz)||1;vx/=len;vz/=len;
+   const pace=fleeing?3.2:animal.speed*(.35+.25*Math.sin(t*.8+animal.phase));
+   animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
+   animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
+   animal.root.position.y=terrainHeight(animal.root.position.x,animal.root.position.z);
+   if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
+   const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*.18;
+   animal.head.position.y=1.72-graze+Math.sin(t*1.1+animal.phase)*.025;
+   animal.neck.rotation.x=-.34+graze*.55;
+   animal.tail.rotation.x=Math.sin(t*2.3+animal.phase)*.22;
+   animal.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.35:.35)+Math.sin(t*1.7+animal.phase+j)*.08;});
+   animal.legs.forEach(leg=>{const swing=pace>.65?Math.sin(t*5+leg.phase)*.24:Math.sin(t*1.2+leg.phase)*.025;leg.mesh.rotation.x=swing;leg.hoof.position.z=(leg.phase<2?-.25:.25)+Math.sin(t*5+leg.phase)*.035;});
+  });
+ }
+
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
@@ -286,6 +335,7 @@
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.045+gust*windStrength*.025;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.018;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.22+gust*windStrength*.12;});
+  updateWildlife(t,dt);
   autumnLeaves.forEach((leafMesh,i)=>{if(leafMesh.isVisible){leafMesh.position.y-=dt*(.55+(i%4)*.16);leafMesh.position.x+=dt*(.35+gust*.55);leafMesh.rotation.x+=dt*1.1;leafMesh.rotation.z+=dt*(.8+gust);if(leafMesh.position.y<.35){leafMesh.position.set(avatar.position.x+(Math.random()-.5)*34,5+Math.random()*4,avatar.position.z+(Math.random()-.5)*34);}}});
   weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28)+gust*windStrength*dt*1.5;if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
   puddleRings.forEach((r,i)=>{if(weatherKind==="rain"){const pulse=(t*.7+i*.19)%1;r.scaling.setAll(.7+pulse*1.8);puddleMat.alpha=.2+Math.sin(t*1.8+i)*.08;}});
