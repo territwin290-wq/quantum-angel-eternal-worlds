@@ -24,6 +24,7 @@
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
    <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
+   <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
    <button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
@@ -118,6 +119,34 @@
  const spineBones=[];for(let i=0;i<7;i++){const vertebra=part(B.MeshBuilder.CreateSphere("skeleton vertebra",{diameter:.22,segments:8},scene),avatar,new B.Vector3(0,2.25+i*.17,-.28),skeletonShadow);vertebra.scaling.set(.9,.72,.85);spineBones.push(vertebra);}
  const boneHands=[];for(const side of [-1,1]){for(let i=0;i<3;i++){const finger=part(B.MeshBuilder.CreateCapsule("skeleton finger",{height:.42,radius:.045},scene),avatar,new B.Vector3(side*(.82+i*.09),1.7,.08),skeletonBone);finger.rotation.z=side*(.18+i*.16);boneHands.push(finger);}}
  [jawBone,socketL,socketR,noseVoid,skull,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=false);
+ // Skeleton evolution showcase: modular armor, knight helm, cape and a ceremonial greatsword.
+ const armorSteel=mat("knight midnight steel","#26394e",.3,.72),armorEdge=mat("polished silver edges","#b8c8cf",.22,.82),armorGold=mat("oathbound gold trim","#c99c4e",.25,.68),capeMat=mat("knight midnight cape","#202c48",.94),soulGlow=new B.StandardMaterial("soulfire eye glow",scene);soulGlow.diffuseColor=new B.Color3(.12,.8,1);soulGlow.emissiveColor=new B.Color3(.08,.72,1);
+ const armorParts=[];
+ function armorPart(mesh,pos,material){const m=part(mesh,avatar,pos,material);m.isVisible=false;armorParts.push(m);return m;}
+ const breastplate=armorPart(B.MeshBuilder.CreateCapsule("knight sculpted breastplate",{height:1.65,radius:.56},scene),new B.Vector3(0,2.25,.12),armorSteel);breastplate.scaling.set(1.04,.9,.72);
+ const chestTrim=armorPart(B.MeshBuilder.CreateTorus("knight chest crest frame",{diameter:.58,thickness:.055,tessellation:24},scene),new B.Vector3(0,2.45,.55),armorGold);chestTrim.scaling.set(.75,1.15,.35);
+ const pauldronL=armorPart(B.MeshBuilder.CreateSphere("left knight pauldron",{diameter:.9,segments:12},scene),new B.Vector3(-.78,2.9,0),armorSteel);pauldronL.scaling.set(1.2,.72,1);
+ const pauldronR=armorPart(B.MeshBuilder.CreateSphere("right knight pauldron",{diameter:.9,segments:12},scene),new B.Vector3(.78,2.9,0),armorSteel);pauldronR.scaling.set(1.2,.72,1);
+ const bracerL=armorPart(B.MeshBuilder.CreateCylinder("left armored bracer",{height:.92,diameterTop:.42,diameterBottom:.32,tessellation:10},scene),new B.Vector3(-.78,2.03,.08),armorEdge);bracerL.rotation.z=-.18;
+ const bracerR=armorPart(B.MeshBuilder.CreateCylinder("right armored bracer",{height:.92,diameterTop:.32,diameterBottom:.42,tessellation:10},scene),new B.Vector3(.78,2.03,.08),armorEdge);bracerR.rotation.z=.18;
+ const greaveL=armorPart(B.MeshBuilder.CreateCylinder("left knight greave",{height:.92,diameterTop:.42,diameterBottom:.3,tessellation:10},scene),new B.Vector3(-.27,.68,.1),armorSteel);
+ const greaveR=armorPart(B.MeshBuilder.CreateCylinder("right knight greave",{height:.92,diameterTop:.42,diameterBottom:.3,tessellation:10},scene),new B.Vector3(.27,.68,.1),armorSteel);
+ const helmBand=armorPart(B.MeshBuilder.CreateTorus("knight helm brow band",{diameter:1.05,thickness:.13,tessellation:24},scene),new B.Vector3(0,3.78,0),armorEdge);helmBand.scaling.set(1,.75,.82);
+ const helmCrown=armorPart(B.MeshBuilder.CreateSphere("knight helm crown",{diameter:1.05,segments:12},scene),new B.Vector3(0,3.92,-.02),armorSteel);helmCrown.scaling.set(1.02,.56,.9);
+ const cheekL=armorPart(B.MeshBuilder.CreateBox("left helm cheek guard",{width:.2,height:.55,depth:.45},scene),new B.Vector3(-.43,3.48,.12),armorEdge);
+ const cheekR=armorPart(B.MeshBuilder.CreateBox("right helm cheek guard",{width:.2,height:.55,depth:.45},scene),new B.Vector3(.43,3.48,.12),armorEdge);
+ const helmNasal=armorPart(B.MeshBuilder.CreateBox("helm nasal guard",{width:.13,height:.52,depth:.16},scene),new B.Vector3(0,3.55,.48),armorGold);
+ const crest=armorPart(B.MeshBuilder.CreateCylinder("helm crest fin",{height:.72,diameterTop:.02,diameterBottom:.28,tessellation:7},scene),new B.Vector3(0,4.35,-.05),armorGold);crest.rotation.z=Math.PI;
+ const cape=armorPart(B.MeshBuilder.CreatePlane("flowing knight cape",{width:1.55,height:2.2,sideOrientation:B.Mesh.DOUBLESIDE},scene),new B.Vector3(0,2.3,-.43),capeMat);cape.rotation.x=.08;
+ const capeShoulderL=armorPart(B.MeshBuilder.CreateSphere("cape clasp left",{diameter:.2},scene),new B.Vector3(-.5,3.08,-.36),armorGold);
+ const capeShoulderR=armorPart(B.MeshBuilder.CreateSphere("cape clasp right",{diameter:.2},scene),new B.Vector3(.5,3.08,-.36),armorGold);
+ const swordRoot=new B.TransformNode("oathbound greatsword",scene);swordRoot.parent=avatar;swordRoot.position.set(.98,1.28,.35);swordRoot.rotation.z=-.08;
+ const swordBlade=part(B.MeshBuilder.CreateBox("greatsword silver blade",{width:.17,height:1.65,depth:.055},scene),swordRoot,new B.Vector3(0,.92,0),armorEdge);
+ const swordTip=part(B.MeshBuilder.CreateCylinder("greatsword pointed tip",{height:.34,diameterTop:0,diameterBottom:.17,tessellation:4},scene),swordRoot,new B.Vector3(0,1.9,0),armorEdge);
+ const swordGuard=part(B.MeshBuilder.CreateBox("greatsword crossguard",{width:.72,height:.12,depth:.12},scene),swordRoot,new B.Vector3(0,.08,0),armorGold);
+ const swordGrip=part(B.MeshBuilder.CreateCylinder("greatsword wrapped grip",{height:.48,diameter:.095,tessellation:8},scene),swordRoot,new B.Vector3(0,-.22,0),bark);
+ const swordPommel=part(B.MeshBuilder.CreateSphere("greatsword pommel",{diameter:.18},scene),swordRoot,new B.Vector3(0,-.48,0),armorGold);
+ swordRoot.setEnabled(false);
 
  const dragonSnout=part(B.MeshBuilder.CreateSphere("dragonkin tapered muzzle",{diameter:1,segments:16},scene),avatar,new B.Vector3(0,3.39,.43),dragonScale);dragonSnout.scaling.set(.43,.27,.48);dragonSnout.isVisible=false;
  const dragonJaw=part(B.MeshBuilder.CreateSphere("dragonkin lower jaw",{diameter:1,segments:14},scene),avatar,new B.Vector3(0,3.19,.38),dragonHorn);dragonJaw.scaling.set(.34,.13,.38);dragonJaw.isVisible=false;
@@ -220,6 +249,7 @@
  const mimicBtn=document.getElementById("mimicBtn");
  function applyRace(r){
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton";
+  isSkeletonSelected=isSkeleton;
   const humanoid=!isSlime||angelMimic;
   [torso,head,hair,armL,armR,eyeL,eyeR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);
   bootL.isVisible=bootR.isVisible=humanoid&&!isLamia;
@@ -232,6 +262,9 @@
   halo.isVisible=celestialForm;
   ring.isVisible=celestialForm;
   hornL.isVisible=hornR.isVisible=isDragon;
+  const skeletonStageSelect=document.getElementById("skeletonStage");
+  skeletonStageSelect.hidden=!isSkeleton;
+  if(!isSkeleton){armorParts.forEach(m=>m.isVisible=false);swordRoot.setEnabled(false);}
   mimicBtn.hidden=!isSlime;
   mimicBtn.textContent=angelMimic?"END ANGEL MIMICRY":"ANGEL MIMICRY";
   head.material=isDragon?dragonScale:skin;
@@ -246,7 +279,25 @@
   dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);
   [torso,armL,armR,legL,legR,shoulderL,shoulderR].forEach(m=>{if(m!==undefined)m.material=isDragon?dragonScale:(m===torso||m===armL||m===armR?cloth:(m===legL||m===legR?bark:stone));});
   hornL.material=hornR.material=dragonHorn;
+  if(isSkeleton)applySkeletonStage(Number(document.getElementById("skeletonStage").value));
  }
+ function applySkeletonStage(stage){
+  const armored=stage>=1,advanced=stage>=2,commander=stage>=3;
+  armorParts.forEach(m=>m.isVisible=armored);
+  cape.isVisible=advanced;capeShoulderL.isVisible=capeShoulderR.isVisible=advanced;
+  swordRoot.setEnabled(armored);
+  skull.isVisible=isSkeletonSelected;
+  socketL.material=socketR.material=stage>=2?soulGlow:skeletonSocket;
+  socketL.isVisible=socketR.isVisible=isSkeletonSelected;
+  crest.isVisible=commander;
+  helmNasal.isVisible=advanced;
+  breastplate.material=commander?armorEdge:armorSteel;
+  pauldronL.material=pauldronR.material=commander?armorGold:armorSteel;
+  swordBlade.material=advanced?armorGold:armorEdge;
+ }
+ let isSkeletonSelected=false;
+ document.getElementById("skeletonStage").addEventListener("change",e=>{if(isSkeletonSelected)applySkeletonStage(Number(e.target.value));});
+
  document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
  applyRace(document.getElementById("race").value);
