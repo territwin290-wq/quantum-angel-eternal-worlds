@@ -66,10 +66,9 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="humanEyes">Eyes</label><select id="humanEyes"><option>Blue</option><option>Brown</option><option>Green</option><option>Grey</option><option>Hazel</option><option>Amber</option></select></div>
 <div><label for="humanStyle">Everyday style</label><select id="humanStyle"><option>Casual</option><option>Sporty</option><option>Formal</option><option>Alternative</option><option>Workwear</option></select></div>
 <div><label for="humanBackground">Life background</label><select id="humanBackground"><option>Ordinary city life</option><option>Small-town life</option><option>Rural life</option><option>Student</option><option>Working professional</option><option>Traveler</option></select></div>
-<div><label for="lifeDays">Maximum first-life span</label><select id="lifeDays"><option value="1">1 in-game day</option><option value="2">2 in-game days</option><option value="3">3 in-game days</option><option value="4">4 in-game days</option><option value="5" selected>5 in-game days</option><option value="6">6 in-game days</option><option value="7">7 in-game days</option><option value="8">8 in-game days</option><option value="9">9 in-game days</option><option value="10">10 in-game days</option></select></div>
 </div>
 <p class="note" id="humanPreview">Your human appearance will be summarized here when you begin.</p>
-<p class="note">Your first life lasts for a hidden, randomly determined number of in-game days, up to the limit you choose. Its ending and cause are also random and never shown in advance. The story is fictional and non-graphic.</p>
+<p class="note">Your first-life duration and ending are completely hidden. A life may last as little as half an in-game day or as long as twenty in-game years. Neither the player nor the character receives a countdown, lifespan setting or warning. The story is fictional and non-graphic.</p>
 <button class="primary" id="startFirstLife">Begin my human life</button>
 <div id="humanLifePlay" class="ability-panel hidden">
 <h3 id="humanDayTitle">Day 1</h3><p id="humanDayStory" class="lead">A new day begins on Earth.</p>
@@ -90,7 +89,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div class="actions"><button class="primary" id="earthBrowserGo">🌐 Open Internet</button><button id="earthMessenger">📞 Messenger audio / video</button></div>
 <p class="status" id="earthPhoneStatus" role="status">Phone ready. Internet access opens in your device browser. Messenger handles real calls.</p>
 </div>
-<div class="actions"><button class="primary" id="nextLifeDay">Finish this day</button></div>
+<div class="actions"><button class="primary" id="nextLifeDay">Finish this half-day</button></div>
 <div id="lifeEnding" class="ability-panel hidden"><button class="primary hidden" id="endFirstLife" type="button">Continue to reincarnation</button></div>
 </div>
 </section>
@@ -253,7 +252,7 @@ function renderAll(){
 const $=id=>document.getElementById(id);
 renderAll();
 $("beginBtn").onclick=()=>$("firstLife").scrollIntoView({behavior:"smooth"});
-let firstLife=null,lifeDay=1,lifeActivityCount=0;
+let firstLife=null,lifeDay=1,lifeActivityCount=0,lifeHalfDays=0;
 
 const ec=$("earthCanvas"),ex=ec.getContext("2d");
 const earth={x:8,y:5,places:[{x:2,y:2,n:"Home",c:"#bd8e65",s:"You spend a quiet moment at home."},{x:13,y:2,n:"Park",c:"#4e9b62",s:"You relax beneath the trees and listen to birds."},{x:3,y:7,n:"Cafe",c:"#b77b55",s:"You visit the local cafe and enjoy the friendly atmosphere."},{x:15,y:6,n:"Library",c:"#7189bd",s:"You browse books and learn something new."},{x:2,y:8,n:"Work",c:"#9a9eae",s:"You spend time at work or study."},{x:16,y:8,n:"Shop",c:"#bdad69",s:"You pick up a few everyday essentials."}]};
@@ -276,25 +275,29 @@ const lifeStories=[
 ];
 $("startFirstLife").onclick=()=>{
  const name=$("humanName").value.trim();if(!name){$("lifeActivityStatus").textContent="Choose a name for your human character first.";return}
- drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,totalDays:Number($("lifeDays").value),secretEndDay:1+Math.floor(Math.random()*Number($("lifeDays").value)),ending:null,daysLived:0,memories:[],world:"Virtual Earth"};
+ drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,secretEndHalfDays:1+Math.floor(Math.random()*14600),ending:null,daysLived:0,elapsedHalfDays:0,memories:[],world:"Virtual Earth"};
  const endingKeys=Object.keys(endingStories);firstLife.ending=endingKeys[Math.floor(Math.random()*endingKeys.length)];
- lifeDay=1;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend the day."; $("startFirstLife").disabled=true;
+ lifeDay=1;lifeHalfDays=0;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 · Morning";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend this part of the day."; $("startFirstLife").disabled=true;
 };
 document.querySelectorAll("[data-life-activity]").forEach(b=>b.onclick=()=>{
  if(!firstLife)return;
  const actions={work:"You spend time working or studying, building the routine of your human life.",explore:"You discover a new corner of your neighbourhood and add it to your memories.",social:"You share a moment with someone. A new connection becomes part of your story.",hobby:"You make time for something you love. The day feels a little more yours."};
- firstLife.memories.push({day:lifeDay,activity:b.dataset.lifeActivity,summary:actions[b.dataset.lifeActivity]});
+ firstLife.memories.push({day:lifeDay,halfDay:lifeHalfDays%2===0?"Morning":"Afternoon",activity:b.dataset.lifeActivity,summary:actions[b.dataset.lifeActivity]});
  lifeActivityCount++;$("lifeActivityStatus").textContent=actions[b.dataset.lifeActivity];
 });
 $("nextLifeDay").onclick=()=>{
  if(!firstLife)return;
- if(lifeActivityCount===0){$("lifeActivityStatus").textContent="Choose at least one activity before ending the day.";return}
- firstLife.daysLived=lifeDay;lifeDay++;
- if(firstLife.daysLived>=firstLife.secretEndDay){
+ if(lifeActivityCount===0){$("lifeActivityStatus").textContent="Choose at least one activity before this half-day ends.";return}
+ lifeHalfDays++;firstLife.elapsedHalfDays=lifeHalfDays;firstLife.daysLived=lifeHalfDays/2;
+ if(lifeHalfDays>=firstLife.secretEndHalfDays){
   $("humanDayTitle").textContent="A moment beyond expectation";$("humanDayStory").textContent="An unexpected moment changes the course of your story. Your memories and the life you lived will travel with you.";
   $("nextLifeDay").classList.add("hidden");$("endFirstLife").click();
  }else{
-  $("humanDayTitle").textContent="Day "+lifeDay;$("humanDayStory").textContent=lifeStories[Math.min(lifeDay-1,lifeStories.length-1)];$("lifeActivityStatus").textContent="A new day begins. Choose how to spend it.";lifeActivityCount=0;
+  lifeDay=Math.floor(lifeHalfDays/2)+1;
+  const period=lifeHalfDays%2===0?"Morning":"Afternoon";
+  $("humanDayTitle").textContent="Day "+lifeDay+" · "+period;
+  $("humanDayStory").textContent=period==="Morning"?lifeStories[Math.min(lifeDay-1,lifeStories.length-1)]:"The day continues. Ordinary moments, unexpected encounters and small decisions shape the life you are living.";
+  $("lifeActivityStatus").textContent="A new part of the day begins. Choose how to spend it.";lifeActivityCount=0;
  }
 };
 const endingStories={
