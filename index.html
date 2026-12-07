@@ -151,6 +151,13 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <p class="status" id="abilityStatus" role="status"></p>
 </div>
 <div class="ability-panel" id="evolutionPathsPanel"><h3>✧ Race Evolution Paths</h3><p class="note">Your species can branch into powerful original forms. Evolution requirements combine mastery, discoveries and meaningful achievements.</p><div id="raceEvolutionCards" class="cards"></div><button id="evolveRaceBtn" class="primary">Attempt Race Evolution</button><p class="status" id="raceEvolutionStatus" role="status"></p></div>
+<div class="ability-panel" id="demonLordPanel">
+<h3>♛ Demon Lord Awakening · Sovereign Path</h3>
+<p class="note">Any race may pursue this path. Becoming a Demon Lord is a rare world-level awakening, not an automatic level-up. Soul Echoes must come from formidable hostile foes or world threats, never innocent NPCs or willing allies.</p>
+<div class="cards" id="demonLordRequirements"></div>
+<p class="status" id="demonLordStatus" role="status"></p>
+<p class="note">The prototype records the requirements and displays your progress. Full combat rewards, sovereign NPC recognition and the awakening trial will be connected as those world systems are built.</p>
+</div>
 <div class="ability-panel hidden" id="slimeMimicPanel"><h3>✧ Adaptive Mimicry</h3><p class="note">A Slime can keep multiple assimilated creature abilities while wearing a copied form. Choose which traits are active together. More advanced Slime evolutions expand the number of simultaneous traits.</p><div id="mimicTraitCards" class="cards"></div><p class="note" id="mimicTraitStatus"></p></div>
 <div class="ability-panel" id="assimilationPanel">
 <h3>✧ Primal Assimilation</h3>
@@ -395,7 +402,7 @@ document.querySelectorAll("[data-jesus-topic]").forEach(b=>b.onclick=()=>{$("jes
 function ensureSoulPhone(){let phone=null;try{phone=JSON.parse(localStorage.getItem("eternalWorldsPhone")||"null")}catch(e){}if(!phone)phone={boundToSoul:true,model:"Earth Smartphone",origin:"First Life on Earth",apps:["Browser","Contacts","Calling","Mina Divine Line"],createdAt:new Date().toISOString()};phone.boundToSoul=true;localStorage.setItem("eternalWorldsPhone",JSON.stringify(phone));return phone}
 function renderReincarnationPhone(){if(!character)return;character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};const slime=character.race==="Slime";const unlocked=!slime||character.phoneAccess.humanoidMimicry;const status=$("reincarnationPhoneStatus"),detail=$("reincarnationPhoneDetail");if(slime&&!unlocked){status.textContent="Phone carried across reincarnation, but currently sealed to your Slime body.";detail.textContent="Requirement: use Devourer Core to absorb a humanoid form imprint with hands and fingers. The prototype offers a harmless Village Keeper echo. A future multiplayer version can also support a willing player who agrees to share a form imprint.";}else if(slime){status.textContent="Phone unlocked: Humanoid Mimicry gives your Slime a usable pair of hands.";detail.textContent="Switch between your original Slime body and the copied humanoid form. The phone works while you are in humanoid form.";}else{status.textContent="Phone ready: your current form can operate the soul-bound device.";detail.textContent="The phone's identity and connection persist through reincarnation. Future species may introduce special ways to hold, speak to or mentally interface with it.";}const ids=["launchBrowser","showContacts","showCallPlan","openQuantumLink","browserGo","browserBookmark","browserOpenLast","callMina","messageMina"];ids.forEach(id=>document.querySelectorAll("#"+id).forEach(b=>{b.disabled=!unlocked;b.title=unlocked?"":"Unlock humanoid mimicry to use the phone";}));document.querySelectorAll("[data-browser-url]").forEach(b=>b.disabled=!unlocked);document.querySelectorAll("#openDivinePhone").forEach(b=>b.disabled=!unlocked);const mimic=$("toggleMimicForm");mimic.classList.toggle("hidden",!slime);mimic.disabled=!unlocked;mimic.textContent=character.activeMimicForm==="Human"?"Return to Slime form":"Take humanoid form";}
 $("toggleMimicForm").onclick=()=>{if(!character||character.race!=="Slime"||!character.phoneAccess?.humanoidMimicry)return;character.activeMimicForm=character.activeMimicForm==="Human"?"Slime":"Human";localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderReincarnationPhone();drawFrontier();$("sceneMessage").textContent=character.activeMimicForm==="Human"?"Your Slime body reshapes into its copied humanoid form. Fingers form around your soul-bound phone.":"You return to your original Slime form. Your phone remains safely bound to your soul."};
-function enterWorld(){if(!character)return;character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderRaceEvolution();renderAssimilation();renderBotany();renderReincarnationPhone();drawFrontier();$("game").scrollIntoView({behavior:"smooth"})}
+function enterWorld(){if(!character)return;character.demonLordPath=character.demonLordPath||{soulEchoes:0,deeds:[],recognitions:[],trialComplete:false};character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderRaceEvolution();renderDemonLordPath();renderAssimilation();renderBotany();renderReincarnationPhone();drawFrontier();$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character){$("firstLife").classList.add("hidden");$("creator").classList.add("hidden");enterWorld()}else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
 function renderAssimilation(){
  const panel=$("assimilationPanel");
@@ -559,6 +566,49 @@ function raceEvolutionData(){
  const names={Human:["Awakened Human","Aether Ascendant","Worldborne Paragon"],Elf:["Elder Elf","Worldtree Sage","Eternal Archon"],"High Elf":["Elder High Elf","Worldtree Sage","Eternal Archon"],Dragonkin:["Elder Dragonkin","Dragon Sovereign","World Dragon"],Dwarf:["Runeforged Dwarf","Mountain King","Worldsmith"],Wolfkin:["Dire Wolfkin","Moonfang Alpha","Primal Beast Sovereign"],Foxkin:["Elder Foxkin","Nine-Tailed Luminary","Celestial Kitsune"],Vampire:["Elder Vampire","Crimson Sovereign","Eternal Night Monarch"],Demon:["Greater Demon","Demon Sovereign","Primordial Demon"],Celestial:["Radiant Celestial","Seraphic Archon","Eternal Luminary"],Elemental:["Greater Elemental","Primal Elemental","Elemental Sovereign"],Spirit:["Elder Spirit","Ancestral Warden","Spirit Sovereign"],Golem:["Awakened Golem","Runic Colossus","World Guardian"],Insectoid:["Elder Insectoid","Hive Sovereign","Primordial Swarm"],Fairy:["Elder Fairy","Fae Archon","Worldbloom Sovereign"]};
  const chain=names[race]||["Awakened "+race,"Ascendant "+race,"Eternal "+race],stage=character.raceEvolutionStage||0;
  return chain.map((name,i)=>({name,description:"A deeper expression of your "+race+" nature, shaped by your deeds and mastery.",requirement:i===0?"Reach 3 total insight in either core ability path.":"Unlock the previous evolution and reach "+((i+1)*3)+" total insight.",ready:stage===i&&((character.devourerXP||0)+(character.sageXP||0))>=(i+1)*3,unlocks:"New racial traits, appearance options and future branch discoveries."}));
+}
+function demonLordProgress(){
+ const path=character.demonLordPath||(character.demonLordPath={soulEchoes:0,deeds:[],recognitions:[],trialComplete:false});
+ const uniqueGift=(character.gifts||[]).length>0;
+ const masteredUnique=(character.devourerStage||0)>=3||(character.sageStage||0)>=3;
+ const hasUniqueAbility=uniqueGift||masteredUnique;
+ const seedReady=path.soulEchoes>=10000&&path.deeds.length>=3&&hasUniqueAbility;
+ const candidateReady=seedReady&&path.recognitions.length>=3;
+ const awakened=candidateReady&&path.trialComplete;
+ return {path,hasUniqueAbility,seedReady,candidateReady,awakened};
+}
+function renderDemonLordPath(){
+ const root=$("demonLordRequirements");if(!root)return;
+ const p=demonLordProgress(),items=[
+  ["Sovereign Soul Tribute",Math.min(p.path.soulEchoes,10000).toLocaleString()+" / 10,000 Soul Echoes","Earned from formidable hostile foes and world threats. Ordinary creatures, civilians and willing allies never count."],
+  ["Three Great Deeds",p.path.deeds.length+" / 3 recorded","Major achievements such as defending a settlement, ending a regional threat or founding a lasting civilization."],
+  ["Unique Power",p.hasUniqueAbility?"Qualified":"Not yet qualified","Possess a Unique-grade gift or master a core ability to its highest current stage."],
+  ["Sovereign Recognition",p.path.recognitions.length+" / 3 acknowledgements","Three independent sovereigns or equivalent world powers must recognize your right to challenge the throne."],
+  ["Awakening Trial",p.path.trialComplete?"Completed":"Not yet completed","Survive the final soul-and-control trial after all prior requirements are fulfilled."]
+ ];
+ root.innerHTML="";
+ items.forEach(([title,value,detail])=>{const card=document.createElement("div");card.className="ability-card";const h=document.createElement("h4");h.textContent=title;const v=document.createElement("strong");v.textContent=value;v.style.color="#f5d78a";const d=document.createElement("p");d.className="note";d.textContent=detail;card.append(h,v,d);root.appendChild(card);});
+ const stage=p.awakened?"Awakened Demon Lord":p.candidateReady?"Demon Lord Candidate":p.seedReady?"Sovereign Seed Awakened":"Unawakened";
+ $("demonLordStatus").textContent="Current status: "+stage+". "+(p.awakened?"Your soul has endured the awakening. The world will record your ascension.":p.candidateReady?"All that remains is the awakening trial.":p.seedReady?"Your Sovereign Seed is ready. Seek recognition from three sovereign powers.":"The path remains dormant. Build your power, deeds and soul tribute; no single level can grant this title.");
+}
+function recordSovereignDeed(id){
+ const p=character.demonLordPath||(character.demonLordPath={soulEchoes:0,deeds:[],recognitions:[],trialComplete:false});
+ if(!p.deeds.includes(id)){p.deeds.push(id);localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderDemonLordPath();}
+}
+function recordSovereignRecognition(id){
+ const p=character.demonLordPath||(character.demonLordPath={soulEchoes:0,deeds:[],recognitions:[],trialComplete:false});
+ if(!p.recognitions.includes(id)){p.recognitions.push(id);localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderDemonLordPath();}
+}
+function awardSovereignSoulEchoes(amount){
+ if(!Number.isFinite(amount)||amount<=0)return;
+ const p=character.demonLordPath||(character.demonLordPath={soulEchoes:0,deeds:[],recognitions:[],trialComplete:false});
+ p.soulEchoes=Math.min(10000,p.soulEchoes+Math.floor(amount));localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderDemonLordPath();
+}
+function completeDemonLordTrial(){
+ const p=character.demonLordPath||(character.demonLordPath={soulEchoes:0,deeds:[],recognitions:[],trialComplete:false});
+ const state=demonLordProgress();
+ if(!state.candidateReady){$("demonLordStatus").textContent="The awakening trial remains sealed. Complete the soul tribute, deeds, unique power and sovereign recognition first.";return false;}
+ p.trialComplete=true;localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderDemonLordPath();return true;
 }
 function renderRaceEvolution(){
  const root=$("raceEvolutionCards");root.innerHTML="";
