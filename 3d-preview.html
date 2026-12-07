@@ -67,7 +67,8 @@
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
- function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;[trunk,crown1,crown2].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
+ const windTrees=[];
+ function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);windTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;[trunk,crown1,crown2].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach(v=>tree(...v));
  // Ancient ruin stones and a small gateway.
  for(let i=0;i<7;i++){const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(4+i*1.65,.9,-7-Math.sin(i)*1.6);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
@@ -79,8 +80,10 @@
  const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("water ripple",{diameter:1.1+(i%3)*.6,thickness:.025,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.055,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push(ripple);}
  const crystalMeshes=[];
  for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
- // Flowers and glowing meadow lights.
- for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.set(x,.28,z);stem.material=leaf2;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.set(x,.58,z);bloom.material=i%3===0?gold:crystal}
+ // Flowers and glowing meadow lights sway with the wind.
+ const windFlowers=[];
+ for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const group=new B.TransformNode("wind-swaying wildflower",scene);group.position.set(x,0,z);const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.y=.28;stem.material=leaf2;stem.parent=group;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.y=.58;bloom.material=i%3===0?gold:crystal;bloom.parent=group;windFlowers.push(group)}
+
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
@@ -205,9 +208,12 @@
  const weatherSelect=document.getElementById("weatherMode"),weatherMeshes=[];
  const weatherMat=new B.StandardMaterial("weather particle material",scene);
  weatherMat.diffuseColor=new B.Color3(.78,.88,.96);weatherMat.emissiveColor=new B.Color3(.18,.25,.3);weatherMat.alpha=.68;
- let weatherKind="clear";
+ const puddleMat=new B.StandardMaterial("rain puddle ripple material",scene);puddleMat.diffuseColor=new B.Color3(.55,.82,.9);puddleMat.emissiveColor=new B.Color3(.12,.28,.34);puddleMat.alpha=.34;
+ const puddleRings=[];for(let i=0;i<7;i++){const ring=B.MeshBuilder.CreateTorus("meadow rain puddle ripple",{diameter:.45+(i%3)*.18,thickness:.018,tessellation:20},scene);ring.rotation.x=Math.PI/2;ring.position.set(-15+(i%4)*9,.09,-14+Math.floor(i/4)*18);ring.material=puddleMat;puddleRings.push(ring);}
+ let weatherKind="clear",windStrength=.22;
  function setWeather(kind){
-  weatherKind=kind;weatherMeshes.forEach(m=>m.dispose());weatherMeshes.length=0;
+  weatherKind=kind;windStrength=kind==="rain"?.9:kind==="snow"?.58:.22;weatherMeshes.forEach(m=>m.dispose());weatherMeshes.length=0;
+  puddleRings.forEach(r=>r.isVisible=kind==="rain");
   if(kind==="clear"){weatherSelect.value=kind;return;}
   const count=activeQuality==="mobile"?48:activeQuality==="ultra"?150:100;
   for(let i=0;i<count;i++){
@@ -236,7 +242,12 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
   updateSky(t);
-  weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28);if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
+  const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
+  windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.045+gust*windStrength*.025;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.018;});
+  windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.22+gust*windStrength*.12;});
+  weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28)+gust*windStrength*dt*1.5;if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
+  puddleRings.forEach((r,i)=>{if(weatherKind==="rain"){const pulse=(t*.7+i*.19)%1;r.scaling.setAll(.7+pulse*1.8);puddleMat.alpha=.2+Math.sin(t*1.8+i)*.08;}});
+
   if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.18+Math.sin(t*1.4+i)*.08;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
   let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
