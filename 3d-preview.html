@@ -28,7 +28,7 @@
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
-   <button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
+   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
 </div>
@@ -113,6 +113,14 @@
  const skeletonBone=mat("ancient ivory bone","#d8cba7",.72,.04),skeletonShadow=mat("bone shadow","#786d59",.9),skeletonSocket=mat("empty eye sockets","#171817",.4);
  const skull=part(B.MeshBuilder.CreateSphere("skeleton skull",{diameter:1.12,segments:18},scene),avatar,new B.Vector3(0,3.57,0),skeletonBone);skull.scaling.set(.88,1.05,.82);skull.isVisible=false;
  const jawBone=part(B.MeshBuilder.CreateBox("skeleton jaw",{width:.62,height:.22,depth:.55},scene),avatar,new B.Vector3(0,3.22,.16),skeletonBone);jawBone.isVisible=false;
+ const mouthDark=mat("mouth interior","#24131a",.9),lipMat=mat("natural lip tone","#a75e59",.75),toothMat=mat("ivory teeth","#f2e7cf",.42);
+ const humanMouth=part(B.MeshBuilder.CreateSphere("expressive mouth opening",{diameter:1,segments:14},scene),avatar,new B.Vector3(0,3.32,.492),mouthDark);humanMouth.scaling.set(.29,.055,.075);humanMouth.isVisible=false;
+ const lowerLip=part(B.MeshBuilder.CreateSphere("lower lip phoneme shape",{diameter:1,segments:12},scene),avatar,new B.Vector3(0,3.285,.505),lipMat);lowerLip.scaling.set(.31,.045,.055);lowerLip.isVisible=false;
+ const upperTeeth=part(B.MeshBuilder.CreateBox("upper teeth line",{width:.22,height:.035,depth:.025},scene),avatar,new B.Vector3(0,3.335,.555),toothMat);upperTeeth.isVisible=false;
+ const jawPivot=new B.TransformNode("skeleton jaw hinge",scene);jawPivot.parent=avatar;jawPivot.position.set(0,3.31,.18);jawBone.parent=jawPivot;jawBone.position.set(0,-.1,0);
+ const dragonMouth=part(B.MeshBuilder.CreateSphere("dragonkin mouth opening",{diameter:1,segments:12},scene),avatar,new B.Vector3(0,3.245,.79),mouthDark);dragonMouth.scaling.set(.27,.025,.04);dragonMouth.isVisible=false;
+ const dragonTeeth=[];for(const side of [-1,1]){const tooth=part(B.MeshBuilder.CreateCylinder("dragonkin fang",{height:.16,diameterTop:0,diameterBottom:.07,tessellation:6},scene),avatar,new B.Vector3(side*.17,3.26,.82),toothMat);tooth.isVisible=false;dragonTeeth.push(tooth);}
+ let speechActive=false,speechStartedAt=0,speechDuration=0,speechText="";
  const socketL=part(B.MeshBuilder.CreateSphere("skeleton left eye socket",{diameter:.24,segments:12},scene),avatar,new B.Vector3(-.22,3.63,.39),skeletonSocket);socketL.scaling.set(1,1,.35);socketL.isVisible=false;
  const socketR=part(B.MeshBuilder.CreateSphere("skeleton right eye socket",{diameter:.24,segments:12},scene),avatar,new B.Vector3(.22,3.63,.39),skeletonSocket);socketR.scaling.set(1,1,.35);socketR.isVisible=false;
  const noseVoid=part(B.MeshBuilder.CreatePolyhedron("skeleton nose cavity",{type:1,size:.12},scene),avatar,new B.Vector3(0,3.42,.43),skeletonSocket);noseVoid.isVisible=false;
@@ -239,6 +247,22 @@
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
   if(moving){avatar.rotation.z=0;head.rotation.x=0;}
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
+  // Speech mouth shapes: open, wide and rounded forms follow the spoken line.
+  let speechOpen=0,speechWide=0,speechRound=0;
+  if(speechActive){
+   const elapsed=t-speechStartedAt,progress=speechDuration>0?Math.min(1,elapsed/speechDuration):0;
+   const char=speechText[Math.min(speechText.length-1,Math.floor(progress*speechText.length))]||" ";
+   const vowel="aeiouy".includes(char.toLowerCase()),round="ouw".includes(char.toLowerCase()),pause=/[,.!?;: ]/.test(char);
+   const pulse=.35+.65*Math.abs(Math.sin(elapsed*(vowel?17:12)));
+   speechOpen=pause?.015:(vowel?.32:.18)*pulse;speechWide=vowel&&!round?.24:.08;speechRound=round?.22:0;
+   if(progress>=1)speechActive=false;
+  }
+  const dragonTalking=dragonSnout.isVisible,skeletonTalking=skull.isVisible;
+  humanMouth.isVisible=lowerLip.isVisible=upperTeeth.isVisible=head.isVisible&&!dragonTalking&&!skeletonTalking;
+  humanMouth.scaling.y=.055+speechOpen;humanMouth.scaling.x=.29+speechWide-speechRound*.45;lowerLip.position.y=3.285-speechOpen*.16;
+  jawPivot.rotation.x=skeletonTalking?speechOpen*.72:0;
+  dragonMouth.isVisible=dragonTalking;dragonTeeth.forEach(tooth=>tooth.isVisible=dragonTalking);
+  dragonMouth.scaling.y=.025+speechOpen*.55;dragonJaw.position.y=3.19-speechOpen*.18;dragonJaw.scaling.y=.13+speechOpen*.18;
   // Living-presence layer: breath, blink, gaze, balance and mood-driven body language.
   const mood=document.getElementById("moodMode").value;
   const moodRate={calm:1,curious:1.12,alert:1.28,joyful:1.18,tired:.68}[mood]||1;
@@ -299,6 +323,9 @@
   eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon;
   [dragonSnout,dragonJaw,dragonEyeL,dragonEyeR,dragonPupilL,dragonPupilR,dragonBrowL,dragonBrowR,dragonChest].forEach(m=>m.isVisible=isDragon);
   [skull,jawBone,socketL,socketR,noseVoid,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=isSkeleton);
+  jawPivot.setEnabled(isSkeleton);
+  humanMouth.isVisible=lowerLip.isVisible=upperTeeth.isVisible=humanoid&&!isDragon&&!isSkeleton;
+  dragonMouth.isVisible=isDragon;dragonTeeth.forEach(tooth=>tooth.isVisible=isDragon);
   torso.isVisible=humanoid&&!isSkeleton;head.isVisible=humanoid&&!isSkeleton;hair.isVisible=humanoid&&!isDragon&&!isSkeleton;
   eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon&&!isSkeleton;
   if(isSkeleton){[armL,armR,legL,legR].forEach(m=>m.material=skeletonBone);shoulderL.material=shoulderR.material=skeletonShadow;bootL.material=bootR.material=skeletonShadow;}
@@ -326,6 +353,16 @@
  let isSkeletonSelected=false;
  document.getElementById("skeletonStage").addEventListener("change",e=>{if(isSkeletonSelected)applySkeletonStage(Number(e.target.value));});
 
+ const speechInput=document.getElementById("speechText"),speakButton=document.getElementById("speakBtn");
+ speakButton.addEventListener("click",()=>{
+  const line=speechInput.value.trim();if(!line)return;
+  speechText=line;speechStartedAt=performance.now()*.001;speechDuration=Math.max(1.1,line.length*.075);speechActive=true;
+  if("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
+   window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(line);utterance.rate=1;utterance.pitch=1;
+   utterance.onstart=()=>{speechStartedAt=performance.now()*.001;speechDuration=Math.max(1.1,line.length*.075);speechActive=true;};
+   utterance.onend=()=>{speechActive=false;};utterance.onerror=()=>{speechActive=false;};window.speechSynthesis.speak(utterance);
+  }
+ });
  document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
  applyRace(document.getElementById("race").value);
