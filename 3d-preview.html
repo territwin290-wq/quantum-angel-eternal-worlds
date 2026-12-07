@@ -158,7 +158,9 @@
   serpent.isVisible=tailTip.isVisible=isLamia;
   wingL.isVisible=wingR.isVisible=isAngel||(isSlime&&angelMimic);
   feathers.forEach(m=>m.isVisible=isAngel||(isSlime&&angelMimic));
-  halo.isVisible=isAngel||(isSlime&&angelMimic);
+  const celestialForm=isAngel||(isSlime&&angelMimic);
+  halo.isVisible=celestialForm;
+  ring.isVisible=celestialForm;
   hornL.isVisible=hornR.isVisible=isDragon;
   mimicBtn.hidden=!isSlime;
   mimicBtn.textContent=angelMimic?"END ANGEL MIMICRY":"ANGEL MIMICRY";
