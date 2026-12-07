@@ -66,7 +66,8 @@
  for(let i=0;i<7;i++){const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(4+i*1.65,.9,-7-Math.sin(i)*1.6);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
  const arch=B.MeshBuilder.CreateTorus("gateway ring",{diameter:7,thickness:.35,tessellation:48},scene);arch.position.set(9,4,-9);arch.rotation.x=Math.PI/2;arch.material=gold;shadow.addShadowCaster(arch);
  // Floating Aether crystals with emissive glow.
- for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
+ const crystalMeshes=[];
+ for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights.
  for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.set(x,.28,z);stem.material=leaf2;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.set(x,.58,z);bloom.material=i%3===0?gold:crystal}
  // Player avatar built from articulated meshes for this renderer milestone.
@@ -93,7 +94,7 @@
  // Ambient post-processing and a subtle lens glow.
  const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
- scene.onBeforeRenderObservable.add(()=>{const t=performance.now()*.001;halo.rotation.y=t*.45;crystal.rotation.y=t*.3;wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;avatar.position.y=Math.sin(t*2)*.035;});
+ scene.onBeforeRenderObservable.add(()=>{const t=performance.now()*.001;halo.rotation.y=t*.45;crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;avatar.position.y=Math.sin(t*2)*.035;});
  document.getElementById("race").addEventListener("change",e=>{const r=e.target.value;wingL.isVisible=wingR.isVisible=r==="Angel";halo.isVisible=r==="Angel";serpent.isVisible=r==="Lamia";slime.isVisible=r==="Slime";[torso,head,hair,armL,armR,legL,legR].forEach(m=>m.isVisible=r!=="Slime");if(r==="Lamia"){legL.isVisible=legR.isVisible=false;}if(r==="Dragonkin"){head.material=scale;}else{head.material=skin;}});
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
