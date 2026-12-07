@@ -66,10 +66,10 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="humanEyes">Eyes</label><select id="humanEyes"><option>Blue</option><option>Brown</option><option>Green</option><option>Grey</option><option>Hazel</option><option>Amber</option></select></div>
 <div><label for="humanStyle">Everyday style</label><select id="humanStyle"><option>Casual</option><option>Sporty</option><option>Formal</option><option>Alternative</option><option>Workwear</option></select></div>
 <div><label for="humanBackground">Life background</label><select id="humanBackground"><option>Ordinary city life</option><option>Small-town life</option><option>Rural life</option><option>Student</option><option>Working professional</option><option>Traveler</option></select></div>
-<div><label for="lifeDays">Length of first life</label><select id="lifeDays"><option value="1">1 in-game day</option><option value="2">2 in-game days</option><option value="3">3 in-game days</option><option value="4">4 in-game days</option><option value="5" selected>5 in-game days</option><option value="6">6 in-game days</option><option value="7">7 in-game days</option><option value="8">8 in-game days</option><option value="9">9 in-game days</option><option value="10">10 in-game days</option></select></div>
+<div><label for="lifeDays">Maximum first-life span</label><select id="lifeDays"><option value="1">1 in-game day</option><option value="2">2 in-game days</option><option value="3">3 in-game days</option><option value="4">4 in-game days</option><option value="5" selected>5 in-game days</option><option value="6">6 in-game days</option><option value="7">7 in-game days</option><option value="8">8 in-game days</option><option value="9">9 in-game days</option><option value="10">10 in-game days</option></select></div>
 </div>
 <p class="note" id="humanPreview">Your human appearance will be summarized here when you begin.</p>
-<p class="note">The first-life chapter is a fictional, non-graphic story. Your human identity and memories become part of your reincarnation history.</p>
+<p class="note">Your first life lasts for a hidden, randomly determined number of in-game days, up to the limit you choose. Its ending and cause are also random and never shown in advance. The story is fictional and non-graphic.</p>
 <button class="primary" id="startFirstLife">Begin my human life</button>
 <div id="humanLifePlay" class="ability-panel hidden">
 <h3 id="humanDayTitle">Day 1</h3><p id="humanDayStory" class="lead">A new day begins on Earth.</p>
@@ -91,21 +91,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <p class="status" id="earthPhoneStatus" role="status">Phone ready. Internet access opens in your device browser. Messenger handles real calls.</p>
 </div>
 <div class="actions"><button class="primary" id="nextLifeDay">Finish this day</button></div>
-<div id="lifeEnding" class="ability-panel hidden">
-<h3>✧ The turning point</h3>
-<p class="lead">Your first life reaches an unexpected ending. Choose the fictional event that becomes the final chapter of this human story. The scene will be handled without graphic detail.</p>
-<label for="lifeCause">Reincarnation beginning</label>
-<select id="lifeCause">
-<option value="stabbing">Caught in a sudden act of violence while protecting someone</option>
-<option value="car">A sudden car collision</option>
-<option value="truck">A traffic accident involving a truck or van</option>
-<option value="plane">A plane accident</option>
-<option value="lightning">Struck by lightning during an extraordinary storm</option>
-<option value="illness">A terminal illness, with time to say goodbye</option>
-<option value="other">Another unexpected event</option>
-</select>
-<button class="primary" id="endFirstLife">Continue to reincarnation</button>
-</div>
+<div id="lifeEnding" class="ability-panel hidden"><button class="primary hidden" id="endFirstLife" type="button">Continue to reincarnation</button></div>
 </div>
 </section>
 <section class="panel hidden" id="creator">
@@ -286,12 +272,13 @@ const lifeStories=[
  "You cross familiar streets and recognize more faces. The world remembers your presence.",
  "A quiet moment gives you time to think about the road ahead.",
  "The days have gathered into a life, with memories worth carrying forward.",
- "The final morning of this chapter arrives. Something beyond this world is waiting."
+ "A new morning arrives, carrying another ordinary possibility."
 ];
 $("startFirstLife").onclick=()=>{
  const name=$("humanName").value.trim();if(!name){$("lifeActivityStatus").textContent="Choose a name for your human character first.";return}
- drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,totalDays:Number($("lifeDays").value),daysLived:0,memories:[],world:"Virtual Earth"};
- lifeDay=1;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 of "+firstLife.totalDays;$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend the day."; $("startFirstLife").disabled=true;
+ drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,totalDays:Number($("lifeDays").value),secretEndDay:1+Math.floor(Math.random()*Number($("lifeDays").value)),ending:null,daysLived:0,memories:[],world:"Virtual Earth"};
+ const endingKeys=Object.keys(endingStories);firstLife.ending=endingKeys[Math.floor(Math.random()*endingKeys.length)];
+ lifeDay=1;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend the day."; $("startFirstLife").disabled=true;
 };
 document.querySelectorAll("[data-life-activity]").forEach(b=>b.onclick=()=>{
  if(!firstLife)return;
@@ -303,11 +290,11 @@ $("nextLifeDay").onclick=()=>{
  if(!firstLife)return;
  if(lifeActivityCount===0){$("lifeActivityStatus").textContent="Choose at least one activity before ending the day.";return}
  firstLife.daysLived=lifeDay;lifeDay++;
- if(firstLife.daysLived>=firstLife.totalDays){
-  $("humanDayTitle").textContent="The final day";$("humanDayStory").textContent="You have lived "+firstLife.daysLived+" days in your first-life chapter. The next event will change everything.";
-  $("lifeEnding").classList.remove("hidden");$("nextLifeDay").classList.add("hidden");
+ if(firstLife.daysLived>=firstLife.secretEndDay){
+  $("humanDayTitle").textContent="A moment beyond expectation";$("humanDayStory").textContent="An unexpected moment changes the course of your story. Your memories and the life you lived will travel with you.";
+  $("nextLifeDay").classList.add("hidden");$("endFirstLife").click();
  }else{
-  $("humanDayTitle").textContent="Day "+lifeDay+" of "+firstLife.totalDays;$("humanDayStory").textContent=lifeStories[Math.min(lifeDay-1,lifeStories.length-1)];$("lifeActivityStatus").textContent="A new day begins. Choose how to spend it.";lifeActivityCount=0;
+  $("humanDayTitle").textContent="Day "+lifeDay;$("humanDayStory").textContent=lifeStories[Math.min(lifeDay-1,lifeStories.length-1)];$("lifeActivityStatus").textContent="A new day begins. Choose how to spend it.";lifeActivityCount=0;
  }
 };
 const endingStories={
@@ -321,7 +308,7 @@ const endingStories={
 };
 $("endFirstLife").onclick=()=>{
  if(!firstLife)return;
- firstLife.ending=$("lifeCause").value;firstLife.endingSummary=endingStories[firstLife.ending];firstLife.reincarnated=true;
+ firstLife.endingSummary=endingStories[firstLife.ending]||endingStories.other;firstLife.reincarnated=true;
  $("lifeEnding").innerHTML="<h3>✧ Between lives</h3><p class='lead'>"+firstLife.endingSummary+"</p><p>Your memories, relationships and the person you were are carried into the next chapter. Beyond the silence, a new presence calls to you.</p><div class='mina-sanctuary'><div class='divine-pair'><div class='divine-figure'><div class='divine-aura jesus-aura' aria-hidden='true'>☀</div><strong>Jesus</strong><small>Golden light · compassion and wisdom</small></div><div class='divine-figure'><div class='divine-aura mina-aura' aria-hidden='true'>✧</div><strong>Mina</strong><small>Green light · life and renewal</small></div></div><div class='mina-title'>The Threshold Between Worlds</div><h3>A welcome beyond the first life</h3><p class='mina-quote' id='minaDialogue'>A warm golden light and a gentle green radiance appear together. Jesus stands beside Mina, waiting to welcome you.</p><button class='primary' id='meetMina'>Hear Jesus's welcome</button><button class='primary hidden' id='awakenBeyond'>Begin my second life</button></div>";
  $("meetMina").onclick=()=>{
   const greetings={
