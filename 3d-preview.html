@@ -256,7 +256,7 @@
   const blinkCycle=(t-nextBlinkAt);
   const blinkAmount=blinkCycle>=0&&blinkCycle<.18?Math.sin(Math.PI*blinkCycle/.18):0;
   const blinkScale=1-.92*blinkAmount;
-  [eyeL,eyeR,dragonEyeL,dragonEyeR,socketL,socketR].forEach(eye=>{eye.scaling.y=eye===eyeL||eye===eyeR?.13:eye===dragonEyeL||eye===dragonEyeR?.78:1;eye.scaling.y*=blinkScale;});
+  [eyeL,eyeR,dragonEyeL,dragonEyeR,socketL,socketR].forEach(eye=>{const baseY=eye===dragonEyeL||eye===dragonEyeR?.78:1;eye.scaling.y=baseY*blinkScale;});
   if(blinkCycle>=.18)nextBlinkAt=t+2.4+Math.abs(Math.sin(t*1.73))*3.8;
   if(!moving&&mood==="joyful"){armL.rotation.z=-.12+Math.sin(t*1.8)*.035;armR.rotation.z=.12-Math.sin(t*1.8)*.035;}
   if(!moving&&mood==="alert"){armL.rotation.x=-.08;armR.rotation.x=-.08;}
