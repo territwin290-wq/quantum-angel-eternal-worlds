@@ -52,7 +52,7 @@
  const isMobile=window.matchMedia("(max-width: 700px)").matches;
  const shadow=new B.ShadowGenerator(isMobile?1024:2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
  const mat=(name,color,rough=.85,metal=0)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.roughness=rough;m.metallic=metal;return m};
- const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18);
+ const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18),dragonScale=mat("dragonkin jade scales","#397b55",.3,.28),dragonHorn=mat("dragon horn keratin","#49352b",.42,.12),dragonGold=mat("dragon eyes gold","#f4b942",.22,.35),dragonDark=mat("dragon slit pupils","#17120d",.25,.1);
  const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
  // Gentle rolling terrain using deterministic vertex displacement.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
@@ -103,6 +103,17 @@
  const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
  const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
  const hornR=part(B.MeshBuilder.CreateCylinder("dragon horn right",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(.34,4.05,0),scale);hornR.rotation.z=.28;hornR.isVisible=false;
+ const dragonSnout=part(B.MeshBuilder.CreateSphere("dragonkin tapered muzzle",{diameter:1,segments:16},scene),avatar,new B.Vector3(0,3.39,.43),dragonScale);dragonSnout.scaling.set(.43,.27,.48);dragonSnout.isVisible=false;
+ const dragonJaw=part(B.MeshBuilder.CreateSphere("dragonkin lower jaw",{diameter:1,segments:14},scene),avatar,new B.Vector3(0,3.19,.38),dragonHorn);dragonJaw.scaling.set(.34,.13,.38);dragonJaw.isVisible=false;
+ const dragonEyeL=part(B.MeshBuilder.CreateSphere("dragonkin golden left eye",{diameter:.19,segments:12},scene),avatar,new B.Vector3(-.2,3.61,.47),dragonGold);dragonEyeL.scaling.set(1,.78,.42);dragonEyeL.isVisible=false;
+ const dragonEyeR=part(B.MeshBuilder.CreateSphere("dragonkin golden right eye",{diameter:.19,segments:12},scene),avatar,new B.Vector3(.2,3.61,.47),dragonGold);dragonEyeR.scaling.set(1,.78,.42);dragonEyeR.isVisible=false;
+ const dragonPupilL=part(B.MeshBuilder.CreateCapsule("dragon slit pupil left",{height:.14,radius:.025},scene),avatar,new B.Vector3(-.2,3.61,.535),dragonDark);dragonPupilL.isVisible=false;
+ const dragonPupilR=part(B.MeshBuilder.CreateCapsule("dragon slit pupil right",{height:.14,radius:.025},scene),avatar,new B.Vector3(.2,3.61,.535),dragonDark);dragonPupilR.isVisible=false;
+ const dragonBrowL=part(B.MeshBuilder.CreateSphere("dragon brow ridge left",{diameter:.42,segments:10},scene),avatar,new B.Vector3(-.2,3.78,.36),dragonScale);dragonBrowL.scaling.set(1,.3,.5);dragonBrowL.rotation.z=-.18;dragonBrowL.isVisible=false;
+ const dragonBrowR=part(B.MeshBuilder.CreateSphere("dragon brow ridge right",{diameter:.42,segments:10},scene),avatar,new B.Vector3(.2,3.78,.36),dragonScale);dragonBrowR.scaling.set(1,.3,.5);dragonBrowR.rotation.z=.18;dragonBrowR.isVisible=false;
+ const dragonTail=B.MeshBuilder.CreateTube("dragonkin muscular tail",{path:[new B.Vector3(0,1.45,-.2),new B.Vector3(0,1.15,-.9),new B.Vector3(.18,.85,-1.7),new B.Vector3(.42,.65,-2.5),new B.Vector3(.65,.72,-3.15)],radius:.32,tessellation:12},scene);dragonTail.parent=avatar;dragonTail.material=dragonScale;dragonTail.isVisible=false;shadow.addShadowCaster(dragonTail);
+ const dragonSpines=[];for(let i=0;i<5;i++){const spine=part(B.MeshBuilder.CreateCylinder("dragon back spine",{height:.42,diameterTop:0,diameterBottom:.22,tessellation:7},scene),avatar,new B.Vector3(0,3.02-i*.34,-.43),dragonHorn);spine.rotation.x=-.18;spine.isVisible=false;dragonSpines.push(spine);}
+ const dragonChest=part(B.MeshBuilder.CreateSphere("dragonkin chest scales",{diameter:1,segments:12},scene),avatar,new B.Vector3(0,2.25,.36),dragonScale);dragonChest.scaling.set(.48,.75,.18);dragonChest.isVisible=false;
  // Small ground ring helps locate the player in the scene.
  const ring=B.MeshBuilder.CreateTorus("avatar marker",{diameter:3.2,thickness:.045},scene);ring.parent=avatar;ring.position.y=.08;ring.rotation.x=Math.PI/2;ring.material=gold;
  avatar.position.set(0,0,4);
@@ -164,7 +175,13 @@
   hornL.isVisible=hornR.isVisible=isDragon;
   mimicBtn.hidden=!isSlime;
   mimicBtn.textContent=angelMimic?"END ANGEL MIMICRY":"ANGEL MIMICRY";
-  head.material=isDragon?scale:skin;
+  head.material=isDragon?dragonScale:skin;
+  hair.isVisible=humanoid&&!isDragon;
+  eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon;
+  [dragonSnout,dragonJaw,dragonEyeL,dragonEyeR,dragonPupilL,dragonPupilR,dragonBrowL,dragonBrowR,dragonChest].forEach(m=>m.isVisible=isDragon);
+  dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);
+  [torso,armL,armR,legL,legR,shoulderL,shoulderR].forEach(m=>{if(m!==undefined)m.material=isDragon?dragonScale:(m===torso||m===armL||m===armR?cloth:(m===legL||m===legR?bark:stone));});
+  hornL.material=hornR.material=dragonHorn;
  }
  document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
