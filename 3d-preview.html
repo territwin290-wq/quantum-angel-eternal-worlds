@@ -9,7 +9,7 @@
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091321;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#07101b9c,transparent 24%,transparent 70%,#07101b9c)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}
 @media(max-width:700px){.move-pad,.action-buttons{display:flex}.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{max-width:190px}button{padding:8px 9px}.brand{font-size:10px}}
 </style>
 </head>
@@ -24,7 +24,7 @@
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
    <select id="race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option></select>
-   <button id="reset">Reset view</button>
+   <button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
 </div>
@@ -57,7 +57,7 @@
  // Gentle rolling terrain using deterministic vertex displacement.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;}
- ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);ground.refreshBoundingInfo();
+ ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
@@ -67,6 +67,10 @@
  for(let i=0;i<7;i++){const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(4+i*1.65,.9,-7-Math.sin(i)*1.6);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
  const arch=B.MeshBuilder.CreateTorus("gateway ring",{diameter:7,thickness:.35,tessellation:48},scene);arch.position.set(9,4,-9);arch.rotation.x=Math.PI/2;arch.material=gold;shadow.addShadowCaster(arch);
  // Floating Aether crystals with emissive glow.
+ // Scattered rocks and soft river ripples add detail to the frontier.
+ for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:.25+Math.random()*.48},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
+ const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.12,.35,.4);rippleMat.alpha=.32;
+ const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("water ripple",{diameter:1.1+(i%3)*.6,thickness:.025,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.055,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push(ripple);}
  const crystalMeshes=[];
  for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights.
@@ -83,9 +87,11 @@
  const legR=part(B.MeshBuilder.CreateCapsule("right leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(.27,.72,0),bark);
  const wingL=part(B.MeshBuilder.CreateSphere("left wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(-1.05,2.65,.05),wingmat);wingL.scaling.set(.25,1.35,.5);wingL.rotation.z=-.55;
  const wingR=part(B.MeshBuilder.CreateSphere("right wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(1.05,2.65,.05),wingmat);wingR.scaling.set(.25,1.35,.5);wingR.rotation.z=.55;
- const halo=B.MeshBuilder.CreateTorus("celestial halo",{diameter:1.45,thickness:.08,tessellation:40},scene);halo.parent=avatar;halo.position.y=4.35;halo.rotation.x=Math.PI/2;halo.material=gold;shadow.addShadowCaster(halo);
+ const halo=B.MeshBuilder.CreateTorus("celestial halo",{diameter:1.45,thickness:.08,tessellation:40},scene);halo.parent=avatar;halo.position.y=4.35;halo.rotation.x=Math.PI/2;halo.material=gold;halo.isVisible=false;shadow.addShadowCaster(halo);
  const serpent=B.MeshBuilder.CreateTube("lamia tail",{path:[new B.Vector3(0,1,0),new B.Vector3(0,0.2,.8),new B.Vector3(.8,.15,1.6),new B.Vector3(1.3,.15,2.4),new B.Vector3(.4,.15,3.2)],radius:.48,tessellation:16},scene);serpent.parent=avatar;serpent.position.y=.15;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
  const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
+ const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
+ const hornR=part(B.MeshBuilder.CreateCylinder("dragon horn right",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(.34,4.05,0),scale);hornR.rotation.z=.28;hornR.isVisible=false;
  // Small ground ring helps locate the player in the scene.
  const ring=B.MeshBuilder.CreateTorus("avatar marker",{diameter:3.2,thickness:.045},scene);ring.parent=avatar;ring.position.y=.08;ring.rotation.x=Math.PI/2;ring.material=gold;
  avatar.position.set(0,0,4);
@@ -111,7 +117,7 @@
  let lastFrame=performance.now();
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
-  halo.rotation.y=t*.45;crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
+  if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.18+Math.sin(t*1.4+i)*.08;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
@@ -125,7 +131,25 @@
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
   camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*4)));
  });
- document.getElementById("race").addEventListener("change",e=>{const r=e.target.value;wingL.isVisible=wingR.isVisible=r==="Angel";halo.isVisible=r==="Angel";serpent.isVisible=r==="Lamia";slime.isVisible=r==="Slime";[torso,head,hair,armL,armR,legL,legR].forEach(m=>m.isVisible=r!=="Slime");if(r==="Lamia"){legL.isVisible=legR.isVisible=false;}if(r==="Dragonkin"){head.material=scale;}else{head.material=skin;}});
+ let angelMimic=false;
+ const mimicBtn=document.getElementById("mimicBtn");
+ function applyRace(r){
+  const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin";
+  const humanoid=!isSlime||angelMimic;
+  [torso,head,hair,armL,armR].forEach(m=>m.isVisible=humanoid);
+  legL.isVisible=legR.isVisible=humanoid&&!isLamia;
+  slime.isVisible=isSlime&&!angelMimic;
+  serpent.isVisible=isLamia;
+  wingL.isVisible=wingR.isVisible=isAngel||(isSlime&&angelMimic);
+  halo.isVisible=isAngel||(isSlime&&angelMimic);
+  hornL.isVisible=hornR.isVisible=isDragon;
+  mimicBtn.hidden=!isSlime;
+  mimicBtn.textContent=angelMimic?"END ANGEL MIMICRY":"ANGEL MIMICRY";
+  head.material=isDragon?scale:skin;
+ }
+ document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
+ mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
+ applyRace(document.getElementById("race").value);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
