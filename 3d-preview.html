@@ -121,6 +121,7 @@
  [jawBone,socketL,socketR,noseVoid,skull,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=false);
  // Skeleton evolution showcase: modular armor, knight helm, cape and a ceremonial greatsword.
  const armorSteel=mat("knight midnight steel","#26394e",.3,.72),armorEdge=mat("polished silver edges","#b8c8cf",.22,.82),armorGold=mat("oathbound gold trim","#c99c4e",.25,.68),capeMat=mat("knight midnight cape","#202c48",.94),soulGlow=new B.StandardMaterial("soulfire eye glow",scene);soulGlow.diffuseColor=new B.Color3(.12,.8,1);soulGlow.emissiveColor=new B.Color3(.08,.72,1);
+ const soulLight=new B.PointLight("skeleton soul-core glow",new B.Vector3(0,3.58,.55),scene);soulLight.parent=avatar;soulLight.diffuse=new B.Color3(.12,.68,1);soulLight.intensity=.55;soulLight.range=3;soulLight.setEnabled(false);
  const armorParts=[];
  function armorPart(mesh,pos,material){const m=part(mesh,avatar,pos,material);m.isVisible=false;armorParts.push(m);return m;}
  const breastplate=armorPart(B.MeshBuilder.CreateCapsule("knight sculpted breastplate",{height:1.65,radius:.56},scene),new B.Vector3(0,2.25,.12),armorSteel);breastplate.scaling.set(1.04,.9,.72);
@@ -236,6 +237,8 @@
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
+  if(cape.isVisible)cape.rotation.z=Math.sin(t*2.1)*.045;
+  if(swordRoot.isEnabled())swordRoot.rotation.z=-.08+Math.sin(t*1.7)*.018;
   if(serpent.isVisible){serpent.rotation.y=Math.sin(t*1.35)*.055;serpent.position.x=Math.sin(t*1.35)*.12;tailTip.position.x=.72+Math.sin(t*1.35)*.12;}
   if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-42,42);avatar.position.z=B.Scalar.Clamp(avatar.position.z,-42,42);
@@ -294,6 +297,7 @@
   breastplate.material=commander?armorEdge:armorSteel;
   pauldronL.material=pauldronR.material=commander?armorGold:armorSteel;
   swordBlade.material=advanced?armorGold:armorEdge;
+  soulLight.setEnabled(advanced);soulLight.intensity=advanced?.45:0;
  }
  let isSkeletonSelected=false;
  document.getElementById("skeletonStage").addEventListener("change",e=>{if(isSkeletonSelected)applySkeletonStage(Number(e.target.value));});
