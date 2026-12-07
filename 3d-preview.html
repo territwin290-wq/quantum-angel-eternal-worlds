@@ -129,15 +129,15 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
   if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.18+Math.sin(t*1.4+i)*.08;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
+  let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
+  const moving=mag>.08,speed=(input.run||keys.shift?10:5.5);
   const gait=moving?Math.sin(t*(input.run?15:9))*.48:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
   if(serpent.isVisible){serpent.rotation.y=Math.sin(t*2.1)*.035;tailTip.position.x=.4+Math.sin(t*2.1)*.16;}
-  let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-  let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
-  const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
-  const moving=mag>.08,speed=(input.run||keys.shift?10:5.5);
   if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-42,42);avatar.position.z=B.Scalar.Clamp(avatar.position.z,-42,42);
   const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
