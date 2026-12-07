@@ -85,10 +85,21 @@
  const armR=part(B.MeshBuilder.CreateCapsule("right arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(.72,2.25,0),cloth);armR.rotation.z=.18;
  const legL=part(B.MeshBuilder.CreateCapsule("left leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(-.27,.72,0),bark);
  const legR=part(B.MeshBuilder.CreateCapsule("right leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(.27,.72,0),bark);
+ const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.045,.035,.03);
+ const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.13,segments:12},scene),avatar,new B.Vector3(-.19,3.58,.45),eyeMat);eyeL.scaling.set(.72,1,.35);
+ const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.13,segments:12},scene),avatar,new B.Vector3(.19,3.58,.45),eyeMat);eyeR.scaling.set(.72,1,.35);
+ const belt=part(B.MeshBuilder.CreateTorus("traveller belt", {diameter:1.02,thickness:.09,tessellation:24},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.rotation.x=Math.PI/2;
+ const shoulderL=part(B.MeshBuilder.CreateSphere("left shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(-.68,2.88,0),stone);
+ const shoulderR=part(B.MeshBuilder.CreateSphere("right shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(.68,2.88,0),stone);
+ const bootL=part(B.MeshBuilder.CreateCylinder("left boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),avatar,new B.Vector3(-.27,.12,.08),bark);
+ const bootR=part(B.MeshBuilder.CreateCylinder("right boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),avatar,new B.Vector3(.27,.12,.08),bark);
  const wingL=part(B.MeshBuilder.CreateSphere("left wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(-1.05,2.65,.05),wingmat);wingL.scaling.set(.25,1.35,.5);wingL.rotation.z=-.55;
  const wingR=part(B.MeshBuilder.CreateSphere("right wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(1.05,2.65,.05),wingmat);wingR.scaling.set(.25,1.35,.5);wingR.rotation.z=.55;
+ const feathers=[];
+ for(let side of [-1,1])for(let i=0;i<4;i++){const feather=part(B.MeshBuilder.CreateSphere("layered angel feather",{diameter:1,segments:10},scene),avatar,new B.Vector3(side*(1.08+i*.12),2.25+i*.34,.18+i*.08),wingmat);feather.scaling.set(.18,.58,.22);feather.rotation.z=side*(-.35-i*.08);feathers.push(feather);}
  const halo=B.MeshBuilder.CreateTorus("celestial halo",{diameter:1.45,thickness:.08,tessellation:40},scene);halo.parent=avatar;halo.position.y=4.35;halo.rotation.x=Math.PI/2;halo.material=gold;halo.isVisible=false;shadow.addShadowCaster(halo);
  const serpent=B.MeshBuilder.CreateTube("lamia tail",{path:[new B.Vector3(0,1,0),new B.Vector3(0,0.2,.8),new B.Vector3(.8,.15,1.6),new B.Vector3(1.3,.15,2.4),new B.Vector3(.4,.15,3.2)],radius:.48,tessellation:16},scene);serpent.parent=avatar;serpent.position.y=.15;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
+ const tailTip=part(B.MeshBuilder.CreateSphere("lamia tail tip",{diameter:.82,segments:14},scene),avatar,new B.Vector3(.4,.3,3.2),scale);tailTip.isVisible=false;
  const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
  const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
  const hornR=part(B.MeshBuilder.CreateCylinder("dragon horn right",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(.34,4.05,0),scale);hornR.rotation.z=.28;hornR.isVisible=false;
@@ -118,7 +129,11 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
   if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.18+Math.sin(t*1.4+i)*.08;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
+  const gait=moving?Math.sin(t*(input.run?15:9))*.48:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
+  armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
+  feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
+  if(serpent.isVisible){serpent.rotation.y=Math.sin(t*2.1)*.035;tailTip.position.x=.4+Math.sin(t*2.1)*.16;}
   let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
   const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
@@ -136,11 +151,13 @@
  function applyRace(r){
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin";
   const humanoid=!isSlime||angelMimic;
-  [torso,head,hair,armL,armR].forEach(m=>m.isVisible=humanoid);
+  [torso,head,hair,armL,armR,eyeL,eyeR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);
+  bootL.isVisible=bootR.isVisible=humanoid&&!isLamia;
   legL.isVisible=legR.isVisible=humanoid&&!isLamia;
   slime.isVisible=isSlime&&!angelMimic;
-  serpent.isVisible=isLamia;
+  serpent.isVisible=tailTip.isVisible=isLamia;
   wingL.isVisible=wingR.isVisible=isAngel||(isSlime&&angelMimic);
+  feathers.forEach(m=>m.isVisible=isAngel||(isSlime&&angelMimic));
   halo.isVisible=isAngel||(isSlime&&angelMimic);
   hornL.isVisible=hornR.isVisible=isDragon;
   mimicBtn.hidden=!isSlime;
