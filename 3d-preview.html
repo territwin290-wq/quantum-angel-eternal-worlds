@@ -23,7 +23,9 @@
  <div class="bottom">
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
-   <select id="race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
+   <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
+   <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+   <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
    <button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
@@ -50,6 +52,8 @@
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
  const sun=new B.DirectionalLight("late-afternoon-sun",new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(18,30,-14);sun.intensity=2.0;
  const isMobile=window.matchMedia("(max-width: 700px)").matches;
+ const qualitySelect=document.getElementById("qualityMode");
+ let activeQuality=isMobile?"mobile":"high";
  const shadow=new B.ShadowGenerator(isMobile?1024:2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
  const mat=(name,color,rough=.85,metal=0)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.roughness=rough;m.metallic=metal;return m};
  const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18),dragonScale=mat("dragonkin jade scales","#397b55",.3,.28),dragonHorn=mat("dragon horn keratin","#49352b",.42,.12),dragonGold=mat("dragon eyes gold","#f4b942",.22,.35),dragonDark=mat("dragon slit pupils","#17120d",.25,.1);
@@ -134,6 +138,47 @@
  for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
  // Ambient post-processing and a subtle lens glow.
  const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
+ // Scalable rendering profiles: keep the same world, tune its cost for each device.
+ function setQuality(mode){
+  activeQuality=mode==="auto"?(isMobile?"mobile":"high"):mode;
+  const profiles={mobile:{scale:isMobile?1.6:1.35,shadows:1024,bloom:false,fxaa:false},high:{scale:isMobile?1.25:1,shadows:2048,bloom:true,fxaa:true},ultra:{scale:1,shadows:2048,bloom:true,fxaa:true}};
+  const p=profiles[activeQuality]||profiles.high;
+  engine.setHardwareScalingLevel(p.scale);
+  pipeline.fxaaEnabled=p.fxaa&&!isMobile;
+  pipeline.bloomEnabled=p.bloom&&!isMobile;
+  shadow.blurKernel=activeQuality==="ultra"?32:activeQuality==="high"?24:12;
+  quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
+ }
+ qualitySelect.value="auto";qualitySelect.addEventListener("change",()=>setQuality(qualitySelect.value));setQuality("auto");
+ // Day-to-night lighting cycle. The cycle is cosmetic and does not alter game time.
+ const dayLength=180;
+ function updateSky(t){
+  const phase=(t%dayLength)/dayLength,angle=phase*Math.PI*2-Math.PI/2;
+  const daylight=Math.max(.12,Math.sin(angle)*.5+.5);
+  sun.direction=new B.Vector3(-Math.cos(angle)*.65,-Math.max(.12,daylight),.35).normalize();
+  sun.intensity=.28+daylight*1.85;hemi.intensity=.22+daylight*.58;
+  const dusk=1-daylight;
+  scene.fogColor=B.Color3.Lerp(new B.Color3(.055,.085,.16),new B.Color3(.16,.27,.29),daylight);
+  scene.clearColor=new B.Color4(.025+.06*daylight,.04+.11*daylight,.09+.12*daylight,1);
+  scene.fogDensity=.0028+.0008*dusk;
+ }
+ // Lightweight weather particles made from simple meshes, with mobile-friendly counts.
+ const weatherSelect=document.getElementById("weatherMode"),weatherMeshes=[];
+ const weatherMat=new B.StandardMaterial("weather particle material",scene);
+ weatherMat.diffuseColor=new B.Color3(.78,.88,.96);weatherMat.emissiveColor=new B.Color3(.18,.25,.3);weatherMat.alpha=.68;
+ let weatherKind="clear";
+ function setWeather(kind){
+  weatherKind=kind;weatherMeshes.forEach(m=>m.dispose());weatherMeshes.length=0;
+  if(kind==="clear"){weatherSelect.value=kind;return;}
+  const count=activeQuality==="mobile"?48:activeQuality==="ultra"?150:100;
+  for(let i=0;i<count;i++){
+   const mesh=kind==="rain"?B.MeshBuilder.CreateCylinder("rain streak",{height:.42,diameter:.018,tessellation:5},scene):B.MeshBuilder.CreateSphere("snow flake",{diameter:.075+Math.random()*.07,segments:5},scene);
+   mesh.material=weatherMat;mesh.position.set(avatar.position.x+(Math.random()-.5)*34,2+Math.random()*18,avatar.position.z+(Math.random()-.5)*34);
+   if(kind==="rain")mesh.rotation.z=-.18;weatherMeshes.push(mesh);
+  }
+  weatherSelect.value=kind;
+ }
+ weatherSelect.addEventListener("change",()=>setWeather(weatherSelect.value));
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
  const input={x:0,y:0,run:false,jump:false,vy:0};
  const keys=Object.create(null);
@@ -151,6 +196,8 @@
  let lastFrame=performance.now();
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;
+  updateSky(t);
+  weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28);if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
   if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.18+Math.sin(t*1.4+i)*.08;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
   let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
@@ -206,7 +253,7 @@
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
- quality.textContent=engine.getCaps().maxTextureSize>=4096?"3D RENDERER ONLINE · HIGH DETAIL":"3D RENDERER ONLINE";
+ setQuality("auto");quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
  document.getElementById("title").style.opacity="0";setTimeout(()=>document.getElementById("title").remove(),1800);
 } catch(error) { showError(error?.stack||error?.message||error); }
 })();
