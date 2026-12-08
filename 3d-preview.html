@@ -76,7 +76,19 @@
  // Broad rolling hills and three soft hillocks give the meadow a visible skyline.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=terrainHeight(x,z);}
- ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
+ ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);
+ // Subtle vertex-colour variation breaks up the single flat green surface.
+ const groundColors=[];
+ for(let i=0;i<positions.length;i+=3){
+  const x=positions[i],y=positions[i+1],z=positions[i+2];
+  const mottling=Math.sin(x*.31+z*.17)*.035+Math.cos(z*.27-x*.21)*.028+Math.sin(x*.73+z*.61)*.012;
+  const damp= Math.max(0,Math.min(1,(Math.sin(x*.09)+Math.cos(z*.08)+1)*.25));
+  const base= .91+mottling-damp*.035;
+  groundColors.push(.78*base,.91*base,.72*base,1);
+ }
+ ground.setVerticesData(B.VertexBuffer.ColorKind,groundColors);
+ grass.useVertexColors=true;
+ const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
  // Clearly visible meadow clumps. Reuse instanced blade meshes to keep draw calls low.
  const grassBladeMats=["#47783e","#659447","#83a653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.02,.03,.015);return m;});
  const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.position.y=-1000;return mesh;});
@@ -84,7 +96,7 @@
   const angle=i*2.39996,radius=5+Math.sqrt(i/72)*31;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<4.5||Math.abs(x-17)<8||Math.abs(z)<2&&Math.abs(x+5)<9)continue;
-  const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
+  const y=terrainHeight(x,z);
   for(let j=0;j<3;j++){
    const blade=grassBladeSources[j].createInstance("visible meadow grass");
    blade.position.set(x+(Math.random()-.5)*.42,y+.48,z+(Math.random()-.5)*.42);
@@ -96,7 +108,7 @@
  for(let i=0;i<32;i++){
   const angle=i*2.1,radius=8+Math.sqrt(i/32)*34,x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<5||Math.abs(x-17)<8)continue;
-  const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
+  const y=terrainHeight(x,z);
   const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.42+Math.random()*.55},scene);
   rock.position.set(x,y+.16,z);rock.scaling.set(1.3+Math.random(),.65+Math.random()*.5,1+Math.random()*.65);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
  }
