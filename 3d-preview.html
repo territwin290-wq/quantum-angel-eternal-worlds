@@ -168,20 +168,29 @@
   const muzzle=B.MeshBuilder.CreateSphere("rabbit muzzle",{diameter:.2,segments:7},scene);muzzle.parent=root;muzzle.position.set(0,.63,.61);muzzle.material=rabbitCream;
   const eyes=[];
   for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere("rabbit eye",{diameter:.075,segments:6},scene);eye.parent=root;eye.position.set(side*.17,.78,.57);eye.material=rabbitEye;eyes.push(eye);}
+  const nose=B.MeshBuilder.CreateSphere("rabbit nose",{diameter:.075,segments:8},scene);nose.parent=root;nose.position.set(0,.65,.72);nose.material=rabbitEye;
+  const whiskers=[];
+  for(const side of [-1,1])for(let k=0;k<2;k++){const whisker=B.MeshBuilder.CreateCylinder("rabbit whisker",{height:.34,diameter:.012,tessellation:5},scene);whisker.parent=root;whisker.position.set(side*.19,.64,.66);whisker.rotation.z=side*(.95+k*.22);whisker.rotation.x=.35;whisker.material=rabbitCream;whiskers.push(whisker);}
   const ears=[];
-  for(const side of [-1,1]){const ear=B.MeshBuilder.CreateSphere("rabbit upright ear",{diameter:.19,segments:7},scene);ear.parent=root;ear.position.set(side*.13,1.08,.34);ear.scaling.set(.55,1.8,.42);ear.rotation.z=side*-.12;ear.material=rabbitFur;ears.push(ear);}
+  for(const side of [-1,1]){
+   const ear=B.MeshBuilder.CreateSphere("rabbit upright ear",{diameter:.19,segments:10},scene);ear.parent=root;ear.position.set(side*.13,1.08,.34);ear.scaling.set(.55,1.8,.42);ear.rotation.z=side*-.12;ear.material=rabbitFur;ears.push(ear);
+   const inner=B.MeshBuilder.CreateSphere("rabbit pink inner ear",{diameter:.105,segments:8},scene);inner.parent=root;inner.position.set(side*.13,1.085,.405);inner.scaling.set(.42,1.42,.22);inner.material=rabbitCream;
+  }
   const feet=[];
-  for(const side of [-1,1]){const foot=B.MeshBuilder.CreateSphere("rabbit hind foot",{diameter:.28,segments:6},scene);foot.parent=root;foot.position.set(side*.24,.16,-.34);foot.scaling.set(.9,.55,1.25);foot.material=rabbitCream;feet.push(foot);}
-  const tail=B.MeshBuilder.CreateSphere("rabbit cotton tail",{diameter:.24,segments:7},scene);tail.parent=root;tail.position.set(0,.52,-.48);tail.material=rabbitCream;
-  rabbits.push({root,head,ears,feet,tail,homeX:x,homeZ:z,phase});
+  for(const side of [-1,1]){const foot=B.MeshBuilder.CreateSphere("rabbit hind foot",{diameter:.28,segments:8},scene);foot.parent=root;foot.position.set(side*.24,.16,-.34);foot.scaling.set(.9,.55,1.25);foot.material=rabbitCream;feet.push(foot);}
+  const tail=B.MeshBuilder.CreateSphere("rabbit cotton tail",{diameter:.24,segments:9},scene);tail.parent=root;tail.position.set(0,.52,-.48);tail.material=rabbitCream;
+  const catchlights=[];
+  eyes.forEach((eye,i)=>{const glint=B.MeshBuilder.CreateSphere("rabbit eye catchlight",{diameter:.022,segments:6},scene);glint.parent=root;glint.position.set(i===0?-.185:.155,.80,.595);glint.material=gold;catchlights.push(glint);});
+  const temperament=["curious","shy","social"][rabbits.length%3];
+  rabbits.push({root,head,ears,feet,tail,whiskers,homeX:x,homeZ:z,phase,temperament,alert:0});
  }
  createRabbit(-15,-10,.5);createRabbit(19,8,2.4);createRabbit(5,19,4.2);
  function updateRabbits(t,dt){
   const winter=document.getElementById("seasonMode").value==="winter";
   rabbits.forEach(rabbit=>{
    const dx=rabbit.root.position.x-avatar.position.x,dz=rabbit.root.position.z-avatar.position.z;
-   const distance=Math.hypot(dx,dz);let vx=Math.sin(t*.31+rabbit.phase)*.18,vz=Math.cos(t*.27+rabbit.phase)*.18;
-   const fleeing=distance<7;
+   const distance=Math.hypot(dx,dz);let vx=Math.sin(t*.31+rabbit.phase)*.16,vz=Math.cos(t*.27+rabbit.phase)*.16;
+   let fleeing=distance<(rabbit.temperament==="shy"?9:7);
    if(fleeing){
     let nearest=null,nearestD=Infinity;
     shelterTrees.forEach(tree=>{const tx=tree.position.x-rabbit.root.position.x,tz=tree.position.z-rabbit.root.position.z,d=Math.hypot(tx,tz);if(d<nearestD){nearestD=d;nearest={x:tx,z:tz};}});
@@ -190,19 +199,27 @@
    }else{
     const hx=rabbit.homeX-rabbit.root.position.x,hz=rabbit.homeZ-rabbit.root.position.z;
     vx+=B.Scalar.Clamp(hx*.1,-.3,.3);vz+=B.Scalar.Clamp(hz*.1,-.3,.3);
+    if(rabbit.temperament==="curious"&&distance>7&&distance<14){vx+=-dx/Math.max(1,distance)*.32;vz+=-dz/Math.max(1,distance)*.32;}
+    if(rabbit.temperament==="social"){
+     let sx=0,sz=0;
+     rabbits.forEach(other=>{if(other===rabbit)return;const ox=other.root.position.x-rabbit.root.position.x,oz=other.root.position.z-rabbit.root.position.z,d=Math.hypot(ox,oz);if(d>2.5&&d<9){sx+=ox/d;sz+=oz/d;}});
+     vx+=sx*.16;vz+=sz*.16;
+    }
    }
    const len=Math.hypot(vx,vz)||1;vx/=len;vz/=len;
-   const pace=fleeing?2.8:(winter?.12:.24)*(weatherKind==="rain"?.55:1);
+   const pace=fleeing?2.8:(winter?.12:.24)*(weatherKind==="rain"?.55:1)*(rabbit.temperament==="curious"?1.15:1);
    rabbit.root.position.x+=vx*pace*dt;rabbit.root.position.z+=vz*pace*dt;
    rabbit.root.position.x=B.Scalar.Clamp(rabbit.root.position.x,-34,34);rabbit.root.position.z=B.Scalar.Clamp(rabbit.root.position.z,-34,34);
    rabbit.root.position.y=terrainHeight(rabbit.root.position.x,rabbit.root.position.z);
    rabbit.root.rotation.y=Math.atan2(vx,vz);
-   const hop=fleeing?Math.abs(Math.sin(t*12+rabbit.phase))*.28:Math.max(0,Math.sin(t*2.1+rabbit.phase))*.055;
+   const hop=fleeing?Math.abs(Math.sin(t*12+rabbit.phase))*.28:Math.max(0,Math.sin(t*(rabbit.temperament==="social"?2.8:2.1)+rabbit.phase))*(rabbit.temperament==="social"?.075:.045);
    rabbit.root.position.y+=hop;
-   rabbit.head.position.y=.72+Math.sin(t*1.4+rabbit.phase)*.025;
-   rabbit.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.12:.12)+Math.sin(t*2.5+rabbit.phase+j)*.12+(fleeing?.18:0);});
-   rabbit.feet.forEach((foot,j)=>{foot.rotation.x=fleeing?Math.sin(t*12+rabbit.phase+j)*.35:0;});
+   rabbit.head.position.y=.72+Math.sin(t*1.4+rabbit.phase)*.025+(rabbit.temperament==="curious"&&!fleeing?Math.sin(t*.8)*.035:0);
+   rabbit.head.rotation.x=fleeing?-.12:Math.sin(t*.7+rabbit.phase)*.045;
+   rabbit.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.12:.12)+Math.sin(t*(rabbit.temperament==="shy"?3.6:2.5)+rabbit.phase+j)*.12+(fleeing?.18:0);});
+   rabbit.feet.forEach((foot,j)=>{foot.rotation.x=fleeing?Math.sin(t*12+rabbit.phase+j)*.35:Math.sin(t*1.3+rabbit.phase+j)*.025;});
    rabbit.tail.rotation.x=Math.sin(t*3+rabbit.phase)*.12;
+   rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*2.2+rabbit.phase+j)*.035;});
    rabbit.root.scaling.set(1,fleeing&&distance<3.2?.72:1,1);
   });
  }
