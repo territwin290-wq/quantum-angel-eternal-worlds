@@ -167,6 +167,13 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </div>
 <p class="status" id="abilityStatus" role="status"></p>
 </div>
+<div class="ability-panel" id="skillCodexPanel">
+<h3>⚔️ The Infinite Skill Codex</h3>
+<p class="note">Learn original arts inspired by monster evolution, arcane mastery and the knightly disciplines of the Eternal Worlds. Skills have requirements, can be equipped and can be practised in the frontier.</p>
+<div class="cards" id="skillCodexCards"></div>
+<p class="status" id="skillCodexStatus" role="status">Choose a skill to study.</p>
+<p class="note" id="skillLoadoutStatus">No active skill selected.</p>
+</div>
 <div class="ability-panel" id="evolutionPathsPanel"><h3>✧ Race Evolution Paths</h3><p class="note">Your species can branch into powerful original forms. Evolution requirements combine mastery, discoveries and meaningful achievements.</p><div id="raceEvolutionCards" class="cards"></div><button id="evolveRaceBtn" class="primary">Attempt Race Evolution</button><p class="status" id="raceEvolutionStatus" role="status"></p></div>
 <div class="ability-panel" id="demonLordPanel">
 <h3>♛ Demon Lord Awakening · Sovereign Path</h3>
@@ -564,7 +571,7 @@ $("createNpcBtn").onclick=()=>{
  $("npcCreatorStatus").textContent=name+" has entered the world and carries your permanent Creator Soul Signature.";
  renderCreatorSanctum();
 };
-function enterWorld(){if(!character)return;ensureCreatorIdentity();character.creatorIdentityId=creatorIdentity.id;character.demonLordPath=character.demonLordPath||{soulEchoes:0,deeds:[],recognitions:[],trialComplete:false};character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;const worldFrame=$("eternalWorld3D");if(worldFrame&&!worldFrame.dataset.loaded){worldFrame.src="3d-preview.html?play=1";worldFrame.dataset.loaded="true";}$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderRaceEvolution();renderDemonLordPath();renderAssimilation();renderBotany();renderReincarnationPhone();renderCreatorSanctum();drawFrontier();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("game").scrollIntoView({behavior:"smooth"})}
+function enterWorld(){if(!character)return;ensureCreatorIdentity();character.creatorIdentityId=creatorIdentity.id;character.demonLordPath=character.demonLordPath||{soulEchoes:0,deeds:[],recognitions:[],trialComplete:false};character.phone=character.phone||ensureSoulPhone();character.phoneAccess=character.phoneAccess||{humanoidMimicry:false};character.gifts=character.gifts||(character.gift?[character.gift]:[]);character.devourerXP=character.devourerXP||0;character.sageXP=character.sageXP||0;character.devourerStage=character.devourerStage||0;character.sageStage=character.sageStage||0;character.traits=character.traits||[];character.assimilatedAbilities=character.assimilatedAbilities||[];character.learnedSkills=character.learnedSkills||[];character.equippedSkill=character.equippedSkill||"";character.activeEffects=character.activeEffects||[];character.health=character.health||100;character.maxHealth=character.maxHealth||100;character.botanicalTraits=character.botanicalTraits||[];character.potions=character.potions||{};$("creator").classList.add("hidden");$("game").classList.remove("hidden");$("welcome").textContent="Welcome, "+character.name+" the "+character.race;const worldFrame=$("eternalWorld3D");if(worldFrame&&!worldFrame.dataset.loaded){worldFrame.src="3d-preview.html?play=1";worldFrame.dataset.loaded="true";}$("worldEvent").textContent="Your gifts ("+character.gifts.join(", ")+") stir within you. The frontier awaits.";renderAbilities();renderSkillCodex();renderRaceEvolution();renderDemonLordPath();renderAssimilation();renderBotany();renderReincarnationPhone();renderCreatorSanctum();drawFrontier();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));$("game").scrollIntoView({behavior:"smooth"})}
 $("continueBtn").onclick=()=>{try{character=JSON.parse(localStorage.getItem("eternalWorldsCharacter"));if(character){$("firstLife").classList.add("hidden");$("creator").classList.add("hidden");enterWorld()}else $("creatorStatus").textContent="No saved adventurer found on this device yet."}catch(e){$("creatorStatus").textContent="The local save could not be read. Create a new adventurer."}};
 $("continueSavedBtn").onclick=()=>$("continueBtn").click();
 function renderAssimilation(){
@@ -795,6 +802,81 @@ function renderMimicTraits(){
  $("mimicTraitStatus").textContent=traits.length?"Active traits: "+character.activeMimicTraits.join(", ")+" · "+character.activeMimicTraits.length+"/"+max+" slots.":"Absorb creature essences to build your mimicry library. Your humanoid form imprint does not consume a creature-trait slot.";
 }
 $("evolveRaceBtn").onclick=()=>{const path=raceEvolutionData().find(p=>p.ready);if(!path){$("raceEvolutionStatus").textContent="No racial evolution is ready. Keep developing your abilities and meeting hidden requirements.";return;}if(character.race==="Slime"){character.raceEvolution=path.name;character.traits=character.traits||[];character.traits.push(path.name);}else{character.raceEvolutionStage=(character.raceEvolutionStage||0)+1;character.raceEvolution=path.name;character.traits=character.traits||[];character.traits.push(path.name);} $("raceEvolutionStatus").textContent="Evolution awakened: "+path.name+"! "+path.unlocks;renderRaceEvolution();renderAbilities();localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));};
+const skillCatalog=[
+ {id:"mana-bolt",name:"Aether Bolt",school:"Arcane",desc:"Launch a focused shard of condensed Aetheris at a nearby hostile creature.",req:"Open to all races",test:()=>true,effect:"Aether Bolt is ready. Approach a creature and use the skill to strike it."},
+ {id:"minor-mend",name:"Lesser Renewal",school:"Restoration",desc:"Weave restorative energy into your body and recover health.",req:"Open to all races",test:()=>true,effect:"Restores 25 health, up to your maximum."},
+ {id:"aegis",name:"Aether Aegis",school:"Defence",desc:"Raise a layered magical barrier that absorbs the next practice strike.",req:"Absolute Aegis gift or 2 Sage insight",test:()=>character.gifts.includes("Absolute Aegis")||(character.sageXP||0)>=2,effect:"Creates one protective ward charge."},
+ {id:"blink",name:"Astral Step",school:"Spatial",desc:"Fold a short distance and reappear a few paces away.",req:"Chrono Perception gift or 2 Sage insight",test:()=>character.gifts.includes("Chrono Perception")||(character.sageXP||0)>=2,effect:"Moves you two safe tiles forward."},
+ {id:"parallel",name:"Parallel Thought",school:"Mind",desc:"Split attention between movement, analysis and spell shaping.",req:"Sage Engine gift or 3 Sage insight",test:()=>character.gifts.includes("Sage Engine")||(character.sageXP||0)>=3,effect:"Grants a temporary focus effect for your next action."},
+ {id:"spell-devour",name:"Spell Devouring",school:"Assimilation",desc:"Analyse a magical attack and record its pattern as a possible future trait.",req:"Slime with Devourer Core",test:()=>character.race==="Slime"&&character.gifts.includes("Devourer Core"),effect:"Records a spell pattern in your research log. No hostile spell is present in this prototype yet."},
+ {id:"regrowth",name:"Primal Regrowth",school:"Assimilation",desc:"Accelerate natural restoration by converting stored essence into vitality.",req:"Devourer Core or 3 Devourer insight",test:()=>character.gifts.includes("Devourer Core")||(character.devourerXP||0)>=3,effect:"Restores 40 health."},
+ {id:"elemental",name:"Elemental Confluence",school:"Elemental",desc:"Shape a chosen element into a controlled wave of energy.",req:"Dragonkin, Elemental, Phoenixkin or 3 Sage insight",test:()=>["Dragonkin","Elemental","Phoenixkin"].includes(character.race)||(character.sageXP||0)>=3,effect:"An elemental practice burst is prepared. Hostile target combat will be connected in a later milestone."},
+ {id:"soul-armament",name:"Soulforged Armament",school:"Knightly",desc:"Manifest a temporary weapon shaped by your soul and fighting style.",req:"Skeleton, Dwarf, Orc or 2 Devourer insight",test:()=>["Skeleton","Dwarf","Orc"].includes(character.race)||(character.devourerXP||0)>=2,effect:"Summons a soul weapon for your next practice strike."},
+ {id:"rune-armor",name:"Runic Carapace",school:"Knightly",desc:"Bind protective runes into armour, bone or your natural body.",req:"Skeleton, Golem, Dwarf or Absolute Aegis gift",test:()=>["Skeleton","Golem","Dwarf"].includes(character.race)||character.gifts.includes("Absolute Aegis"),effect:"Grants one additional defensive ward charge."},
+ {id:"holy-light",name:"Radiant Benediction",school:"Holy",desc:"Call a gentle radiance that restores allies and repels hostile darkness.",req:"Angel, Celestial, Spirit or 3 Sage insight",test:()=>["Angel","Celestial","Spirit"].includes(character.race)||(character.sageXP||0)>=3,effect:"Restores 20 health and grants a protective ward."},
+ {id:"shadow-grasp",name:"Umbral Grasp",school:"Shadow",desc:"Shape shadow into a binding tendril that briefly restrains a hostile target.",req:"Demon, Vampire, Ghost or 3 Devourer insight",test:()=>["Demon","Vampire","Ghost"].includes(character.race)||(character.devourerXP||0)>=3,effect:"A shadow-binding technique is prepared for a future tactical battle."},
+ {id:"bone-domain",name:"Ossuary Dominion",school:"Undead",desc:"Command loose bone and armour fragments to reinforce your undead form.",req:"Skeleton or Vampire with 3 Devourer insight",test:()=>character.race==="Skeleton"||(character.race==="Vampire"&&(character.devourerXP||0)>=3),effect:"Adds a reinforced bone ward and records undead mastery."},
+ {id:"spatial-vault",name:"Pocket Dimension",school:"Spatial",desc:"Open a small private space for safely storing discovered materials.",req:"World Architect gift or 4 Sage insight",test:()=>character.gifts.includes("World Architect")||(character.sageXP||0)>=4,effect:"Unlocks a prototype storage capacity bonus for collected knowledge."},
+ {id:"teleport",name:"Gatewalk",school:"Spatial",desc:"Mark a known place and step through a short-lived spatial gate.",req:"Chrono Perception gift or 5 Sage insight",test:()=>character.gifts.includes("Chrono Perception")||(character.sageXP||0)>=5,effect:"Records Gatewalk as learned. Long-distance destinations will be connected to the travel system later."}
+];
+function renderSkillCodex(){
+ const root=$("skillCodexCards");if(!root)return;root.innerHTML="";
+ skillCatalog.forEach(skill=>{
+  const learned=(character.learnedSkills||[]).includes(skill.id),available=skill.test(),equipped=character.equippedSkill===skill.id;
+  const card=document.createElement("div");card.className="ability-card";
+  const h=document.createElement("h4");h.textContent=skill.name+" · "+skill.school;
+  const p=document.createElement("p");p.className="note";p.textContent=skill.desc;
+  const req=document.createElement("small");req.textContent=learned?"Learned": "Requirement: "+skill.req;
+  const learn=document.createElement("button");learn.textContent=learned?(equipped?"Equipped":"Equip skill"):(available?"Learn skill":"Locked");learn.disabled=!learned&&!available;
+  learn.onclick=()=>{
+   if(!learned){character.learnedSkills.push(skill.id);$("skillCodexStatus").textContent="New skill learned: "+skill.name+"."; }
+   character.equippedSkill=skill.id;localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderSkillCodex();
+   $("skillLoadoutStatus").textContent="Equipped: "+skill.name+" · "+skill.effect;
+  };
+  const use=document.createElement("button");use.textContent="Use skill";use.disabled=!learned;
+  use.onclick=()=>useCodexSkill(skill);
+  card.append(h,p,req,learn,use);root.appendChild(card);
+ });
+ const equipped=skillCatalog.find(x=>x.id===character.equippedSkill);
+ $("skillLoadoutStatus").textContent=equipped?"Equipped: "+equipped.name+" · "+equipped.effect:"No active skill selected.";
+}
+function useCodexSkill(skill){
+ character.activeEffects=character.activeEffects||[];
+ const say=message=>{$("skillCodexStatus").textContent=message;$("sceneMessage").textContent=message;};
+ if(skill.id==="minor-mend"||skill.id==="regrowth"||skill.id==="holy-light"){
+  const amount=skill.id==="regrowth"?40:skill.id==="holy-light"?20:25;
+  const before=character.health||100;character.health=Math.min(character.maxHealth||100,before+amount);
+  if(skill.id==="holy-light")character.activeEffects.push({id:"ward",name:"Radiant Ward",charges:1});
+  say(skill.name+" restores "+(character.health-before)+" health. Vitality: "+character.health+"/"+(character.maxHealth||100)+".");
+ }else if(skill.id==="aegis"||skill.id==="rune-armor"){
+  character.activeEffects.push({id:"ward",name:skill.name,charges:skill.id==="rune-armor"?2:1});
+  say(skill.name+" surrounds you with a shimmering protective barrier. Wards: "+character.activeEffects.filter(e=>e.id==="ward").reduce((n,e)=>n+e.charges,0)+".");
+ }else if(skill.id==="blink"){
+  let moved=false;for(let step=0;step<2;step++){const nx=frontier.x+1;if(terrain(nx,frontier.y)!=="wall"&&terrain(nx,frontier.y)!=="water"){frontier.x=nx;moved=true}}
+  drawFrontier();say(moved?"Astral Step folds space. You reappear farther along the path.":"Astral Step finds no safe landing space.");
+ }else if(skill.id==="soul-armament"){
+  character.activeEffects.push({id:"weapon",name:"Soulforged Armament",charges:1});say("A weapon of condensed soul-light forms in your grasp. Your next practice strike is empowered.");
+ }else if(skill.id==="aether-bolt"||skill.id==="elemental"||skill.id==="shadow-grasp"){
+  const target=getNearby();if(target&&target.kind==="creature"){
+   target.hp=target.hp||3;target.hp=Math.max(0,target.hp-(skill.id==="elemental"?2:1));
+   if(target.hp===0)target.alive=false;
+   drawFrontier();say(skill.name+" hits "+target.name+". Remaining target vitality: "+target.hp+".");
+  }else say(skill.name+" gathers energy around your hands. Approach a creature to practise targeting.");
+ }else if(skill.id==="parallel"){
+  character.activeEffects.push({id:"focus",name:"Parallel Thought",charges:1});say("Parallel Thought awakens. Your next study action gains an extra insight.");
+ }else if(skill.id==="spell-devour"){
+  character.spellPatterns=character.spellPatterns||[];if(!character.spellPatterns.includes("Unshaped Aether Pattern"))character.spellPatterns.push("Unshaped Aether Pattern");
+  say("Your core records an unshaped Aether pattern. A true spell-devouring encounter will be added with enemy magic.");
+ }else if(skill.id==="bone-domain"){
+  character.activeEffects.push({id:"ward",name:"Ossuary Dominion",charges:1});character.traits=character.traits||[];if(!character.traits.includes("Undead Bonecraft"))character.traits.push("Undead Bonecraft");
+  say("Bone fragments orbit your frame and lock into a protective lattice. Undead Bonecraft recorded.");
+ }else if(skill.id==="spatial-vault"){
+  character.spatialVaultUnlocked=true;say("Pocket Dimension unlocked. The Infinite Archive can now expand into personal storage.");
+ }else if(skill.id==="teleport"){
+  character.gatewalkDiscovered=true;say("Gatewalk learned. A future waypoint network will let you travel between places you have discovered.");
+ }
+ localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));renderSkillCodex();
+}
 function renderAbilities(){
  const devNames=["Devourer Core","Aether Maw","World Assimilator","Origin Devourer"];
  const sageNames=["Sage Engine","Grand Oracle","Infinite Strategist","Origin Intelligence"];
