@@ -390,8 +390,10 @@ const endingStories={
 };
 $("endFirstLife").onclick=()=>{
  if(!firstLife)return;
- firstLife.endingSummary=endingStories[firstLife.ending]||endingStories.other;firstLife.reincarnated=true;
- $("lifeEnding").innerHTML="<h3>✧ Between lives</h3><p class='lead'>"+firstLife.endingSummary+"</p><p>Your memories, relationships and the person you were are carried into the next chapter. Beyond the silence, a new presence calls to you.</p><div class='mina-sanctuary'><div class='divine-pair'><div class='divine-figure'><div class='divine-aura jesus-aura' aria-hidden='true'>☀</div><strong>Jesus</strong><small>Golden light · compassion and wisdom</small></div><div class='divine-figure'><div class='divine-aura mina-aura' aria-hidden='true'>✧</div><strong>Mina</strong><small>Green light · life and renewal</small></div></div><div class='mina-title'>The Threshold Between Worlds</div><h3>A welcome beyond the first life</h3><p class='mina-quote' id='minaDialogue'>A warm golden light and a gentle green radiance appear together. Jesus stands beside Mina, waiting to welcome you.</p><button class='primary' id='meetMina'>Hear Jesus's welcome</button><button class='primary hidden' id='awakenBeyond'>Begin my second life</button></div>";
+ firstLife.endingSummary=endingStories[firstLife.ending]||endingStories.other;firstLife.reincarnated=true;firstLife.soulForm="Floating Soul Orb";
+ $("earthExplore").classList.add("hidden");document.querySelectorAll("[data-life-activity]").forEach(b=>b.classList.add("hidden"));$("lifeActivityStatus").classList.add("hidden");$("earthPhonePanel").classList.add("hidden");$("nextLifeDay").classList.add("hidden");
+ $("lifeEnding").classList.remove("hidden");
+ $("lifeEnding").innerHTML="<h3>✧ Between Lives</h3><p class='lead'>"+firstLife.endingSummary+"</p><p>The human life has ended. The memories, relationships and lessons remain part of the soul's story.</p><div class='soul-orb-stage' aria-label='Your soul appears as a floating orb'><div class='soul-orb-halo'></div><div class='soul-orb-core'></div><div class='soul-orb-caption'>YOUR SOUL · BETWEEN WORLDS</div></div><p class='lead'>You awaken as a small, luminous orb, floating gently in a peaceful sanctuary. You have no body yet. You can see and hear, but your next form has not been chosen.</p><div class='mina-sanctuary'><div class='divine-pair'><div class='divine-figure'><div class='divine-aura jesus-aura' aria-hidden='true'>☀</div><strong>Jesus</strong><small>Golden light · compassion and wisdom</small></div><div class='divine-figure'><div class='divine-aura mina-aura' aria-hidden='true'>✧</div><strong>Mina</strong><small>Green light · life and renewal</small></div></div><div class='mina-title'>The Threshold Between Worlds</div><h3>Welcome, little soul</h3><p class='mina-quote' id='minaDialogue'>A warm golden light and a gentle green radiance appear before you. Jesus and Mina welcome you.</p><button class='primary' id='meetMina'>Hear Jesus's welcome</button><button class='primary hidden' id='meetMinaGuide'>Speak with Mina</button><button class='primary hidden' id='grantCreatorAccess'>Jesus, grant me a new form</button><p class='note' id='soulPermissionStatus' role='status'>Your soul remains an orb until the new form is granted.</p></div>";
  $("meetMina").onclick=()=>{
   const greetings={
    stabbing:"You stood between danger and another person. May courage be joined by wisdom, gentleness and care for your own life too.",
@@ -403,15 +405,27 @@ $("endFirstLife").onclick=()=>{
    other:"Your first chapter closed in a way you could not have predicted. You are welcomed here without judgment, and a new beginning is before you."
   };
   firstLife.minaEncounter=true;firstLife.reincarnationGuide="Mina";firstLife.divineWelcome="Jesus introduced Mina as the Goddess of Reincarnation.";
-  $("minaDialogue").textContent="Jesus speaks gently: ‘Peace be with you. Your life was more than its final moment. Let love, mercy and the good you have learned travel with you. I would like you to meet Mina, the Goddess of Reincarnation and Keeper of the Infinite Gate. She will guide you through the worlds ahead, but your choices will shape the person you become.’\n\nMina smiles: ‘Welcome. "+(greetings[firstLife.ending]||greetings.other)+" I will walk beside you as your guide, but your path belongs to you.’";
-  $("meetMina").classList.add("hidden");$("awakenBeyond").classList.remove("hidden");
+  $("minaDialogue").textContent="Jesus speaks gently: ‘Peace be with you. Your life was more than its final moment. Let love, mercy and the good you have learned travel with you. I would like you to meet Mina, the Goddess of Reincarnation and Keeper of the Infinite Gate. She will guide you through the worlds ahead, but your choices will shape the person you become.’";
+  $("meetMina").classList.add("hidden");$("meetMinaGuide").classList.remove("hidden");
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
- $("awakenBeyond").onclick=()=>{
-  $("firstLife").classList.add("hidden");$("creator").classList.remove("hidden");$("creator").scrollIntoView({behavior:"smooth"});
-  $("name").value=firstLife.name;$("creatorStatus").textContent="Mina has opened the Infinite Gate. Your first life is remembered. Now choose who you will become.";
-  $("createBtn").textContent="Reincarnate into Eternal Worlds";
+ $("meetMinaGuide").onclick=()=>{
+  firstLife.minaConversation=true;
+  $("minaDialogue").textContent="Mina approaches your floating soul orb with a gentle green light. ‘Welcome. I am Mina, Keeper of the Infinite Gate. Every world holds countless possibilities. You may become a human, a dragonkin, a spirit, an angel, or a being unlike anything these worlds have seen. First, you must be ready to receive a new form.’";
+  $("meetMinaGuide").classList.add("hidden");$("grantCreatorAccess").classList.remove("hidden");
+  $("soulPermissionStatus").textContent="Mina has explained the Infinite Gate. Jesus will now decide when your soul may receive a body.";
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
+ };
+ $("grantCreatorAccess").onclick=()=>{
+  firstLife.creatorAccessGranted=true;firstLife.reincarnationPermission="Granted by Jesus";
+  $("minaDialogue").textContent="Jesus places a hand near the glowing orb. ‘You have been welcomed, and your journey may continue. I grant you the freedom to choose the form in which you will explore these worlds. Use that gift with compassion, courage and wisdom.’ Mina opens the Infinite Gate, and the true character creator appears.";
+  $("grantCreatorAccess").classList.add("hidden");
+  $("soulPermissionStatus").textContent="Permission granted. Your soul may now choose its new form.";
+  $("firstLife").classList.add("hidden");$("creator").classList.remove("hidden");
+  $("name").value=firstLife.name;$("creatorStatus").textContent="Jesus has granted your soul access to the true character creator. Mina will guide you, but your new identity and path are yours to choose.";
+  $("createBtn").textContent="Choose my new form";
+  localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
+  $("creator").scrollIntoView({behavior:"smooth"});
  };
 };
 $("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{soulOrigin:"Reincarnated Soul",worldOrigin:$("origin").value,family:races.find(r=>r[0]===selectedRace)?.[2]||"Unclassified",race:selectedRace,subspecies:selectedSubspecies,evolution:"Base Form",manifestation:"Natural Form",formState:"Default"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
