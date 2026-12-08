@@ -191,11 +191,11 @@
   }
   const feet=[],legPivots=[];
   for(const side of [-1,1]){
-   const hind=B.MeshBuilder.CreateTransformNode("rabbit hind leg pivot",scene);hind.parent=root;hind.position.set(side*.23,.34,-.28);legPivots.push(hind);
+   const hind=new B.TransformNode("rabbit hind leg pivot",scene);hind.parent=root;hind.position.set(side*.23,.34,-.28);legPivots.push(hind);
    const thigh=B.MeshBuilder.CreateSphere("rabbit powerful hind leg",{diameter:.27,segments:12},scene);thigh.parent=hind;thigh.position.set(0,-.08,-.015);thigh.scaling.set(.78,1.18,.82);thigh.material=rabbitFur;
    const hock=B.MeshBuilder.CreateSphere("rabbit hind hock",{diameter:.17,segments:10},scene);hock.parent=hind;hock.position.set(0,-.2,.035);hock.scaling.set(.78,.9,.9);hock.material=rabbitFur;
    const foot=B.MeshBuilder.CreateSphere("rabbit hind foot",{diameter:.29,segments:12},scene);foot.parent=hind;foot.position.set(0,-.24,.12);foot.scaling.set(.82,.55,1.35);foot.material=rabbitCream;feet.push(foot);
-   const fore=B.MeshBuilder.CreateTransformNode("rabbit foreleg pivot",scene);fore.parent=root;fore.position.set(side*.145,.34,.23);legPivots.push(fore);
+   const fore=new B.TransformNode("rabbit foreleg pivot",scene);fore.parent=root;fore.position.set(side*.145,.34,.23);legPivots.push(fore);
    const foreleg=B.MeshBuilder.CreateSphere("rabbit foreleg",{diameter:.18,segments:12},scene);foreleg.parent=fore;foreleg.position.set(0,-.105,.015);foreleg.scaling.set(.8,1.35,.82);foreleg.material=rabbitFur;
    const paw=B.MeshBuilder.CreateSphere("rabbit front paw",{diameter:.19,segments:10},scene);paw.parent=fore;paw.position.set(0,-.21,.07);paw.scaling.set(.85,.55,1.15);paw.material=rabbitCream;
   }
