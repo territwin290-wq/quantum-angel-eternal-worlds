@@ -507,9 +507,9 @@
  for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
  // Cinematic post-processing: restrained bloom, edge clarity and a soft lens vignette.
  const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);
- pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.2;pipeline.bloomKernel=48;
- pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.2;pipeline.imageProcessing.exposure=1.04;
- pipeline.vignetteEnabled=!isMobile;pipeline.vignetteWeight=1.15;pipeline.vignetteColor=new B.Color4(.012,.022,.035,1);pipeline.vignetteCameraFov=.5;
+ pipeline.fxaaEnabled=true;pipeline.bloomEnabled=true;pipeline.bloomThreshold=.78;pipeline.bloomWeight=.32;pipeline.bloomKernel=isMobile?24:48;
+ pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.24;pipeline.imageProcessing.exposure=1.08;
+ pipeline.vignetteEnabled=true;pipeline.vignetteWeight=.9;pipeline.vignetteColor=new B.Color4(.012,.022,.035,1);pipeline.vignetteCameraFov=.5;
  pipeline.sharpenEnabled=!isMobile;pipeline.sharpen.edgeAmount=.18;pipeline.sharpen.colorAmount=.32;
  // Local glow gives celestial and magical surfaces a light source of their own.
  const magicGlow=new B.GlowLayer("aether emissive glow",scene,{blurKernelSize:isMobile?16:32});
@@ -520,14 +520,14 @@
  // Scalable rendering profiles: preserve visual effects while respecting mobile GPUs.
  function setQuality(mode){
   activeQuality=mode==="auto"?(isMobile?"mobile":"high"):mode;
-  const profiles={mobile:{scale:isMobile?1.6:1.35,bloom:false,fxaa:false,glow:.12,vignette:false,sharpen:false},high:{scale:isMobile?1.25:1,bloom:true,fxaa:true,glow:.34,vignette:true,sharpen:true},ultra:{scale:1,bloom:true,fxaa:true,glow:.46,vignette:true,sharpen:true}};
+  const profiles={mobile:{scale:isMobile?1.3:1.15,bloom:true,fxaa:true,glow:.24,vignette:true,sharpen:false},high:{scale:isMobile?1.15:1,bloom:true,fxaa:true,glow:.38,vignette:true,sharpen:true},ultra:{scale:1,bloom:true,fxaa:true,glow:.5,vignette:true,sharpen:true}};
   const p=profiles[activeQuality]||profiles.high;
   engine.setHardwareScalingLevel(p.scale);
-  pipeline.fxaaEnabled=p.fxaa&&!isMobile;
-  pipeline.bloomEnabled=p.bloom&&!isMobile;
-  pipeline.vignetteEnabled=p.vignette&&!isMobile;
-  pipeline.sharpenEnabled=p.sharpen&&!isMobile;
-  magicGlow.intensity=isMobile?Math.min(.16,p.glow):p.glow;
+  pipeline.fxaaEnabled=p.fxaa;
+  pipeline.bloomEnabled=p.bloom;
+  pipeline.vignetteEnabled=p.vignette;
+  pipeline.sharpenEnabled=p.sharpen;
+  magicGlow.intensity=p.glow;
   shadow.blurKernel=activeQuality==="ultra"?32:activeQuality==="high"?24:12;
   quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
  }
