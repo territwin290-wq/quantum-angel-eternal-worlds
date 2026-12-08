@@ -138,8 +138,20 @@
   const tail=B.MeshBuilder.CreateSphere("grazer tail",{diameter:.2,segments:6},scene);tail.parent=root;tail.position.set(0,1.25,-.47);tail.scaling.set(.65,1.2,.6);tail.material=grazerLightMat;
   wildlife.push({root,head,neck,ears,legs,tail,eyes,homeX:x,homeZ:z,phase,speed:.45+phase*.08,heading:phase});
  }
- createGrazer(-20,3,.7);createGrazer(22,-13,1.9);createGrazer(-18,18,3.1);
+ createGrazer(-20,3,.7);createGrazer(30,-13,1.9);createGrazer(-18,18,3.1);
  function terrainHeight(x,z){return Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;}
+ // The river is a rotated rectangular water surface. Keep land animals on its banks.
+ const riverAngle=-.35,riverCos=Math.cos(riverAngle),riverSin=Math.sin(riverAngle);
+ function keepAnimalOnLand(x,z){
+  const dx=x-17,dz=z-3;
+  let localX=riverCos*dx-riverSin*dz;
+  let localZ=riverSin*dx+riverCos*dz;
+  if(Math.abs(localX)<5.85&&Math.abs(localZ)<27.5){
+   localX=localX<0?-5.9:5.9;
+   return {x:17+riverCos*localX+riverSin*localZ,z:3-riverSin*localX+riverCos*localZ};
+  }
+  return {x,z};
+ }
  function updateWildlife(t,dt){
   wildlife.forEach((animal,i)=>{
    const dx=animal.root.position.x-avatar.position.x,dz=animal.root.position.z-avatar.position.z;
@@ -156,6 +168,7 @@
    const pace=fleeing?3.2:animal.speed*(coldSeason?.24:rainyWeather?.18:.35)+(coldSeason||rainyWeather?0:.25*Math.sin(t*.8+animal.phase));
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
    animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
+   const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
    animal.root.position.y=terrainHeight(animal.root.position.x,animal.root.position.z);
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
@@ -205,7 +218,7 @@
   const temperament=["curious","shy","social"][rabbits.length%3];
   rabbits.push({root,body,head,nose,ears,feet,legPivots,tail,whiskers,homeX:x,homeZ:z,phase,temperament,state:"idle",stateTimer:1.8+phase*.3,alert:0,vx:0,vz:0,gaitPhase:phase});
  }
- createRabbit(-15,-10,.5);createRabbit(19,8,2.4);createRabbit(5,19,4.2);
+ createRabbit(-15,-10,.5);createRabbit(25,8,2.4);createRabbit(5,19,4.2);
  function updateRabbits(t,dt){
   const winter=document.getElementById("seasonMode").value==="winter";
   rabbits.forEach(rabbit=>{
@@ -255,6 +268,7 @@
    rabbit.vx+=(desiredX-rabbit.vx)*response;rabbit.vz+=(desiredZ-rabbit.vz)*response;
    rabbit.root.position.x+=rabbit.vx*dt;rabbit.root.position.z+=rabbit.vz*dt;
    rabbit.root.position.x=B.Scalar.Clamp(rabbit.root.position.x,-34,34);rabbit.root.position.z=B.Scalar.Clamp(rabbit.root.position.z,-34,34);
+   const rabbitLand=keepAnimalOnLand(rabbit.root.position.x,rabbit.root.position.z);rabbit.root.position.x=rabbitLand.x;rabbit.root.position.z=rabbitLand.z;
    const speed=Math.hypot(rabbit.vx,rabbit.vz);
    const moving=speed>.12;
    if(moving)rabbit.root.rotation.y+=Math.atan2(Math.sin(Math.atan2(rabbit.vx,rabbit.vz)-rabbit.root.rotation.y),Math.cos(Math.atan2(rabbit.vx,rabbit.vz)-rabbit.root.rotation.y))*Math.min(1,dt*(fleeing?5:2.4));
