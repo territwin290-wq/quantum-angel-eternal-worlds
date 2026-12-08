@@ -48,13 +48,14 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <body>
 <header><div class="logo">QUANTUM ANGEL ∞</div><div class="sub">ETERNAL WORLDS</div></header>
 <main>
-<section class="panel">
-<h1>One character. One persistent identity. Infinite worlds.</h1>
+<section class="panel" id="titleScreen">
+<h1>One soul. Two lives. Infinite worlds.</h1>
 <p class="lead">A living fantasy universe shaped by the people who explore it. Begin your journey in the first playable prototype.</p>
 <div class="actions"><button class="primary" id="beginBtn">Begin your journey</button><button id="continueBtn">Continue saved character</button></div>
 <p class="note">Prototype build 0.1 · Character data is saved locally in this browser on this device.</p>
 </section>
 <section class="panel hidden" id="firstLife">
+<div id="humanCreator">
 <h2>🌍 The First Life: Before Eternity</h2>
 <p class="lead">Your story begins on a familiar world. Create the human you will live as before destiny takes an unexpected turn.</p>
 <div class="grid">
@@ -70,6 +71,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <p class="note" id="humanPreview">Your human appearance will be summarized here when you begin.</p>
 <p class="note">Your first-life duration and ending are completely hidden. A life may last as little as half an in-game day or as long as twenty in-game years. Neither the player nor the character receives a countdown, lifespan setting or warning. The story is fictional and non-graphic.</p>
 <button class="primary" id="startFirstLife">Begin my human life</button>
+</div>
 <div id="humanLifePlay" class="ability-panel hidden">
 <h3 id="humanDayTitle">Day 1</h3><p id="humanDayStory" class="lead">A new day begins on Earth.</p>
 <div class="ability-panel" id="earthExplore"><h3>🌍 Explore your neighbourhood</h3><canvas id="earthCanvas" width="800" height="400" style="width:100%;height:auto;border-radius:12px;background:#355b43" aria-label="Explorable neighbourhood map"></canvas><p class="note" id="earthStatus">Use the arrows or WASD to walk. Press E to interact.</p><div class="actions"><button data-earth="0,-1">▲</button><button data-earth="-1,0">◀</button><button data-earth="0,1">▼</button><button data-earth="1,0">▶</button><button class="primary" id="earthUse">Interact</button></div></div>
@@ -93,7 +95,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div id="lifeEnding" class="ability-panel hidden"><button class="primary hidden" id="endFirstLife" type="button">Continue to reincarnation</button></div>
 </div>
 </section>
-<section class="panel" id="creator">
+<section class="panel hidden" id="creator">
 <h2>✧ Create your adventurer</h2>
 <div class="grid">
 <div><label for="name">Character name</label><input id="name" maxlength="24" placeholder="Choose a name"></div>
@@ -328,7 +330,7 @@ const $=id=>document.getElementById(id);
 renderAll();
 $("raceFamilyFilter").onchange=e=>{selectedRaceFamily=e.target.value;renderAll()};
 $("subspeciesSelect").onchange=e=>{selectedSubspecies=e.target.value;renderSubspecies()};
-$("beginBtn").onclick=()=>$("firstLife").scrollIntoView({behavior:"smooth"});
+$("beginBtn").onclick=()=>{$("titleScreen").classList.add("hidden");$("firstLife").classList.remove("hidden");$("firstLife").scrollIntoView({behavior:"smooth"});};
 let firstLife=null,lifeDay=1,lifeActivityCount=0,lifeHalfDays=0;
 
 const ec=$("earthCanvas"),ex=ec.getContext("2d");
@@ -351,10 +353,10 @@ const lifeStories=[
  "A new morning arrives, carrying another ordinary possibility."
 ];
 $("startFirstLife").onclick=()=>{
- const name=$("humanName").value.trim();if(!name){$("lifeActivityStatus").textContent="Choose a name for your human character first.";return}
+ const name=$("humanName").value.trim();if(!name){$("humanPreview").textContent="Choose a name for your human character first.";return}
  drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,secretEndHalfDays:2+Math.floor(Math.random()*19),ending:null,daysLived:0,elapsedHalfDays:0,memories:[],world:"Virtual Earth"};
  const endingKeys=Object.keys(endingStories);firstLife.ending=endingKeys[Math.floor(Math.random()*endingKeys.length)];
- lifeDay=1;lifeHalfDays=0;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 · Morning";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend this part of the day."; $("startFirstLife").disabled=true;
+ lifeDay=1;lifeHalfDays=0;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));$("humanCreator").classList.add("hidden");$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 · Morning";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend this part of the day."; $("startFirstLife").disabled=true;
 };
 document.querySelectorAll("[data-life-activity]").forEach(b=>b.onclick=()=>{
  if(!firstLife)return;
