@@ -99,7 +99,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="name">Character name</label><input id="name" maxlength="24" placeholder="Choose a name"></div>
 <div><label for="origin">Origin</label><select id="origin"><option>Wanderer from beyond</option><option>Child of the First Kingdom</option><option>Born beneath the Crystal Mountains</option><option>Awakened in an ancient ruin</option><option>Exiled heir</option></select></div>
 </div>
-<h3>Choose any beginning</h3><p class="note">Browse the character catalogue by family. Your race is only the beginning; subspecies, evolution and transformations can be discovered later.</p><div class="grid"><div><label for="raceFamilyFilter">Character family</label><select id="raceFamilyFilter"><option>All families</option><option>Humanoid</option><option>Beastfolk</option><option>Draconic</option><option>Amorphous</option><option>Undead &amp; Spirit</option><option>Celestial</option><option>Infernal</option><option>Elemental</option><option>Construct</option><option>Fey &amp; Nature</option><option>Aquatic</option><option>Giantkin</option></select></div></div><div class="cards" id="races"></div><p class="status" id="raceCount" aria-live="polite"></p>
+<h3>Choose any beginning</h3><p class="note">Browse the character catalogue by family. Your race is only the beginning; subspecies, evolution and transformations can be discovered later.</p><div class="grid"><div><label for="raceFamilyFilter">Character family</label><select id="raceFamilyFilter"><option>All families</option><option>Humanoid</option><option>Beastfolk</option><option>Draconic</option><option>Amorphous</option><option>Undead &amp; Spirit</option><option>Celestial</option><option>Infernal</option><option>Elemental</option><option>Construct</option><option>Fey &amp; Nature</option><option>Aquatic</option><option>Giantkin</option></select></div></div><div class="cards" id="races"></div><p class="status" id="raceCount" aria-live="polite"></p><div style="margin-top:12px"><label for="subspeciesSelect">Subspecies / bloodline</label><select id="subspeciesSelect" style="width:100%;padding:12px;border-radius:10px;background:#171c2a;color:#fff;border:1px solid #536078"></select><p class="note" id="subspeciesDescription">Choose a lineage to shape your character's heritage.</p></div>
 <h3 style="margin-top:18px">Choose your starting gifts</h3><p class="note">Select as many gifts as you want. There is no fixed class or skill-slot limit.</p><div class="cards" id="gifts"></div><p class="status" id="giftCount" aria-live="polite"></p>
 <p class="note">Your starting species shapes your origin, not your destiny. Evolution and new abilities will be earned through play.</p>
 <button class="primary" id="createBtn">Awaken in Eternal Worlds</button><p class="status" id="creatorStatus" role="status"></p>
@@ -257,7 +257,41 @@ const gifts=[
 ["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."],
 ["Sage Engine","A thinking companion that analyzes patterns, advises you and grows through study."]
 ];
-let selectedRace="Human",selectedRaceFamily="All families",selectedGifts=["Devourer Core"],character=null;
+const subspeciesCatalog={
+"Human":[["Commonborn","Adaptable and widely represented."],["Aether-Touched","Born with unusual sensitivity to Aetheris."],["Ancient-Blooded","A rare inherited trait with forgotten origins."]],
+"High Elf":[["Sun Elf","A lineage attuned to warmth, light and scholarship."],["Moon Elf","A lineage known for night vision and lunar traditions."],["Wildwood Elf","A forest-dwelling lineage deeply connected to nature."]],
+"Dwarf":[["Mountain Dwarf","Stonewise and exceptionally hardy."],["Forge Dwarf","A tradition of master craft and metalwork."],["Deep Dwarf","Adapted to life in the deep places of the world."]],
+"Orc":[["Ironhide","A sturdy lineage known for endurance."],["Ashen Orc","A lineage adapted to volcanic lands."],["Dusk Orc","A lineage associated with twilight cultures."]],
+"Goblin":[["Tinker Goblin","Naturally curious makers and inventors."],["Burrow Goblin","At home in tunnels and underground settlements."],["Glimmer Goblin","A lineage with a subtle magical affinity."]],
+"Dragonkin":[["Inferno Bloodline","Affinity for flame and heat."],["Frost Bloodline","Affinity for cold and ice."],["Storm Bloodline","Affinity for wind and lightning."],["Earth Bloodline","Affinity for stone and endurance."],["Celestial Bloodline","Affinity for radiant Aetheris."],["Shadow Bloodline","Affinity for concealment and dusk."]],
+"Phoenixkin":[["Emberwing","A lineage of bright flame and renewal."],["Dawnfeather","A lineage associated with radiant skies."],["Ashenwing","A lineage shaped by endurance after hardship."]],
+"Slime":[["Clear Slime","A balanced, adaptable base form."],["Elemental Slime","A body naturally aligned to an element."],["Mimic Slime","A lineage skilled at copying shapes and textures."],["Ancient Slime","A rare lineage with unusual evolution potential."]],
+"Wolfkin":[["Grey Wolfkin","Balanced senses and endurance."],["Snow Wolfkin","Adapted to cold climates."],["Dire Wolfkin","A larger, powerful lineage."],["Moon Wolfkin","A lineage sensitive to lunar cycles."]],
+"Foxkin":[["Red Foxkin","Quick and adaptable."],["Arctic Foxkin","Adapted to snowy regions."],["Fennec Foxkin","Keen hearing and heat tolerance."],["Spirit Foxkin","A lineage with a strong spiritual affinity."]],
+"Catfolk":[["Wildcat","Strong instincts and agility."],["Lynxkin","Keen hearing and cold-weather adaptation."],["Pantherkin","Stealth and powerful movement."],["Leopardkin","Speed and climbing aptitude."]],
+"Birdfolk":[["Ravenfolk","Observant and resourceful."],["Eaglefolk","Powerful flight and sharp sight."],["Owlin","Adapted to night and quiet movement."]],
+"Harpy":[["Cliff Harpy","Strong wings for high-altitude flight."],["Sky Harpy","Built for long-distance gliding."],["Tempest Harpy","A lineage attuned to turbulent winds."]],
+"Centaur":[["Meadow Centaur","Endurance across open grasslands."],["Forest Centaur","Sure-footed in wooded terrain."],["Highland Centaur","Adapted to steep and rocky ground."]],
+"Vampire":[["Duskborn","A balanced nocturnal lineage."],["Noble Blood","An old lineage with strong social traditions."],["Daywalker","A rare lineage more tolerant of sunlight."]],
+"Skeleton":[["Awakened Bones","A newly awakened soul in a durable skeleton."],["Knightly Remnant","A lineage with an instinct for arms and armor."],["Ancient Ossuary","An old spirit bound to ancient remains."]],
+"Ghost":[["Wandering Soul","A spirit newly separated from mortal life."],["Guardian Spirit","A soul bound by a protective vow."],["Nature Wisp","A spirit connected to a place or living ecosystem."],["Cursed Wraith","A spirit burdened by a powerful curse."],["Royal Specter","A spirit carrying an ancient legacy."]],
+"Spirit":[["Air Spirit","A being attuned to winds and open skies."],["Water Spirit","A being attuned to rivers, rain and oceans."],["Forest Spirit","A being connected to living woodlands."],["Ancient Spirit","A being carrying memories from an earlier age."]],
+"Demon":[["Ashen Infernal","A lineage associated with flame and resilience."],["Abyssal Infernal","A lineage attuned to shadow and the deep."],["Crimson Infernal","A lineage associated with fierce vitality."],["Trickster Infernal","A lineage skilled in illusion and cunning."]],
+"Celestial":[["Dawn Herald","A lineage attuned to renewal and light."],["Astral Kin","A lineage connected to stars and distant realms."],["Seraphic Kin","A lineage associated with protection and vows."]],
+"Angel":[["Guardian Angel","A lineage devoted to protection."],["Archangelic Lineage","A rare heritage of leadership and radiant power."],["Wanderer Angel","A free-spirited lineage that travels between realms."]],
+"Elemental":[["Flame Elemental","A living embodiment of fire."],["Tide Elemental","A living embodiment of water."],["Gale Elemental","A living embodiment of wind."],["Stone Elemental","A living embodiment of earth."],["Storm Elemental","A living embodiment of lightning."],["Frost Elemental","A living embodiment of ice."]],
+"Golem":[["Stone Golem","A sturdy mineral-bodied construct."],["Iron Golem","A durable metallic construct."],["Crystal Golem","A construct with a resonant crystalline core."],["Aether Golem","A construct animated by magical energy."]],
+"Insectoid":[["Mantis Kin","A swift, precise insectoid lineage."],["Beetle Kin","A heavily protected lineage."],["Moth Kin","A nocturnal lineage drawn to light."],["Bee Kin","A social lineage with strong community traditions."]],
+"Fairy":[["Petal Fairy","A lineage connected to flowering plants."],["Glimmer Fairy","A lineage with luminous wings and light magic."],["Frost Fairy","A lineage adapted to cold and snow."]],
+"Dryad":[["Oakbound","A resilient forest lineage."],["Willowbound","A flexible lineage associated with water and healing."],["Thornbound","A defensive lineage of brambles and thickets."]],
+"Ent":[["Elderwood","An ancient and enduring tree lineage."],["Ironbark","A lineage with exceptionally tough bark."],["Bloomheart","A lineage connected to flowers and renewal."]],
+"Lamia":[["Sandcoil","Adapted to deserts and warm stone."],["Rivercoil","A lineage at home near freshwater."],["Venomcoil","A lineage with specialized natural toxins."],["Mooncoil","A nocturnal lineage with spiritual traditions."]],
+"Merfolk":[["Coralborn","A lineage of warm reefs and shallow seas."],["Abyssborn","A lineage adapted to deep oceans."],["Tideborn","A versatile open-water lineage."],["Frostfin","A lineage of cold seas."]],
+"Naga":[["Reef Naga","A coastal and aquatic lineage."],["Marsh Naga","A lineage adapted to wetlands."],["Temple Naga","An old lineage with spiritual traditions."]],
+"Giant":[["Mountain Giant","A hardy highland lineage."],["Frost Giant","A lineage adapted to extreme cold."],["Cloud Giant","A lineage of high peaks and thin air."]],
+"Troll":[["Stone Troll","A rugged, cave-dwelling lineage."],["Moss Troll","A lineage adapted to forests and wetlands."],["Frost Troll","A cold-weather lineage."]]
+};
+let selectedRace="Human",selectedRaceFamily="All families",selectedSubspecies="Commonborn",selectedGifts=["Devourer Core"],character=null;
 function renderChoices(id,data){
  const root=$(id);root.innerHTML="";
  data.forEach(item=>{
@@ -268,15 +302,23 @@ function renderChoices(id,data){
   b.setAttribute("aria-pressed",String(active));b.innerHTML="<strong></strong><small></small>";
   b.querySelector("strong").textContent=title;b.querySelector("small").textContent=id==="races"?family+" · "+desc:desc;
   b.addEventListener("click",()=>{
-   if(id==="races")selectedRace=title;
+   if(id==="races"){selectedRace=title;selectedSubspecies=(subspeciesCatalog[title]||[["Unclassified","A unique lineage awaiting discovery."]])[0][0];}
    else if(selectedGifts.includes(title))selectedGifts=selectedGifts.filter(x=>x!==title);
    else selectedGifts.push(title);
    renderAll();
   });root.appendChild(b);
  });
 }
+function renderSubspecies(){
+ const select=$("subspeciesSelect"),entries=subspeciesCatalog[selectedRace]||[["Unclassified","A unique lineage awaiting discovery."]];
+ select.innerHTML="";
+ entries.forEach(([name,desc])=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option)});
+ if(!entries.some(entry=>entry[0]===selectedSubspecies))selectedSubspecies=entries[0][0];
+ select.value=selectedSubspecies;
+ $("subspeciesDescription").textContent=entries.find(entry=>entry[0]===selectedSubspecies)?.[1]||"A unique lineage.";
+}
 function renderAll(){
- renderChoices("races",races);renderChoices("gifts",gifts);
+ renderChoices("races",races);renderChoices("gifts",gifts);renderSubspecies();
  $("giftCount").textContent=selectedGifts.length+" starting gift"+(selectedGifts.length===1?"":"s")+" selected.";
  const visible=races.filter(r=>selectedRaceFamily==="All families"||r[2]===selectedRaceFamily).length;
  $("raceCount").textContent=visible+" character types shown · "+races.length+" currently catalogued.";
@@ -284,6 +326,7 @@ function renderAll(){
 const $=id=>document.getElementById(id);
 renderAll();
 $("raceFamilyFilter").onchange=e=>{selectedRaceFamily=e.target.value;renderAll()};
+$("subspeciesSelect").onchange=e=>{selectedSubspecies=e.target.value;renderSubspecies()};
 $("beginBtn").onclick=()=>$("firstLife").scrollIntoView({behavior:"smooth"});
 let firstLife=null,lifeDay=1,lifeActivityCount=0,lifeHalfDays=0;
 
@@ -368,7 +411,7 @@ $("endFirstLife").onclick=()=>{
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
 };
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{soulOrigin:"Reincarnated Soul",worldOrigin:$("origin").value,family:races.find(r=>r[0]===selectedRace)?.[2]||"Unclassified",race:selectedRace,subspecies:"Unchosen",evolution:"Base Form",manifestation:"Natural Form",formState:"Default"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{soulOrigin:"Reincarnated Soul",worldOrigin:$("origin").value,family:races.find(r=>r[0]===selectedRace)?.[2]||"Unclassified",race:selectedRace,subspecies:selectedSubspecies,evolution:"Base Form",manifestation:"Natural Form",formState:"Default"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function openRealBrowser(raw){
  let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent="Enter a search phrase or website first.";return;}
  let url;
