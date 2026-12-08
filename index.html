@@ -232,7 +232,8 @@ const races=[
 ["Fairy","A small magical being with an affinity for nature."],
 ["Angel","A winged celestial people devoted to their own ideals, vows and freedom."],
 ["Lamia","A serpent-bodied people with powerful lower coils, keen senses and ancient desert and river cultures."],
-["Skeleton","An awakened undead soul in a living skeleton, able to forge armor, master weapons and follow a knightly path."]
+["Skeleton","An awakened undead soul in a living skeleton, able to forge armor, master weapons and follow a knightly path."],
+["Ghost","An incorporeal soul who can phase through selected matter, manifest a body and develop powerful spiritual abilities."]
 ];
 const gifts=[
 ["Devourer Core","Analyze and absorb properties from compatible discoveries."],
@@ -349,7 +350,7 @@ $("endFirstLife").onclick=()=>{
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
 };
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{origin:"Reincarnated Soul",race:selectedRace,subspecies:"Unchosen",evolution:"Base Form",manifestation:"Natural Form"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function openRealBrowser(raw){
  let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent="Enter a search phrase or website first.";return;}
  let url;
