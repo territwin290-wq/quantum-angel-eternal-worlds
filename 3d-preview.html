@@ -261,15 +261,30 @@
   for(let f=0;f<3;f++){const feather=B.MeshBuilder.CreateSphere("songbird tail feather",{diameter:.2,segments:8},scene);feather.parent=root;feather.position.set((f-1)*.085,-.035,-.28);feather.scaling.set(.42,.16,1.25);feather.rotation.y=(f-1)*.2;feather.material=birdWingMat;tailFeathers.push(feather);}
   const eye=B.MeshBuilder.CreateSphere("songbird eye",{diameter:.045,segments:8},scene);eye.parent=root;eye.position.set(.075,.15,.27);eye.material=rabbitEye;
   const throat=B.MeshBuilder.CreateSphere("songbird throat",{diameter:.13,segments:8},scene);throat.parent=root;throat.position.set(0,-.035,.17);throat.scaling.set(.8,.8,.55);throat.material=gold;
-  skyBirds.push({root,left,right,tailFeathers,phase:i*Math.PI*.5,radius:9+i*1.2,height:8+i*.45});
+  skyBirds.push({root,left,right,tailFeathers,phase:i*Math.PI*.5,radius:9+i*1.2,height:8+i*.45,temperament:["bold","wary","curious","flock-minded"][i],alert:0,flightRate:.18+i*.012});
  }
- function updateSkyBirds(t){
+ function updateSkyBirds(t,dt){
   skyBirds.forEach((bird,i)=>{
-   const angle=t*(weatherKind==="rain"?.12:.2)+bird.phase;
-   bird.root.position.set(-2+Math.cos(angle)*bird.radius,bird.height+(weatherKind==="snow"?-.8:0)+Math.sin(t*1.8+bird.phase)*.22,1+Math.sin(angle)*bird.radius);
-   bird.root.rotation.y=-angle+Math.PI/2;
-   const flap=Math.sin(t*8+bird.phase)*.42;
+   const rate=weatherKind==="rain"?.12:bird.flightRate;
+   const angle=t*rate+bird.phase;
+   const baseX=-2+Math.cos(angle)*bird.radius,baseZ=1+Math.sin(angle)*bird.radius;
+   const playerDx=baseX-avatar.position.x,playerDz=baseZ-avatar.position.z;
+   const playerDistance=Math.hypot(playerDx,playerDz);
+   const alertRange=bird.temperament==="bold"?3.8:bird.temperament==="curious"?5.2:6.4;
+   if(playerDistance<alertRange)bird.alert=Math.max(bird.alert,bird.temperament==="wary"?3.2:2.1);
+   else bird.alert=Math.max(0,bird.alert-dt);
+   const scatter=bird.alert>0?Math.min(1,bird.alert/1.4):0;
+   const outward=1/Math.max(1,playerDistance);
+   const spread=bird.temperament==="flock-minded"?.35:1;
+   const x=baseX+playerDx*outward*scatter*spread*2.2;
+   const z=baseZ+playerDz*outward*scatter*spread*2.2;
+   const weatherLift=weatherKind==="snow"?-.8:weatherKind==="rain"?.25:0;
+   bird.root.position.set(x,bird.height+weatherLift+Math.sin(t*1.8+bird.phase)*.22+scatter*(bird.temperament==="wary"?2.4:1.35),z);
+   bird.root.rotation.y=-angle+Math.PI/2+(scatter*.12*Math.sin(t*5+bird.phase));
+   const flapRate=bird.alert>0?12:weatherKind==="rain"?6:8;
+   const flap=Math.sin(t*flapRate+bird.phase)*(.34+scatter*.22);
    bird.left.rotation.z=flap;bird.right.rotation.z=-flap;
+   bird.tailFeathers.forEach((feather,j)=>{feather.rotation.x=Math.sin(t*2.1+bird.phase+j*.5)*.055;});
   });
  }
 
@@ -455,7 +470,7 @@
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.22+gust*windStrength*.12;});
   updateWildlife(t,dt);
   updateRabbits(t,dt);
-  updateSkyBirds(t);
+  updateSkyBirds(t,dt);
   autumnLeaves.forEach((leafMesh,i)=>{if(leafMesh.isVisible){leafMesh.position.y-=dt*(.55+(i%4)*.16);leafMesh.position.x+=dt*(.35+gust*.55);leafMesh.rotation.x+=dt*1.1;leafMesh.rotation.z+=dt*(.8+gust);if(leafMesh.position.y<.35){leafMesh.position.set(avatar.position.x+(Math.random()-.5)*34,5+Math.random()*4,avatar.position.z+(Math.random()-.5)*34);}}});
   weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28)+gust*windStrength*dt*1.5;if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
   puddleRings.forEach((r,i)=>{if(weatherKind==="rain"){const pulse=(t*.7+i*.19)%1;r.scaling.setAll(.7+pulse*1.8);puddleMat.alpha=.2+Math.sin(t*1.8+i)*.08;}});
