@@ -67,25 +67,28 @@
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];const broad=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38;const detail=Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;positions[i+1]=broad+detail;}
  ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
- // Mobile-friendly meadow detail: small crossed grass blades and scattered low-poly stones.
- const grassBladeMats=["#416d3f","#5b8748","#769653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.025,.035,.02);return m;});
- for(let i=0;i<105;i++){
-  const x=-43+Math.random()*86,z=-43+Math.random()*86;
-  if(Math.abs(x+5)<4.1||Math.abs(x-17)<7.0)continue;
+ // Clearly visible meadow clumps. Reuse instanced blade meshes to keep draw calls low.
+ const grassBladeMats=["#47783e","#659447","#83a653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.02,.03,.015);return m;});
+ const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.isVisible=false;return mesh;});
+ for(let i=0;i<72;i++){
+  const angle=i*2.39996,radius=5+Math.sqrt(i/72)*31;
+  const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+  if(Math.abs(x+5)<4.5||Math.abs(x-17)<8||Math.abs(z)<2&&Math.abs(x+5)<9)continue;
   const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
-  const tuft=new B.TransformNode("wild meadow grass tuft",scene);tuft.position.set(x,y+.015,z);
-  for(let j=0;j<2;j++){
-   const blade=B.MeshBuilder.CreatePlane("individual grass blade",{width:.16+Math.random()*.12,height:.42+Math.random()*.32,sideOrientation:B.Mesh.DOUBLESIDE},scene);
-   blade.parent=tuft;blade.position.y=.19;blade.rotation.y=j*Math.PI/2+Math.random()*.35;blade.rotation.z=(Math.random()-.5)*.38;blade.material=grassBladeMats[(i+j)%grassBladeMats.length];
+  for(let j=0;j<3;j++){
+   const blade=grassBladeSources[j].createInstance("visible meadow grass");
+   blade.position.set(x+(Math.random()-.5)*.42,y+.48,z+(Math.random()-.5)*.42);
+   blade.rotation.set((Math.random()-.5)*.22,j*Math.PI/3+Math.random()*.5,(Math.random()-.5)*.2);
+   const scale=.8+Math.random()*.65;blade.scaling.set(scale,scale,scale);
   }
  }
  const rockMats=["#68736d","#81877d","#555f5d"].map((c,i)=>{const m=new B.PBRMaterial("weathered fieldstone "+i,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=.96;return m;});
- for(let i=0;i<24;i++){
-  const x=-43+Math.random()*86,z=-43+Math.random()*86;
+ for(let i=0;i<32;i++){
+  const angle=i*2.1,radius=8+Math.sqrt(i/32)*34,x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<5||Math.abs(x-17)<8)continue;
   const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
-  const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.3+Math.random()*.48},scene);
-  rock.position.set(x,y+.12,z);rock.scaling.set(1.2+Math.random(),.55+Math.random()*.6,.85+Math.random()*.7);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
+  const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.42+Math.random()*.55},scene);
+  rock.position.set(x,y+.16,z);rock.scaling.set(1.3+Math.random(),.65+Math.random()*.5,1+Math.random()*.65);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
  }
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
@@ -726,7 +729,7 @@
   const sceneryBlock=resolveSceneryCollision(oldX,oldZ,oldX+(moving?mx*speed*dt:0),oldZ+(moving?mz*speed*dt:0));
   const riverBlock=constrainPlayerAtRiver(sceneryBlock.x,sceneryBlock.z);
   avatar.position.x=B.Scalar.Clamp(riverBlock.x,-42,42);avatar.position.z=B.Scalar.Clamp(riverBlock.z,-42,42);
-  const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
+  const terrainY=Math.sin(avatar.position.x*.105)*.48+Math.cos(avatar.position.z*.12)*.38+Math.sin((avatar.position.x+avatar.position.z)*.24)*.13+Math.cos((avatar.position.x-avatar.position.z)*.19)*.1;
   input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
   avatar.position.y=terrainY+jumpHeight+(moving&&jumpHeight===0?Math.abs(Math.sin(t*12))*.045:0);
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
