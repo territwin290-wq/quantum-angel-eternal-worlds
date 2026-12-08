@@ -99,7 +99,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="name">Character name</label><input id="name" maxlength="24" placeholder="Choose a name"></div>
 <div><label for="origin">Origin</label><select id="origin"><option>Wanderer from beyond</option><option>Child of the First Kingdom</option><option>Born beneath the Crystal Mountains</option><option>Awakened in an ancient ruin</option><option>Exiled heir</option></select></div>
 </div>
-<h3>Choose any beginning</h3><p class="note">Browse the character catalogue by family. Your race is only the beginning; subspecies, evolution and transformations can be discovered later.</p><div class="grid"><div><label for="raceFamilyFilter">Character family</label><select id="raceFamilyFilter"><option>All families</option><option>Humanoid</option><option>Beastfolk</option><option>Draconic</option><option>Amorphous</option><option>Undead &amp; Spirit</option><option>Celestial</option><option>Elemental</option><option>Construct</option><option>Fey &amp; Nature</option><option>Aquatic</option><option>Giantkin</option></select></div></div><div class="cards" id="races"></div><p class="status" id="raceCount" aria-live="polite"></p>
+<h3>Choose any beginning</h3><p class="note">Browse the character catalogue by family. Your race is only the beginning; subspecies, evolution and transformations can be discovered later.</p><div class="grid"><div><label for="raceFamilyFilter">Character family</label><select id="raceFamilyFilter"><option>All families</option><option>Humanoid</option><option>Beastfolk</option><option>Draconic</option><option>Amorphous</option><option>Undead &amp; Spirit</option><option>Celestial</option><option>Infernal</option><option>Elemental</option><option>Construct</option><option>Fey &amp; Nature</option><option>Aquatic</option><option>Giantkin</option></select></div></div><div class="cards" id="races"></div><p class="status" id="raceCount" aria-live="polite"></p>
 <h3 style="margin-top:18px">Choose your starting gifts</h3><p class="note">Select as many gifts as you want. There is no fixed class or skill-slot limit.</p><div class="cards" id="gifts"></div><p class="status" id="giftCount" aria-live="polite"></p>
 <p class="note">Your starting species shapes your origin, not your destiny. Evolution and new abilities will be earned through play.</p>
 <button class="primary" id="createBtn">Awaken in Eternal Worlds</button><p class="status" id="creatorStatus" role="status"></p>
@@ -233,7 +233,7 @@ const races=[
 ["Skeleton","An awakened undead soul in a living skeleton, able to forge armor and master weapons.","Undead & Spirit"],
 ["Ghost","An incorporeal soul who can phase through selected matter and manifest a body.","Undead & Spirit"],
 ["Spirit","An ethereal being able to shape its own form.","Undead & Spirit"],
-["Demon","A formidable otherworldly heritage, yours to define.","Celestial"],
+["Demon","A formidable otherworldly heritage, yours to define.","Infernal"],
 ["Celestial","A radiant spirit-born species connected to the higher realms.","Celestial"],
 ["Angel","A winged celestial people devoted to their own ideals, vows and freedom.","Celestial"],
 ["Elemental","A living embodiment of an element.","Elemental"],
