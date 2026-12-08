@@ -62,14 +62,24 @@
  const ghostMat=mat("spectral veil","#83dff0",.28,.12);ghostMat.alpha=.58;ghostMat.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;ghostMat.backFaceCulling=false;ghostMat.emissiveColor=new B.Color3(.06,.32,.42);const ghostEyeMat=mat("ghostlight eyes","#9ff7ff",.2,.25);ghostEyeMat.emissiveColor=new B.Color3(.18,.82,1);
  const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18),dragonScale=mat("dragonkin jade scales","#397b55",.3,.28),dragonHorn=mat("dragon horn keratin","#49352b",.42,.12),dragonGold=mat("dragon eyes gold","#f4b942",.22,.35),dragonDark=mat("dragon slit pupils","#17120d",.25,.1);
  const seasonalSnowMat=new B.StandardMaterial("seasonal snow cover",scene);seasonalSnowMat.diffuseColor=new B.Color3(.82,.9,.96);seasonalSnowMat.specularColor=new B.Color3(.5,.55,.62);seasonalSnowMat.alpha=.96;
- const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
- // Gentle rolling terrain using deterministic vertex displacement.
+ function terrainHeight(x,z){
+  const rolling=Math.sin(x*.075)*.88+Math.cos(z*.085)*.78+Math.sin((x+z)*.055)*.42+Math.cos((x-z)*.11)*.2;
+  const hillA=1.45*Math.exp(-((x+27)*(x+27)+(z+19)*(z+19))/210);
+  const hillB=1.15*Math.exp(-((x-23)*(x-23)+(z-24)*(z-24))/260);
+  const hillC=.8*Math.exp(-((x+17)*(x+17)+(z-31)*(z-31))/180);
+  const pathBlend=Math.max(0,Math.min(1,(Math.abs(x+5-z*.12)-2.2)/4));
+  const riverDx=x-17,riverDz=z-3,riverA=-.35,riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz,riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
+  const riverBlend=Math.max(0,Math.min(1,(Math.max(Math.abs(riverLx)-5.7,Math.abs(riverLz)-27.7)+1.2)/2.4));
+  return (rolling+hillA+hillB+hillC)*pathBlend*riverBlend;
+ }
+ const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:120},scene);ground.material=grass;ground.receiveShadows=true;
+ // Broad rolling hills and three soft hillocks give the meadow a visible skyline.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
- for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];const broad=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38;const detail=Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;positions[i+1]=broad+detail;}
+ for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=terrainHeight(x,z);}
  ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
  // Clearly visible meadow clumps. Reuse instanced blade meshes to keep draw calls low.
  const grassBladeMats=["#47783e","#659447","#83a653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.02,.03,.015);return m;});
- const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.isVisible=false;return mesh;});
+ const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.position.y=-1000;return mesh;});
  for(let i=0;i<72;i++){
   const angle=i*2.39996,radius=5+Math.sqrt(i/72)*31;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
@@ -190,7 +200,7 @@
   wildlife.push({root,head,neck,ears,legs,tail,eyes,homeX:x,homeZ:z,phase,speed:.45+phase*.08,heading:phase});
  }
  createGrazer(-20,3,.7);createGrazer(30,-13,1.9);createGrazer(-18,18,3.1);
- function terrainHeight(x,z){return Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;}
+ 
  // The river is a rotated rectangular water surface. Keep land animals on its banks.
  const riverAngle=-.35,riverCos=Math.cos(riverAngle),riverSin=Math.sin(riverAngle);
  function keepAnimalOnLand(x,z){
