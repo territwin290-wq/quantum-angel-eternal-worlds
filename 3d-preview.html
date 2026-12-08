@@ -572,7 +572,18 @@
  weatherSelect.addEventListener("change",()=>setWeather(weatherSelect.value));
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
  const input={x:0,y:0,run:false,jump:false,vy:0};
+ const gamepad={x:0,y:0,run:false,rx:0,ry:0};
  const keys=Object.create(null);
+ function readGamepad(){
+  if(!navigator.getGamepads)return;
+  const pads=navigator.getGamepads();let gp=null;
+  for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){gp=pads[i];break;}}
+  if(!gp){gamepad.x=gamepad.y=gamepad.rx=gamepad.ry=0;gamepad.run=false;return;}
+  const axis=i=>{const v=gp.axes[i]||0;return Math.abs(v)<.16?0:v;};
+  gamepad.x=axis(0);gamepad.y=-axis(1);gamepad.rx=axis(2);gamepad.ry=axis(3);
+  gamepad.run=!!(gp.buttons[1]?.pressed||gp.buttons[10]?.pressed);
+  if(gp.buttons[0]?.pressed&&!input.jump){input.vy=7.2;input.jump=true;}
+ }
  window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();if(e.key===" "&&!input.jump){input.vy=7.2;input.jump=true;}});
  window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
  const pad=document.getElementById("movePad"),knob=document.getElementById("moveKnob");
@@ -599,11 +610,14 @@
   puddleRings.forEach((r,i)=>{if(weatherKind==="rain"){const pulse=(t*.7+i*.19)%1;r.scaling.setAll(.7+pulse*1.8);puddleMat.alpha=.2+Math.sin(t*1.8+i)*.08;}});
 
   if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((r,i)=>{r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.34+Math.sin(t*1.4+i)*.12;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
-  let mx=input.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-  let mz=input.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  readGamepad();
+  if(Math.abs(gamepad.rx)>.08)camera.alpha-=gamepad.rx*dt*2.5;
+  if(Math.abs(gamepad.ry)>.08)camera.beta=B.Scalar.Clamp(camera.beta+gamepad.ry*dt*1.8,.55,1.48);
+  let mx=input.x+gamepad.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  let mz=input.y+gamepad.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
   const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
-  const moving=mag>.08,speed=(input.run||keys.shift?10:5.5);
-  const gait=moving?Math.sin(t*(input.run?15:9))*.48:0;
+  const moving=mag>.08,speed=(input.run||gamepad.run||keys.shift?10:5.5);
+  const gait=moving?Math.sin(t*((input.run||gamepad.run||keys.shift)?15:9))*.48:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
   if(moving){avatar.rotation.z=0;head.rotation.x=0;}
@@ -730,7 +744,10 @@
  });
  document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
- applyRace(document.getElementById("race").value);
+ let startingRace=document.getElementById("race").value;
+ try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
+ document.getElementById("race").value=startingRace;
+ applyRace(startingRace);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
