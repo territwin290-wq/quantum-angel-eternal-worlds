@@ -69,8 +69,8 @@
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
- const windTrees=[],treeSnowCaps=[],shelterTrees=[];
- function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);windTrees.push(root);shelterTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:3.7,segments:10},scene);snowCap.position.set(-.3,6.05,0);snowCap.scaling.y=.22;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);[trunk,crown1,crown2,snowCap].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
+ const windTrees=[],treeSnowCaps=[],shelterTrees=[],solidObstacles=[];
+ function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);solidObstacles.push({x,z,r:.48*s+.58});windTrees.push(root);shelterTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:3.7,segments:10},scene);snowCap.position.set(-.3,6.05,0);snowCap.scaling.y=.22;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);[trunk,crown1,crown2,snowCap].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach(v=>tree(...v));
 // Seasonal ground cover and autumn leaf fall. Keep counts modest for mobile GPUs.
  const seasonalGroundSnow=[];
@@ -93,11 +93,11 @@
   leafMesh.isVisible=false;autumnLeaves.push(leafMesh);
  }
  // Ancient ruin stones and a small gateway.
- for(let i=0;i<7;i++){const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(4+i*1.65,.9,-7-Math.sin(i)*1.6);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
+ for(let i=0;i<7;i++){const ruinX=4+i*1.65,ruinZ=-7-Math.sin(i)*1.6;solidObstacles.push({x:ruinX,z:ruinZ,r:.92});const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(ruinX,.9,ruinZ);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
  const arch=B.MeshBuilder.CreateTorus("gateway ring",{diameter:7,thickness:.35,tessellation:48},scene);arch.position.set(9,4,-9);arch.rotation.x=Math.PI/2;arch.material=gold;shadow.addShadowCaster(arch);
  // Floating Aether crystals with emissive glow.
  // Scattered rocks and soft river ripples add detail to the frontier.
- for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:.25+Math.random()*.48},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
+ for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rockSize=.25+Math.random()*.48;solidObstacles.push({x,z,r:rockSize*.72+.48});const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:rockSize},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
  const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("river surface ripple",{diameter:1.7+(i%3)*.75,thickness:.055,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.075,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push(ripple);}
  const crystalMeshes=[];
@@ -169,6 +169,29 @@
    return {x:17+riverCos*lx+riverSin*lz,z:3-riverSin*lx+riverCos*lz,blocked:true};
   }
   return {x,z,blocked:false};
+ }
+ // Resolve movement against solid scenery, then slide along obstacle edges.
+ function resolveSceneryCollision(fromX,fromZ,toX,toZ){
+  const obstacles=solidObstacles.slice();
+  wildlife.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:.82}));
+  rabbits.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:.52}));
+  let x=toX,z=fromZ;
+  for(const o of obstacles){
+   const dz=z-o.z,dx=x-o.x,rr=o.r;
+   if(Math.abs(dz)<rr){
+    const reach=Math.sqrt(rr*rr-dz*dz);
+    if(Math.abs(dx)<reach){const side=(fromX-o.x)||((toX-o.x)||1);x=o.x+Math.sign(side)*reach;}
+   }
+  }
+  z=toZ;
+  for(const o of obstacles){
+   const dx=x-o.x,dz=z-o.z,rr=o.r;
+   if(Math.abs(dx)<rr){
+    const reach=Math.sqrt(rr*rr-dx*dx);
+    if(Math.abs(dz)<reach){const side=(fromZ-o.z)||((toZ-o.z)||1);z=o.z+Math.sign(side)*reach;}
+   }
+  }
+  return {x,z};
  }
  function updateWildlife(t,dt){
   wildlife.forEach((animal,i)=>{
@@ -610,8 +633,10 @@
   if(cape.isVisible)cape.rotation.z=Math.sin(t*2.1)*.045;
   if(swordRoot.isEnabled())swordRoot.rotation.z=-.08+Math.sin(t*1.7)*.018;
   if(serpent.isVisible){serpent.rotation.y=Math.sin(t*1.35)*.055;serpent.position.x=Math.sin(t*1.35)*.12;tailTip.position.x=.72+Math.sin(t*1.35)*.12;}
-  if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
-  const riverBlock=constrainPlayerAtRiver(avatar.position.x,avatar.position.z);
+  const oldX=avatar.position.x,oldZ=avatar.position.z;
+  if(moving){avatar.rotation.y=Math.atan2(mx,mz);}
+  const sceneryBlock=resolveSceneryCollision(oldX,oldZ,oldX+(moving?mx*speed*dt:0),oldZ+(moving?mz*speed*dt:0));
+  const riverBlock=constrainPlayerAtRiver(sceneryBlock.x,sceneryBlock.z);
   avatar.position.x=B.Scalar.Clamp(riverBlock.x,-42,42);avatar.position.z=B.Scalar.Clamp(riverBlock.z,-42,42);
   const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
   input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
