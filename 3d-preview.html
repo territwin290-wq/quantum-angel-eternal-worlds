@@ -280,7 +280,7 @@
    const z=baseZ+playerDz*outward*scatter*spread*2.2;
    const weatherLift=weatherKind==="snow"?-.8:weatherKind==="rain"?.25:0;
    bird.root.position.set(x,bird.height+weatherLift+Math.sin(t*1.8+bird.phase)*.22+scatter*(bird.temperament==="wary"?2.4:1.35),z);
-   bird.root.rotation.y=-angle+Math.PI/2+(scatter*.12*Math.sin(t*5+bird.phase));
+   bird.root.rotation.y=-angle+(scatter*.12*Math.sin(t*5+bird.phase));
    const flapRate=bird.alert>0?12:weatherKind==="rain"?6:8;
    const flap=Math.sin(t*flapRate+bird.phase)*(.34+scatter*.22);
    bird.left.rotation.z=flap;bird.right.rotation.z=-flap;
