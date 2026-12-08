@@ -95,13 +95,15 @@
  // Ancient ruin stones and a small gateway.
  for(let i=0;i<7;i++){const ruinX=4+i*1.65,ruinZ=-7-Math.sin(i)*1.6;solidObstacles.push({x:ruinX,z:ruinZ,r:1.35});const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(ruinX,.9,ruinZ);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
  const arch=B.MeshBuilder.CreateTorus("gateway ring",{diameter:7,thickness:.35,tessellation:48},scene);arch.position.set(9,4,-9);arch.rotation.x=Math.PI/2;arch.material=gold;shadow.addShadowCaster(arch);
+ // The two gateway supports are solid; the central passage remains open.
+ solidObstacles.push({x:6.05,z:-9,r:.62},{x:11.95,z:-9,r:.62});
  // Floating Aether crystals with emissive glow.
  // Scattered rocks and soft river ripples add detail to the frontier.
  for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rockSize=.25+Math.random()*.48;solidObstacles.push({x,z,r:rockSize*1.25+.52});const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:rockSize},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
  const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("river surface ripple",{diameter:1.7+(i%3)*.75,thickness:.055,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.075,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push(ripple);}
  const crystalMeshes=[];
- for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
+ for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);solidObstacles.push({x:c.position.x,z:c.position.z,r:.82+(i%3)*.12});c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights sway with the wind.
  const windFlowers=[],flowerBlooms=[];
  for(let i=0;i<65;i++){const x=-24+Math.random()*48,z=-24+Math.random()*48;if(Math.abs(x+5)<3||Math.abs(x-17)<6)continue;const group=new B.TransformNode("wind-swaying wildflower",scene);group.position.set(x,0,z);const stem=B.MeshBuilder.CreateCylinder("wildflower stem",{height:.55,diameter:.045},scene);stem.position.y=.28;stem.material=leaf2;stem.parent=group;const bloom=B.MeshBuilder.CreateSphere("wildflower",{diameter:.23,segments:6},scene);bloom.position.y=.58;bloom.material=i%3===0?gold:crystal;bloom.parent=group;windFlowers.push(group);flowerBlooms.push(bloom)}
@@ -170,30 +172,37 @@
   }
   return {x,z,blocked:false};
  }
- // Resolve movement against solid scenery, then slide along obstacle edges.
+ // Resolve movement through short swept steps so fast or diagonal input
+ // cannot skip past a registered obstacle between frames.
  function resolveSceneryCollision(fromX,fromZ,toX,toZ){
   const obstacles=solidObstacles.slice();
   wildlife.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:1.05}));
   rabbits.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:.78}));
-  let x=toX,z=toZ;
-  // Repeated circle resolution prevents diagonal movement and frame steps
-  // from tunnelling through scenery. Push outward while preserving slide.
-  for(let pass=0;pass<5;pass++){
-   let changed=false;
-   for(const o of obstacles){
-    let dx=x-o.x,dz=z-o.z;
-    const minDist=o.r+.58,distSq=dx*dx+dz*dz;
-    if(distSq<minDist*minDist){
-     let dist=Math.sqrt(distSq);
-     if(dist<.0001){
-      dx=fromX-o.x;dz=fromZ-o.z;dist=Math.hypot(dx,dz);
-      if(dist<.0001){dx=1;dz=0;dist=1;}
+  let x=fromX,z=fromZ;
+  const distance=Math.hypot(toX-fromX,toZ-fromZ);
+  const steps=Math.max(1,Math.ceil(distance/.12));
+  for(let step=1;step<=steps;step++){
+   const targetX=fromX+(toX-fromX)*step/steps;
+   const targetZ=fromZ+(toZ-fromZ)*step/steps;
+   let nextX=targetX,nextZ=targetZ;
+   for(let pass=0;pass<8;pass++){
+    let changed=false;
+    for(const o of obstacles){
+     let dx=nextX-o.x,dz=nextZ-o.z;
+     const minDist=o.r+.58,distSq=dx*dx+dz*dz;
+     if(distSq<minDist*minDist){
+      let dist=Math.sqrt(distSq);
+      if(dist<.0001){
+       dx=x-o.x;dz=z-o.z;dist=Math.hypot(dx,dz);
+       if(dist<.0001){dx=1;dz=0;dist=1;}
+      }
+      const push=minDist-dist;
+      nextX+=dx/dist*push;nextZ+=dz/dist*push;changed=true;
      }
-     const push=minDist-dist;
-     x+=dx/dist*push;z+=dz/dist*push;changed=true;
     }
+    if(!changed)break;
    }
-   if(!changed)break;
+   x=nextX;z=nextZ;
   }
   return {x,z};
  }
