@@ -24,7 +24,7 @@
   <div class="panel hint">A first glimpse of the 3D frontier. Drag to look around, pinch to move closer, and switch species to preview their silhouettes.</div>
   <div class="panel controls">
    <select id="moodMode" aria-label="Character mood"><option value="calm">Calm</option><option value="curious">Curious</option><option value="alert">Alert</option><option value="joyful">Joyful</option><option value="tired">Tired</option></select>
-   <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option></select>
+   <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option><option>Ghost</option></select>
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
@@ -59,6 +59,7 @@
  let activeQuality=isMobile?"mobile":"high";
  const shadow=new B.ShadowGenerator(isMobile?1024:2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.setDarkness(.25);
  const mat=(name,color,rough=.85,metal=0)=>{const m=new B.PBRMaterial(name,scene);m.albedoColor=B.Color3.FromHexString(color);m.roughness=rough;m.metallic=metal;return m};
+ const ghostMat=mat("spectral veil","#83dff0",.28,.12);ghostMat.alpha=.58;ghostMat.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHABLEND;ghostMat.backFaceCulling=false;ghostMat.emissiveColor=new B.Color3(.06,.32,.42);const ghostEyeMat=mat("ghostlight eyes","#9ff7ff",.2,.25);ghostEyeMat.emissiveColor=new B.Color3(.18,.82,1);
  const grass=mat("meadow PBR","#527b50",1),path=mat("warm earth","#8c7655",1),stone=mat("ancient stone","#65777a",.92),bark=mat("tree bark","#59402e",1),leaf=mat("canopy","#285c42",.9),leaf2=mat("canopy highlights","#477b4b",.9),water=mat("clear blue water","#247c91",.2,.18),gold=mat("celestial gold","#d9b76c",.28,.45),crystal=mat("aether crystal","#70d9dc",.18,.25),skin=mat("avatar skin","#d7a985",.7),cloth=mat("traveller cloth","#314d78",.8),wingmat=mat("angel feathers","#f2e9d4",.52),scale=mat("serpent scales","#3c9b89",.35,.18),dragonScale=mat("dragonkin jade scales","#397b55",.3,.28),dragonHorn=mat("dragon horn keratin","#49352b",.42,.12),dragonGold=mat("dragon eyes gold","#f4b942",.22,.35),dragonDark=mat("dragon slit pupils","#17120d",.25,.1);
  const seasonalSnowMat=new B.StandardMaterial("seasonal snow cover",scene);seasonalSnowMat.diffuseColor=new B.Color3(.82,.9,.96);seasonalSnowMat.specularColor=new B.Color3(.5,.55,.62);seasonalSnowMat.alpha=.96;
  const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
@@ -435,6 +436,8 @@
  const serpent=B.MeshBuilder.CreateTube("lamia flowing tapered tail",{path:lamiaTailPath,radius:.48,tessellation:20,radiusFunction:(i,distance)=>.5*(1-.88*(i/(lamiaTailPath.length-1)))},scene);serpent.parent=avatar;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
  const tailTip=part(B.MeshBuilder.CreateSphere("lamia tapered tail tip",{diameter:.34,segments:14},scene),avatar,new B.Vector3(.72,.22,-3.68),scale);tailTip.isVisible=false;
  const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
+ const ghostWisp=B.MeshBuilder.CreateCylinder("ghost flowing lower wisp",{height:1.65,diameterTop:.12,diameterBottom:1.02,tessellation:24},scene);ghostWisp.parent=avatar;ghostWisp.position.set(0,.72,-.02);ghostWisp.material=ghostMat;ghostWisp.isVisible=false;
+ const ghostOrb=B.MeshBuilder.CreateSphere("ghost soul light",{diameter:.34,segments:16},scene);ghostOrb.parent=avatar;ghostOrb.position.set(0,2.15,-.42);ghostOrb.material=ghostEyeMat;ghostOrb.isVisible=false;
  const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
  const hornR=part(B.MeshBuilder.CreateCylinder("dragon horn right",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(.34,4.05,0),scale);hornR.rotation.z=.28;hornR.isVisible=false;
  const skeletonBone=mat("ancient ivory bone","#d8cba7",.72,.04),skeletonShadow=mat("bone shadow","#786d59",.9),skeletonSocket=mat("empty eye sockets","#171817",.4);
@@ -660,13 +663,13 @@
  let angelMimic=false;
  const mimicBtn=document.getElementById("mimicBtn");
  function applyRace(r){
-  const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton";
+  const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton",isGhost=r==="Ghost";
   isSkeletonSelected=isSkeleton;
   const humanoid=!isSlime||angelMimic;
   [torso,head,hair,armL,armR,eyeL,eyeR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);
-  bootL.isVisible=bootR.isVisible=humanoid&&!isLamia;
-  legL.isVisible=legR.isVisible=humanoid&&!isLamia;
-  slime.isVisible=isSlime&&!angelMimic;
+  bootL.isVisible=bootR.isVisible=humanoid&&!isLamia&&!isGhost;
+  legL.isVisible=legR.isVisible=humanoid&&!isLamia&&!isGhost;
+  slime.isVisible=isSlime&&!angelMimic;ghostWisp.isVisible=isGhost;ghostOrb.isVisible=isGhost;
   serpent.isVisible=tailTip.isVisible=isLamia;
   wingL.isVisible=wingR.isVisible=isAngel||(isSlime&&angelMimic);
   feathers.forEach(m=>m.isVisible=isAngel||(isSlime&&angelMimic));
@@ -694,6 +697,7 @@
   dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);
   [torso,armL,armR,legL,legR,shoulderL,shoulderR].forEach(m=>{if(m!==undefined)m.material=isDragon?dragonScale:(m===torso||m===armL||m===armR?cloth:(m===legL||m===legR?bark:stone));});
   hornL.material=hornR.material=dragonHorn;
+  if(isGhost){[torso,head,armL,armR,hair].forEach(m=>{m.material=ghostMat;m.isVisible=true});[legL,legR,bootL,bootR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=false);eyeL.material=eyeR.material=ghostEyeMat;humanMouth.isVisible=false;ghostOrb.isVisible=true;}else{eyeL.material=eyeR.material=eyeMat;ghostOrb.isVisible=false;}
   if(isSkeleton)applySkeletonStage(Number(document.getElementById("skeletonStage").value));
  }
  function applySkeletonStage(stage){
