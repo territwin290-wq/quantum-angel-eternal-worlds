@@ -211,7 +211,7 @@
   rabbits.forEach(rabbit=>{
    const dx=rabbit.root.position.x-avatar.position.x,dz=rabbit.root.position.z-avatar.position.z;
    const distance=Math.hypot(dx,dz);
-   let vx=Math.sin(t*.31+rabbit.phase)*.16,vz=Math.cos(t*.27+rabbit.phase)*.16;
+   let vx=Math.sin(t*.12+rabbit.phase)*.16,vz=Math.cos(t*.12+rabbit.phase)*.16;
    const fleeing=distance<(rabbit.temperament==="shy"?9:7);
    if(fleeing){
     let nearest=null,nearestD=Infinity;
@@ -237,7 +237,9 @@
    const leap=Math.pow(Math.max(0,Math.sin(cycle)),1.7);
    const hopHeight=fleeing?.48:.19;
    rabbit.root.position.y=terrainHeight(rabbit.root.position.x,rabbit.root.position.z)+leap*hopHeight;
-   rabbit.root.rotation.y=Math.atan2(vx,vz);
+   const targetHeading=Math.atan2(vx,vz);
+   const headingDelta=Math.atan2(Math.sin(targetHeading-rabbit.root.rotation.y),Math.cos(targetHeading-rabbit.root.rotation.y));
+   rabbit.root.rotation.y+=headingDelta*Math.min(1,dt*(fleeing?8:3.2));
    const landing=1-leap;
    rabbit.root.scaling.y=1-leap*(fleeing?.13:.08);
    rabbit.head.position.y=.72+Math.sin(t*1.8+rabbit.phase)*.035+(rabbit.temperament==="curious"&&!fleeing?Math.sin(t*1.1+rabbit.phase)*.06:0)-leap*.045;
@@ -261,7 +263,7 @@
    rabbit.feet.forEach((foot,j)=>{foot.rotation.x=(fleeing?-.28:0)+leap*.42+Math.sin(cycle+j*Math.PI)*.12;});
    rabbit.tail.rotation.x=Math.sin(t*3.4+rabbit.phase)*.2+leap*.18;
    rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*3+rabbit.phase+j)*.07;});
-   rabbit.root.rotation.z=fleeing?Math.sin(cycle)*.035:Math.sin(t*.9+rabbit.phase)*.018;
+   rabbit.root.rotation.z=fleeing?Math.sin(cycle)*.012:Math.sin(t*.55+rabbit.phase)*.006;
   });
  }
 
