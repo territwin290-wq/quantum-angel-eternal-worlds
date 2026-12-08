@@ -152,6 +152,24 @@
   }
   return {x,z};
  }
+ // Invisible solid banks stop the player from crossing the river surface.
+ function constrainPlayerAtRiver(x,z){
+  const dx=x-17,dz=z-3;
+  let lx=riverCos*dx-riverSin*dz,lz=riverSin*dx+riverCos*dz;
+  const halfWidth=5.5,halfLength=27.5,radius=.62;
+  if(Math.abs(lx)<halfWidth+radius&&Math.abs(lz)<halfLength+radius){
+   const distances=[
+    {d:Math.abs(lx+halfWidth),axis:"x",v:-(halfWidth+radius)},
+    {d:Math.abs(halfWidth-lx),axis:"x",v:halfWidth+radius},
+    {d:Math.abs(lz+halfLength),axis:"z",v:-(halfLength+radius)},
+    {d:Math.abs(halfLength-lz),axis:"z",v:halfLength+radius}
+   ];
+   distances.sort((a,b)=>a.d-b.d);
+   if(distances[0].axis==="x")lx=distances[0].v;else lz=distances[0].v;
+   return {x:17+riverCos*lx+riverSin*lz,z:3-riverSin*lx+riverCos*lz,blocked:true};
+  }
+  return {x,z,blocked:false};
+ }
  function updateWildlife(t,dt){
   wildlife.forEach((animal,i)=>{
    const dx=animal.root.position.x-avatar.position.x,dz=animal.root.position.z-avatar.position.z;
@@ -593,7 +611,8 @@
   if(swordRoot.isEnabled())swordRoot.rotation.z=-.08+Math.sin(t*1.7)*.018;
   if(serpent.isVisible){serpent.rotation.y=Math.sin(t*1.35)*.055;serpent.position.x=Math.sin(t*1.35)*.12;tailTip.position.x=.72+Math.sin(t*1.35)*.12;}
   if(moving){avatar.position.x+=mx*speed*dt;avatar.position.z+=mz*speed*dt;avatar.rotation.y=Math.atan2(mx,mz);}
-  avatar.position.x=B.Scalar.Clamp(avatar.position.x,-42,42);avatar.position.z=B.Scalar.Clamp(avatar.position.z,-42,42);
+  const riverBlock=constrainPlayerAtRiver(avatar.position.x,avatar.position.z);
+  avatar.position.x=B.Scalar.Clamp(riverBlock.x,-42,42);avatar.position.z=B.Scalar.Clamp(riverBlock.z,-42,42);
   const terrainY=Math.sin(avatar.position.x*.13)*.32+Math.cos(avatar.position.z*.16)*.24+Math.sin((avatar.position.x+avatar.position.z)*.08)*.18;
   input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
   avatar.position.y=terrainY+jumpHeight+(moving&&jumpHeight===0?Math.abs(Math.sin(t*12))*.045:0);
