@@ -65,8 +65,28 @@
  const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:90},scene);ground.material=grass;ground.receiveShadows=true;
  // Gentle rolling terrain using deterministic vertex displacement.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
- for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;}
+ for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];const broad=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38;const detail=Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;positions[i+1]=broad+detail;}
  ground.updateVerticesData(B.VertexBuffer.PositionKind,positions);const groundNormals=[];B.VertexData.ComputeNormals(positions,ground.getIndices(),groundNormals);ground.setVerticesData(B.VertexBuffer.NormalKind,groundNormals);ground.refreshBoundingInfo();
+ // Mobile-friendly meadow detail: small crossed grass blades and scattered low-poly stones.
+ const grassBladeMats=["#416d3f","#5b8748","#769653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.025,.035,.02);return m;});
+ for(let i=0;i<105;i++){
+  const x=-43+Math.random()*86,z=-43+Math.random()*86;
+  if(Math.abs(x+5)<4.1||Math.abs(x-17)<7.0)continue;
+  const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
+  const tuft=new B.TransformNode("wild meadow grass tuft",scene);tuft.position.set(x,y+.015,z);
+  for(let j=0;j<2;j++){
+   const blade=B.MeshBuilder.CreatePlane("individual grass blade",{width:.16+Math.random()*.12,height:.42+Math.random()*.32,sideOrientation:B.Mesh.DOUBLESIDE},scene);
+   blade.parent=tuft;blade.position.y=.19;blade.rotation.y=j*Math.PI/2+Math.random()*.35;blade.rotation.z=(Math.random()-.5)*.38;blade.material=grassBladeMats[(i+j)%grassBladeMats.length];
+  }
+ }
+ const rockMats=["#68736d","#81877d","#555f5d"].map((c,i)=>{const m=new B.PBRMaterial("weathered fieldstone "+i,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=.96;return m;});
+ for(let i=0;i<24;i++){
+  const x=-43+Math.random()*86,z=-43+Math.random()*86;
+  if(Math.abs(x+5)<5||Math.abs(x-17)<8)continue;
+  const y=Math.sin(x*.105)*.48+Math.cos(z*.12)*.38+Math.sin((x+z)*.24)*.13+Math.cos((x-z)*.19)*.1;
+  const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.3+Math.random()*.48},scene);
+  rock.position.set(x,y+.12,z);rock.scaling.set(1.2+Math.random(),.55+Math.random()*.6,.85+Math.random()*.7);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
+ }
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
