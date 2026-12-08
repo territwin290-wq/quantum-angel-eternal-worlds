@@ -265,15 +265,15 @@
    rabbit.root.scaling.y=1-leap*(fleeing?.2:.1)+(rabbit.state==="groom"?-.025:0);
    const grooming=rabbit.state==="groom";
    const alerting=rabbit.state==="alert";
-   rabbit.body.scaling.y=.66*(1+Math.sin(t*1.8+rabbit.phase)*.012);
-   rabbit.head.position.y=.76+Math.sin(t*1.4+rabbit.phase)*.018+(rabbit.temperament==="curious"&&!alerting?Math.sin(t*.8+rabbit.phase)*.035:0)-(leap*.06)-(grooming?.12:0);
-   rabbit.head.rotation.x=(fleeing?-.18:alerting?-.04:grooming?.42:Math.sin(t*.8+rabbit.phase)*.025);
+   rabbit.body.scaling.y=.66*(1+Math.sin(t*1.25+rabbit.phase)*.006);
+   rabbit.head.position.y=.76+Math.sin(t*1.05+rabbit.phase)*.01+(rabbit.temperament==="curious"&&!alerting?Math.sin(t*.8+rabbit.phase)*.035:0)-(leap*.06)-(grooming?.12:0);
+   rabbit.head.rotation.x=(fleeing?-.18:alerting?-.04:grooming?.42:Math.sin(t*.65+rabbit.phase)*.012);
    const playerBearing=Math.atan2(dx,dz)-rabbit.root.rotation.y;const localLook=Math.atan2(Math.sin(playerBearing),Math.cos(playerBearing));
    rabbit.head.rotation.y=alerting?B.Scalar.Clamp(localLook,-.55,.55):Math.sin(t*.42+rabbit.phase)*.018;
    rabbit.ears.forEach((ear,j)=>{
-    const twitch=alerting?0:Math.sin(t*(j===0?1.8:1.55)+rabbit.phase+j*1.7)*.045;
+    const twitch=alerting?0:Math.sin(t*(j===0?1.25:1.1)+rabbit.phase+j*1.7)*.022;
     ear.rotation.z=(j===0?-.12:.12)+twitch+(leap>.08?(j===0?-.16:.13)*leap:0)+(fleeing?.2:0)+(alerting?(j===0?-.08:.08):0);
-    ear.rotation.x=alerting?-.12:Math.sin(t*1.1+rabbit.phase+j)*.025+leap*.08;
+    ear.rotation.x=alerting?-.12:Math.sin(t*.9+rabbit.phase+j)*.012+leap*.08;
    });
    rabbit.legPivots.forEach((leg,j)=>{
     const isHind=j===0||j===2;
@@ -292,10 +292,10 @@
     }
    });
    rabbit.feet.forEach((foot,j)=>{foot.rotation.x=(moving?leap*.32+gait*.08:0)+(grooming&&j===0?-.18:0);});
-   rabbit.tail.rotation.x=Math.sin(t*1.8+rabbit.phase)*.08+leap*.12;
-   rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*1.7+rabbit.phase+j)*.025;});
+   rabbit.tail.rotation.x=Math.sin(t*1.25+rabbit.phase)*.04+leap*.12;
+   rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*1.2+rabbit.phase+j)*.012;});
    rabbit.nose.scaling.y=.075*(1+Math.max(0,Math.sin(t*7+rabbit.phase))*.12);
-   rabbit.root.rotation.z=moving?Math.sin(rabbit.gaitPhase)*.008:Math.sin(t*.45+rabbit.phase)*.003;
+   rabbit.root.rotation.z=moving?Math.sin(rabbit.gaitPhase)*.008:Math.sin(t*.35+rabbit.phase)*.0015;
   });
  }
 
