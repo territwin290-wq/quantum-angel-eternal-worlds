@@ -210,8 +210,9 @@
   const winter=document.getElementById("seasonMode").value==="winter";
   rabbits.forEach(rabbit=>{
    const dx=rabbit.root.position.x-avatar.position.x,dz=rabbit.root.position.z-avatar.position.z;
-   const distance=Math.hypot(dx,dz);let vx=Math.sin(t*.31+rabbit.phase)*.16,vz=Math.cos(t*.27+rabbit.phase)*.16;
-   let fleeing=distance<(rabbit.temperament==="shy"?9:7);
+   const distance=Math.hypot(dx,dz);
+   let vx=Math.sin(t*.31+rabbit.phase)*.16,vz=Math.cos(t*.27+rabbit.phase)*.16;
+   const fleeing=distance<(rabbit.temperament==="shy"?9:7);
    if(fleeing){
     let nearest=null,nearestD=Infinity;
     shelterTrees.forEach(tree=>{const tx=tree.position.x-rabbit.root.position.x,tz=tree.position.z-rabbit.root.position.z,d=Math.hypot(tx,tz);if(d<nearestD){nearestD=d;nearest={x:tx,z:tz};}});
@@ -228,24 +229,37 @@
     }
    }
    const len=Math.hypot(vx,vz)||1;vx/=len;vz/=len;
-   const pace=fleeing?2.8:(winter?.12:.24)*(weatherKind==="rain"?.55:1)*(rabbit.temperament==="curious"?1.15:1);
+   const pace=fleeing?3.6:(winter?.42:.62)*(weatherKind==="rain"?.72:1)*(rabbit.temperament==="curious"?1.12:1);
    rabbit.root.position.x+=vx*pace*dt;rabbit.root.position.z+=vz*pace*dt;
    rabbit.root.position.x=B.Scalar.Clamp(rabbit.root.position.x,-34,34);rabbit.root.position.z=B.Scalar.Clamp(rabbit.root.position.z,-34,34);
-   rabbit.root.position.y=terrainHeight(rabbit.root.position.x,rabbit.root.position.z);
+   const moving=fleeing||Math.hypot(vx,vz)>.1;
+   const cycle=t*(fleeing?10.5:3.7)+rabbit.phase;
+   const leap=Math.pow(Math.max(0,Math.sin(cycle)),1.7);
+   const hopHeight=fleeing?.48:.19;
+   rabbit.root.position.y=terrainHeight(rabbit.root.position.x,rabbit.root.position.z)+leap*hopHeight;
    rabbit.root.rotation.y=Math.atan2(vx,vz);
-   const hop=fleeing?Math.abs(Math.sin(t*12+rabbit.phase))*.28:Math.max(0,Math.sin(t*(rabbit.temperament==="social"?2.8:2.1)+rabbit.phase))*(rabbit.temperament==="social"?.075:.045);
-   rabbit.root.position.y+=hop;
-   rabbit.head.position.y=.72+Math.sin(t*1.4+rabbit.phase)*.025+(rabbit.temperament==="curious"&&!fleeing?Math.sin(t*.8)*.035:0);
-   rabbit.head.rotation.x=fleeing?-.12:Math.sin(t*.7+rabbit.phase)*.045;
-   rabbit.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.12:.12)+Math.sin(t*(rabbit.temperament==="shy"?3.6:2.5)+rabbit.phase+j)*.12+(fleeing?.18:0);});
-   rabbit.legPivots.forEach((leg,j)=>{const stride=fleeing?Math.sin(t*12+rabbit.phase+j)*.42:Math.sin(t*2.1+rabbit.phase+j)*.035;leg.rotation.x=stride;});
-   rabbit.feet.forEach((foot,j)=>{foot.rotation.x=fleeing?Math.sin(t*12+rabbit.phase+j)*.18:0;});
-   rabbit.tail.rotation.x=Math.sin(t*3+rabbit.phase)*.12;
-   rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*2.2+rabbit.phase+j)*.035;});
-   rabbit.root.scaling.set(1,fleeing&&distance<3.2?.72:1,1);
+   const landing=1-leap;
+   rabbit.root.scaling.y=1-leap*(fleeing?.13:.08);
+   rabbit.head.position.y=.72+Math.sin(t*1.8+rabbit.phase)*.035+(rabbit.temperament==="curious"&&!fleeing?Math.sin(t*1.1+rabbit.phase)*.06:0)-leap*.045;
+   rabbit.head.rotation.x=fleeing?-.2:Math.sin(t*1.15+rabbit.phase)*.07;
+   rabbit.ears.forEach((ear,j)=>{
+    const twitch=Math.sin(t*(j===0?3.2:2.6)+rabbit.phase+j*1.7)*.13;
+    ear.rotation.z=(j===0?-.12:.12)+twitch+(leap>.15?(j===0?-.2:.16)*leap:0)+(fleeing?.22:0);
+    ear.rotation.x=Math.sin(t*1.7+rabbit.phase+j)*.08+leap*.12;
+   });
+   rabbit.legPivots.forEach((leg,j)=>{
+    const phase=cycle+(j===0||j===3?0:Math.PI);
+    const swing=Math.sin(phase);
+    const isHind=j===0||j===2;
+    leg.rotation.x=fleeing?swing*(isHind?.72:.58):swing*(isHind?.38:.28);
+    if(isHind)leg.rotation.x-=leap*.35;
+   });
+   rabbit.feet.forEach((foot,j)=>{foot.rotation.x=(fleeing?-.28:0)+leap*.42+Math.sin(cycle+j*Math.PI)*.12;});
+   rabbit.tail.rotation.x=Math.sin(t*3.4+rabbit.phase)*.2+leap*.18;
+   rabbit.whiskers?.forEach((whisker,j)=>{whisker.rotation.y=Math.sin(t*3+rabbit.phase+j)*.07;});
+   rabbit.root.rotation.z=fleeing?Math.sin(cycle)*.035:Math.sin(t*.9+rabbit.phase)*.018;
   });
  }
-
 
  // A tiny flock circles the canopy line. Shared materials and simple meshes keep it inexpensive.
  const birdMat=mat("frontier songbird plumage","#344b58",.8),birdWingMat=mat("songbird wing feathers","#6f8790",.82);
