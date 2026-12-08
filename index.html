@@ -99,7 +99,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="name">Character name</label><input id="name" maxlength="24" placeholder="Choose a name"></div>
 <div><label for="origin">Origin</label><select id="origin"><option>Wanderer from beyond</option><option>Child of the First Kingdom</option><option>Born beneath the Crystal Mountains</option><option>Awakened in an ancient ruin</option><option>Exiled heir</option></select></div>
 </div>
-<h3>Choose any beginning</h3><div class="cards" id="races"></div>
+<h3>Choose any beginning</h3><p class="note">Browse the character catalogue by family. Your race is only the beginning; subspecies, evolution and transformations can be discovered later.</p><div class="grid"><div><label for="raceFamilyFilter">Character family</label><select id="raceFamilyFilter"><option>All families</option><option>Humanoid</option><option>Beastfolk</option><option>Draconic</option><option>Amorphous</option><option>Undead &amp; Spirit</option><option>Celestial</option><option>Elemental</option><option>Construct</option><option>Fey &amp; Nature</option><option>Aquatic</option><option>Giantkin</option></select></div></div><div class="cards" id="races"></div><p class="status" id="raceCount" aria-live="polite"></p>
 <h3 style="margin-top:18px">Choose your starting gifts</h3><p class="note">Select as many gifts as you want. There is no fixed class or skill-slot limit.</p><div class="cards" id="gifts"></div><p class="status" id="giftCount" aria-live="polite"></p>
 <p class="note">Your starting species shapes your origin, not your destiny. Evolution and new abilities will be earned through play.</p>
 <button class="primary" id="createBtn">Awaken in Eternal Worlds</button><p class="status" id="creatorStatus" role="status"></p>
@@ -215,25 +215,38 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <footer>QUANTUM ANGEL ∞ · A world still being written</footer>
 <script>
 const races=[
-["Human","Versatile and adaptable. A thousand possible paths."],
-["High Elf","Long-lived wanderers with a natural sense for Aetheris."],
-["Dragonkin","Descendants of ancient scaled powers."],
-["Slime","A small, flexible lifeform with unusual evolution potential."],
-["Wolfkin","Keen senses, pack instincts and swift movement."],
-["Foxkin","Clever, perceptive and naturally attuned to illusion."],
-["Dwarf","Resilient makers with a gift for craft and stone."],
-["Vampire","A night-born lineage with a mysterious life force."],
-["Demon","A formidable otherworldly heritage, yours to define."],
-["Celestial","A radiant spirit-born species with a connection to the higher realms."],
-["Elemental","A living embodiment of an element."],
-["Spirit","An ethereal being able to shape its own form."],
-["Golem","An awakened construct seeking its own purpose."],
-["Insectoid","A diverse species with extraordinary adaptations."],
-["Fairy","A small magical being with an affinity for nature."],
-["Angel","A winged celestial people devoted to their own ideals, vows and freedom."],
-["Lamia","A serpent-bodied people with powerful lower coils, keen senses and ancient desert and river cultures."],
-["Skeleton","An awakened undead soul in a living skeleton, able to forge armor, master weapons and follow a knightly path."],
-["Ghost","An incorporeal soul who can phase through selected matter, manifest a body and develop powerful spiritual abilities."]
+["Human","Versatile and adaptable. A thousand possible paths.","Humanoid"],
+["High Elf","Long-lived wanderers with a natural sense for Aetheris.","Humanoid"],
+["Dwarf","Resilient makers with a gift for craft and stone.","Humanoid"],
+["Orc","A proud people with powerful physiques and varied cultures.","Humanoid"],
+["Goblin","Small, inventive survivors known for clever solutions.","Humanoid"],
+["Dragonkin","Descendants of ancient scaled powers.","Draconic"],
+["Phoenixkin","A rare firebird lineage tied to renewal and flame.","Draconic"],
+["Slime","A flexible lifeform with unusual adaptation and evolution potential.","Amorphous"],
+["Wolfkin","Keen senses, pack instincts and swift movement.","Beastfolk"],
+["Foxkin","Clever, perceptive and naturally attuned to illusion.","Beastfolk"],
+["Catfolk","Agile people with sharp senses and expressive ears and tails.","Beastfolk"],
+["Birdfolk","Feathered folk adapted to high places and long journeys.","Beastfolk"],
+["Harpy","Winged people with powerful flight and keen aerial senses.","Beastfolk"],
+["Centaur","A four-legged people known for endurance and mobility.","Beastfolk"],
+["Vampire","A night-born lineage with a mysterious life force.","Undead & Spirit"],
+["Skeleton","An awakened undead soul in a living skeleton, able to forge armor and master weapons.","Undead & Spirit"],
+["Ghost","An incorporeal soul who can phase through selected matter and manifest a body.","Undead & Spirit"],
+["Spirit","An ethereal being able to shape its own form.","Undead & Spirit"],
+["Demon","A formidable otherworldly heritage, yours to define.","Celestial"],
+["Celestial","A radiant spirit-born species connected to the higher realms.","Celestial"],
+["Angel","A winged celestial people devoted to their own ideals, vows and freedom.","Celestial"],
+["Elemental","A living embodiment of an element.","Elemental"],
+["Golem","An awakened construct seeking its own purpose.","Construct"],
+["Insectoid","A diverse species with extraordinary adaptations.","Construct"],
+["Fairy","A small magical being with an affinity for nature.","Fey & Nature"],
+["Dryad","A nature-bound people whose lives are linked to living forests.","Fey & Nature"],
+["Ent","An ancient tree-born people with deep roots and patient strength.","Fey & Nature"],
+["Lamia","A serpent-bodied people with powerful lower coils and keen senses.","Beastfolk"],
+["Merfolk","Aquatic people adapted to oceans, lakes and underwater cities.","Aquatic"],
+["Naga","A serpent-bodied lineage with varied cultures and elemental affinities.","Aquatic"],
+["Giant","A towering people with immense strength and diverse mountain cultures.","Giantkin"],
+["Troll","A resilient giantkin lineage with remarkable natural recovery.","Giantkin"]
 ];
 const gifts=[
 ["Devourer Core","Analyze and absorb properties from compatible discoveries."],
@@ -244,14 +257,16 @@ const gifts=[
 ["Soul Resonance","Strengthen bonds and sense the presence of familiar spirits."],
 ["Sage Engine","A thinking companion that analyzes patterns, advises you and grows through study."]
 ];
-let selectedRace="Human",selectedGifts=["Devourer Core"],character=null;
+let selectedRace="Human",selectedRaceFamily="All families",selectedGifts=["Devourer Core"],character=null;
 function renderChoices(id,data){
  const root=$(id);root.innerHTML="";
- data.forEach(([title,desc])=>{
+ data.forEach(item=>{
+  const [title,desc,family]=item;
+  if(id==="races"&&selectedRaceFamily!=="All families"&&family!==selectedRaceFamily)return;
   const b=document.createElement("button");b.className="choice";
   const active=id==="races"?title===selectedRace:selectedGifts.includes(title);
   b.setAttribute("aria-pressed",String(active));b.innerHTML="<strong></strong><small></small>";
-  b.querySelector("strong").textContent=title;b.querySelector("small").textContent=desc;
+  b.querySelector("strong").textContent=title;b.querySelector("small").textContent=id==="races"?family+" · "+desc:desc;
   b.addEventListener("click",()=>{
    if(id==="races")selectedRace=title;
    else if(selectedGifts.includes(title))selectedGifts=selectedGifts.filter(x=>x!==title);
@@ -263,9 +278,12 @@ function renderChoices(id,data){
 function renderAll(){
  renderChoices("races",races);renderChoices("gifts",gifts);
  $("giftCount").textContent=selectedGifts.length+" starting gift"+(selectedGifts.length===1?"":"s")+" selected.";
+ const visible=races.filter(r=>selectedRaceFamily==="All families"||r[2]===selectedRaceFamily).length;
+ $("raceCount").textContent=visible+" character types shown · "+races.length+" currently catalogued.";
 }
 const $=id=>document.getElementById(id);
 renderAll();
+$("raceFamilyFilter").onchange=e=>{selectedRaceFamily=e.target.value;renderAll()};
 $("beginBtn").onclick=()=>$("firstLife").scrollIntoView({behavior:"smooth"});
 let firstLife=null,lifeDay=1,lifeActivityCount=0,lifeHalfDays=0;
 
@@ -350,7 +368,7 @@ $("endFirstLife").onclick=()=>{
   localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));
  };
 };
-$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{origin:"Reincarnated Soul",race:selectedRace,subspecies:"Unchosen",evolution:"Base Form",manifestation:"Natural Form"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
+$("createBtn").onclick=()=>{const name=$("name").value.trim();if(!name){$("creatorStatus").textContent="Give your adventurer a name first.";return}character={name,race:selectedRace,characterType:{soulOrigin:"Reincarnated Soul",worldOrigin:$("origin").value,family:races.find(r=>r[0]===selectedRace)?.[2]||"Unclassified",race:selectedRace,subspecies:"Unchosen",evolution:"Base Form",manifestation:"Natural Form",formState:"Default"},gift:selectedGifts[0]||"None",gifts:[...selectedGifts],origin:$("origin").value,firstLife:firstLife||null,phone:ensureSoulPhone(),phoneAccess:{humanoidMimicry:false},createdAt:new Date().toISOString(),devourerXP:0,sageXP:0,devourerStage:0,sageStage:0,traits:[]};localStorage.setItem("eternalWorldsCharacter",JSON.stringify(character));enterWorld()};
 function openRealBrowser(raw){
  let value=(raw||"").trim();if(!value){$("browserStatus").textContent="Enter a search or website address first.";const earthStatus=$("earthPhoneStatus");if(earthStatus)earthStatus.textContent="Enter a search phrase or website first.";return;}
  let url;
