@@ -43,7 +43,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 .world{min-height:250px;border:1px solid #49628e;border-radius:14px;padding:18px;background:linear-gradient(180deg,#172e50 0%,#172d42 45%,#142c2b 46%,#101d25 100%);position:relative;overflow:hidden}
 .world:before{content:"✦       ·      ✧          ·      ✦";position:absolute;top:15px;right:18px;color:#e6dcff;letter-spacing:1em;opacity:.75}
 .world h3{color:#ffe7a9}.world p{max-width:620px;color:#e1eaf7}.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8091b4;padding:4px 20px 28px;font-size:.8rem}
-.world-viewport{width:100%;height:min(76vh,760px);min-height:480px;border:1px solid #7189b8;border-radius:18px;overflow:hidden;background:#07101b;box-shadow:0 18px 44px #0008}.world-viewport iframe{display:block;width:100%;height:100%;border:0;background:#07101b}.world-controls-note{color:#b9c9e5;font-size:.88rem;margin:.65rem 0 0}@media(max-width:600px){.world-viewport{height:68vh;min-height:430px}}</style>
+.world-viewport{width:100%;height:min(76vh,760px);min-height:480px;border:1px solid #7189b8;border-radius:18px;overflow:hidden;background:#07101b;box-shadow:0 18px 44px #0008}.world-viewport iframe{display:block;width:100%;height:100%;border:0;background:#07101b}.world-controls-note{color:#b9c9e5;font-size:.88rem;margin:.65rem 0 0}@media(max-width:600px){.world-viewport{height:68vh;min-height:430px}}.soul-orb-stage{position:relative;display:grid;place-items:center;min-height:220px;margin:18px auto;overflow:hidden;border:1px solid #6179a6;border-radius:18px;background:radial-gradient(ellipse at 50% 55%,#314b79 0,#121d3b 48%,#080d1c 100%)}.soul-orb-halo{position:absolute;width:150px;height:150px;border:1px solid #a9e8ff88;border-radius:50%;box-shadow:0 0 35px #6de4ff77,inset 0 0 28px #9beaff55;animation:orbPulse 3.4s ease-in-out infinite}.soul-orb-core{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0,#d9ffff 18%,#74dfff 48%,#6178ff 78%,#b8a6ff 100%);box-shadow:0 0 20px 8px #7cecff99,0 0 65px 22px #8d9aff55;animation:orbFloat 3s ease-in-out infinite}.soul-orb-caption{position:absolute;bottom:18px;color:#d9ecff;letter-spacing:.2em;font-size:.72rem;text-align:center}@keyframes orbFloat{0%,100%{transform:translateY(-8px) scale(.96)}50%{transform:translateY(8px) scale(1.05)}}@keyframes orbPulse{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.12);opacity:1}}.controller-note{font-size:.82rem;color:#9fb5d9;margin:.5rem 0}</style>
 </head>
 <body>
 <header><div class="logo">QUANTUM ANGEL ∞</div><div class="sub">ETERNAL WORLDS</div></header>
@@ -74,7 +74,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 </div>
 <div id="humanLifePlay" class="ability-panel hidden">
 <h3 id="humanDayTitle">Day 1</h3><p id="humanDayStory" class="lead">A new day begins on Earth.</p>
-<div class="ability-panel" id="earthExplore"><h3>🌍 Explore your neighbourhood</h3><canvas id="earthCanvas" width="800" height="400" style="width:100%;height:auto;border-radius:12px;background:#355b43" aria-label="Explorable neighbourhood map"></canvas><p class="note" id="earthStatus">Use the arrows or WASD to walk. Press E to interact.</p><div class="actions"><button data-earth="0,-1">▲</button><button data-earth="-1,0">◀</button><button data-earth="0,1">▼</button><button data-earth="1,0">▶</button><button class="primary" id="earthUse">Interact</button></div></div>
+<div class="ability-panel" id="earthExplore"><h3>🌍 Explore your neighbourhood</h3><canvas id="earthCanvas" width="800" height="400" style="width:100%;height:auto;border-radius:12px;background:#355b43" aria-label="Explorable neighbourhood map"></canvas><p class="note" id="earthStatus">Walk with the arrows or WASD, or use a controller left stick. A / Cross interacts. Press E or the Interact button nearby.</p><div class="actions"><button data-earth="0,-1">▲</button><button data-earth="-1,0">◀</button><button data-earth="0,1">▼</button><button data-earth="1,0">▶</button><button class="primary" id="earthUse">Interact</button></div></div>
  <div class="cards">
 <button class="choice" data-life-activity="work"><strong>Go to work or study</strong><small>Build routines, skills and a sense of purpose.</small></button>
 <button class="choice" data-life-activity="explore"><strong>Explore your surroundings</strong><small>Visit neighbourhoods, parks and familiar places.</small></button>
@@ -338,6 +338,28 @@ const earth={x:8,y:5,places:[{x:2,y:2,n:"Home",c:"#bd8e65",s:"You spend a quiet 
 function drawEarth(){ex.clearRect(0,0,800,400);for(let y=0;y<10;y++)for(let x=0;x<20;x++){ex.fillStyle=(y===4||x===9)?"#777d82":((x+y)%2?"#47744e":"#3e6948");ex.fillRect(x*40,y*40,40,40)}earth.places.forEach(p=>{ex.fillStyle=p.c;ex.fillRect(p.x*40+4,p.y*40+4,32,28);ex.fillStyle="#fff";ex.font="11px sans-serif";ex.fillText(p.n,p.x*40,p.y*40+39)});ex.fillStyle="#e8c29b";ex.beginPath();ex.arc(earth.x*40+20,earth.y*40+18,9,0,Math.PI*2);ex.fill();ex.fillStyle="#456fc1";ex.fillRect(earth.x*40+12,earth.y*40+26,16,12);const p=earth.places.find(q=>Math.abs(q.x-earth.x)+Math.abs(q.y-earth.y)<=1);$("earthStatus").textContent="You are exploring the neighbourhood. "+(p?"Nearby: "+p.n+". Press E or Interact.":"Walk toward a marked place to interact.") ;}
 function moveEarth(dx,dy){earth.x=Math.max(0,Math.min(19,earth.x+dx));earth.y=Math.max(0,Math.min(9,earth.y+dy));drawEarth()}
 function useEarth(){const p=earth.places.find(q=>Math.abs(q.x-earth.x)+Math.abs(q.y-earth.y)<=1);if(!p){$("lifeActivityStatus").textContent="Nothing nearby to interact with.";return}firstLife.memories.push({day:lifeDay,activity:"explore",place:p.n,summary:p.s});lifeActivityCount++;$("lifeActivityStatus").textContent=p.s+" Added to your first-life memories."}
+let humanPadInteractHeld=false,humanPadMoveAt=0;
+function pollHumanController(now){
+ if(!firstLife||$("humanLifePlay").classList.contains("hidden"))return;
+ let gp=null;if(navigator.getGamepads){const pads=navigator.getGamepads();for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){gp=pads[i];break;}}}
+ if(gp){
+  const x=gp.axes[0]||0,y=gp.axes[1]||0;
+  if(now-humanPadMoveAt>175&&(Math.abs(x)>.55||Math.abs(y)>.55)){
+   if(Math.abs(x)>Math.abs(y))moveEarth(x>0?1:-1,0);else moveEarth(0,y>0?1:-1);
+   humanPadMoveAt=now;
+  }
+  const interact=!!gp.buttons[0]?.pressed;
+  if(interact&&!humanPadInteractHeld)useEarth();
+  humanPadInteractHeld=interact;
+ }else humanPadInteractHeld=false;
+ requestAnimationFrame(pollHumanController);
+}
+window.addEventListener("keydown",e=>{
+ if(!firstLife||$("humanLifePlay").classList.contains("hidden"))return;
+ const k=e.key.toLowerCase(),moves={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ if(moves[k]){e.preventDefault();moveEarth(...moves[k]);}
+ if(k==="e"){e.preventDefault();useEarth();}
+});
 document.querySelectorAll("[data-earth]").forEach(b=>b.onclick=()=>{const d=b.dataset.earth.split(",");moveEarth(Number(d[0]),Number(d[1]))});$("earthUse").onclick=useEarth;
 
 const lifeStories=[
@@ -356,7 +378,7 @@ $("startFirstLife").onclick=()=>{
  const name=$("humanName").value.trim();if(!name){$("humanPreview").textContent="Choose a name for your human character first.";return}
  drawEarth();firstLife={name,age:$("humanAge").value,presentation:$("humanPresentation").value,skin:$("humanSkin").value,hair:$("humanHair").value,eyes:$("humanEyes").value,style:$("humanStyle").value,background:$("humanBackground").value,secretEndHalfDays:2+Math.floor(Math.random()*19),ending:null,daysLived:0,elapsedHalfDays:0,memories:[],world:"Virtual Earth"};
  const endingKeys=Object.keys(endingStories);firstLife.ending=endingKeys[Math.floor(Math.random()*endingKeys.length)];
- lifeDay=1;lifeHalfDays=0;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));$("humanCreator").classList.add("hidden");$("humanLifePlay").classList.remove("hidden");$("humanDayTitle").textContent="Day 1 · Morning";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend this part of the day."; $("startFirstLife").disabled=true;
+ lifeDay=1;lifeHalfDays=0;lifeActivityCount=0;$("humanPreview").textContent="Human character: "+firstLife.name+" · "+firstLife.presentation+" presentation · "+firstLife.skin+" skin · "+firstLife.hair+" hair · "+firstLife.eyes+" eyes · "+firstLife.background;localStorage.setItem("eternalWorldsFirstLife",JSON.stringify(firstLife));$("humanCreator").classList.add("hidden");$("humanLifePlay").classList.remove("hidden");requestAnimationFrame(pollHumanController);$("humanDayTitle").textContent="Day 1 · Morning";$("humanDayStory").textContent=lifeStories[0];$("lifeActivityStatus").textContent="Your human life has begun, "+name+". Choose how to spend this part of the day."; $("startFirstLife").disabled=true;
 };
 document.querySelectorAll("[data-life-activity]").forEach(b=>b.onclick=()=>{
  if(!firstLife)return;
