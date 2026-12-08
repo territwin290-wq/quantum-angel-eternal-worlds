@@ -69,7 +69,7 @@ button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offs
 <div><label for="humanBackground">Life background</label><select id="humanBackground"><option>Ordinary city life</option><option>Small-town life</option><option>Rural life</option><option>Student</option><option>Working professional</option><option>Traveler</option></select></div>
 </div>
 <p class="note" id="humanPreview">Your human appearance will be summarized here when you begin.</p>
-<p class="note">Your first-life duration and ending are completely hidden. A life may last as little as half an in-game day or as long as twenty in-game years. Neither the player nor the character receives a countdown, lifespan setting or warning. The story is fictional and non-graphic.</p>
+<p class="note">Your first-life duration and ending are hidden. There is no countdown or lifespan setting. Live your human life naturally, and let its story unfold. The ending is fictional and non-graphic.</p>
 <button class="primary" id="startFirstLife">Begin my human life</button>
 </div>
 <div id="humanLifePlay" class="ability-panel hidden">
@@ -340,7 +340,7 @@ function moveEarth(dx,dy){earth.x=Math.max(0,Math.min(19,earth.x+dx));earth.y=Ma
 function useEarth(){const p=earth.places.find(q=>Math.abs(q.x-earth.x)+Math.abs(q.y-earth.y)<=1);if(!p){$("lifeActivityStatus").textContent="Nothing nearby to interact with.";return}firstLife.memories.push({day:lifeDay,activity:"explore",place:p.n,summary:p.s});lifeActivityCount++;$("lifeActivityStatus").textContent=p.s+" Added to your first-life memories."}
 let humanPadInteractHeld=false,humanPadMoveAt=0;
 function pollHumanController(now){
- if(!firstLife||$("humanLifePlay").classList.contains("hidden"))return;
+ if(!firstLife||$("humanLifePlay").classList.contains("hidden")||!$("lifeEnding").classList.contains("hidden"))return;
  let gp=null;if(navigator.getGamepads){const pads=navigator.getGamepads();for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){gp=pads[i];break;}}}
  if(gp){
   const x=gp.axes[0]||0,y=gp.axes[1]||0;
