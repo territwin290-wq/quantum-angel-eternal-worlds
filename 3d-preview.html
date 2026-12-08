@@ -71,7 +71,32 @@
  const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
  // Layered trees with a reusable silhouette and real cast shadows.
  const windTrees=[],treeSnowCaps=[],shelterTrees=[],solidObstacles=[];
- function tree(x,z,s=1){const root=new B.TransformNode("ancient tree",scene);root.position.set(x,0,z);solidObstacles.push({x,z,r:1.15*s+.55});windTrees.push(root);shelterTrees.push(root);const trunk=B.MeshBuilder.CreateCylinder("trunk",{height:4.5*s,diameterTop:.45*s,diameterBottom:.9*s,tessellation:10},scene);trunk.position.y=2.1*s;trunk.material=bark;trunk.parent=root;const crown1=B.MeshBuilder.CreateSphere("leaf crown",{diameter:4.8*s,segments:12},scene);crown1.position.y=4.6*s;crown1.material=leaf;crown1.parent=root;const crown2=B.MeshBuilder.CreateSphere("leaf crown highlight",{diameter:3.4*s,segments:12},scene);crown2.position.set(-.65*s,5.3*s,.15*s);crown2.material=leaf2;crown2.parent=root;const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:3.7,segments:10},scene);snowCap.position.set(-.3,6.05,0);snowCap.scaling.y=.22;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);[trunk,crown1,crown2,snowCap].forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m)});return root}
+ function tree(x,z,s=1){
+  const root=new B.TransformNode("detailed ancient tree",scene);root.position.set(x,0,z);
+  solidObstacles.push({x,z,r:1.45*s+.55});windTrees.push(root);shelterTrees.push(root);
+  const trunk=B.MeshBuilder.CreateCylinder("tapered tree trunk",{height:5.1*s,diameterTop:.34*s,diameterBottom:1.02*s,tessellation:14},scene);
+  trunk.position.y=2.45*s;trunk.material=bark;trunk.parent=root;
+  const pieces=[trunk];
+  // Exposed roots give the tree a planted, less toy-like silhouette.
+  for(let j=0;j<5;j++){
+   const a=j*Math.PI*2/5,rootMesh=B.MeshBuilder.CreateCylinder("spreading tree root",{height:1.25*s,diameterTop:.08*s,diameterBottom:.34*s,tessellation:8},scene);
+   rootMesh.parent=root;rootMesh.position.set(Math.cos(a)*.48*s,.24*s,Math.sin(a)*.48*s);rootMesh.rotation.z=Math.cos(a)*.48;rootMesh.rotation.x=Math.sin(a)*.48;rootMesh.material=bark;pieces.push(rootMesh);
+  }
+  // Branches and overlapping foliage clusters create a fuller canopy silhouette.
+  for(let j=0;j<4;j++){
+   const a=j*Math.PI/2+.35,branch=B.MeshBuilder.CreateCylinder("angled tree branch",{height:2.35*s,diameterTop:.12*s,diameterBottom:.28*s,tessellation:9},scene);
+   branch.parent=root;branch.position.set(Math.cos(a)*.72*s,3.45*s,Math.sin(a)*.72*s);branch.rotation.z=Math.cos(a)*-.72;branch.rotation.x=Math.sin(a)*.72;branch.material=bark;pieces.push(branch);
+  }
+  const clusters=[
+   [0,5.1,0,4.3],[1.45,4.75,.2,3.0],[-1.35,4.7,.15,3.15],[.2,4.65,1.35,3.1],[-.15,4.8,-1.35,3.2],
+   [.15,6.25,.1,3.05],[1.0,5.9,-.65,2.35],[-.95,5.85,.65,2.45]
+  ];
+  clusters.forEach((v,j)=>{const crown=B.MeshBuilder.CreateSphere("layered canopy cluster",{diameter:v[3]*s,segments:18},scene);crown.parent=root;crown.position.set(v[0]*s,v[1]*s,v[2]*s);crown.scaling.y=j===0?.82:1.04;crown.material=j%3===0?leaf2:leaf;pieces.push(crown);});
+  const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:4.1*s,segments:14},scene);
+  snowCap.position.set(-.3*s,6.45*s,0);snowCap.scaling.y=.2;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);
+  pieces.push(snowCap);pieces.forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m);});
+  return root
+ }
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach(v=>tree(...v));
 // Seasonal ground cover and autumn leaf fall. Keep counts modest for mobile GPUs.
  const seasonalGroundSnow=[];
