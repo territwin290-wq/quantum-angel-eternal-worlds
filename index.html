@@ -856,11 +856,10 @@ function useCodexSkill(skill){
   drawFrontier();say(moved?"Astral Step folds space. You reappear farther along the path.":"Astral Step finds no safe landing space.");
  }else if(skill.id==="soul-armament"){
   character.activeEffects.push({id:"weapon",name:"Soulforged Armament",charges:1});say("A weapon of condensed soul-light forms in your grasp. Your next practice strike is empowered.");
- }else if(skill.id==="aether-bolt"||skill.id==="elemental"||skill.id==="shadow-grasp"){
+ }else if(skill.id==="mana-bolt"||skill.id==="elemental"||skill.id==="shadow-grasp"){
   const target=getNearby();if(target&&target.kind==="creature"){
-   target.hp=target.hp||3;target.hp=Math.max(0,target.hp-(skill.id==="elemental"?2:1));
-   if(target.hp===0)target.alive=false;
-   drawFrontier();say(skill.name+" hits "+target.name+". Remaining target vitality: "+target.hp+".");
+   target.practiceHits=(target.practiceHits||0)+1;
+   say(skill.name+" lands a controlled practice cast near "+target.name+". The creature is unharmed. Targeting practice: "+target.practiceHits+".");
   }else say(skill.name+" gathers energy around your hands. Approach a creature to practise targeting.");
  }else if(skill.id==="parallel"){
   character.activeEffects.push({id:"focus",name:"Parallel Thought",charges:1});say("Parallel Thought awakens. Your next study action gains an extra insight.");
