@@ -505,16 +505,29 @@
  // Procedural cloud puffs frame the sky.
  const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.72,.82,.83);skyMat.alpha=.28;skyMat.disableLighting=true;
  for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
- // Ambient post-processing and a subtle lens glow.
- const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=48;pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.18;pipeline.imageProcessing.exposure=1.05;
- // Scalable rendering profiles: keep the same world, tune its cost for each device.
+ // Cinematic post-processing: restrained bloom, edge clarity and a soft lens vignette.
+ const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);
+ pipeline.fxaaEnabled=!isMobile;pipeline.bloomEnabled=!isMobile;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.2;pipeline.bloomKernel=48;
+ pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.contrast=1.2;pipeline.imageProcessing.exposure=1.04;
+ pipeline.vignetteEnabled=!isMobile;pipeline.vignetteWeight=1.15;pipeline.vignetteColor=new B.Color4(.012,.022,.035,1);pipeline.vignetteCameraFov=.5;
+ pipeline.sharpenEnabled=!isMobile;pipeline.sharpen.edgeAmount=.18;pipeline.sharpen.colorAmount=.32;
+ // Local glow gives celestial and magical surfaces a light source of their own.
+ const magicGlow=new B.GlowLayer("aether emissive glow",scene,{blurKernelSize:isMobile?16:32});
+ magicGlow.intensity=isMobile?.12:.34;
+ [halo,slime,ghostOrb,dragonEyeL,dragonEyeR,soulLight].forEach(m=>{if(m&&m.getClassName&&m.getClassName()!=="PointLight")magicGlow.addIncludedOnlyMesh(m);});
+ crystalMeshes.forEach(m=>magicGlow.addIncludedOnlyMesh(m));
+ feathers.forEach(m=>magicGlow.addIncludedOnlyMesh(m));
+ // Scalable rendering profiles: preserve visual effects while respecting mobile GPUs.
  function setQuality(mode){
   activeQuality=mode==="auto"?(isMobile?"mobile":"high"):mode;
-  const profiles={mobile:{scale:isMobile?1.6:1.35,shadows:1024,bloom:false,fxaa:false},high:{scale:isMobile?1.25:1,shadows:2048,bloom:true,fxaa:true},ultra:{scale:1,shadows:2048,bloom:true,fxaa:true}};
+  const profiles={mobile:{scale:isMobile?1.6:1.35,bloom:false,fxaa:false,glow:.12,vignette:false,sharpen:false},high:{scale:isMobile?1.25:1,bloom:true,fxaa:true,glow:.34,vignette:true,sharpen:true},ultra:{scale:1,bloom:true,fxaa:true,glow:.46,vignette:true,sharpen:true}};
   const p=profiles[activeQuality]||profiles.high;
   engine.setHardwareScalingLevel(p.scale);
   pipeline.fxaaEnabled=p.fxaa&&!isMobile;
   pipeline.bloomEnabled=p.bloom&&!isMobile;
+  pipeline.vignetteEnabled=p.vignette&&!isMobile;
+  pipeline.sharpenEnabled=p.sharpen&&!isMobile;
+  magicGlow.intensity=isMobile?Math.min(.16,p.glow):p.glow;
   shadow.blurKernel=activeQuality==="ultra"?32:activeQuality==="high"?24:12;
   quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
  }
