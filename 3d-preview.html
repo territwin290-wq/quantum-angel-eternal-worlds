@@ -197,7 +197,7 @@
  // Scattered rocks and soft river ripples add detail to the frontier.
  for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rockSize=.25+Math.random()*.48;solidObstacles.push({x,z,r:rockSize*1.25+.52});const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:rockSize},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
- const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("river surface ripple",{diameter:1.7+(i%3)*.75,thickness:.035,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.085,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push({mesh:ripple,phase:i*.72,base:1+(i%3)*.12});}
+ const ripples=[];for(let i=0;i<12;i++){const ripple=B.MeshBuilder.CreateTorus("river travelling wave",{diameter:1.25+(i%3)*.28,thickness:.045,tessellation:32},scene);const localX=-3.1+(i%4)*2.05,localZ=-24+Math.floor(i/4)*16;const worldX=17+Math.cos(-.35)*localX+Math.sin(-.35)*localZ,worldZ=3-Math.sin(-.35)*localX+Math.cos(-.35)*localZ;ripple.position.set(worldX,.085,worldZ);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push({mesh:ripple,phase:i*.72,base:1+(i%3)*.12,localX,localZ});}
  const crystalMeshes=[];
  for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);solidObstacles.push({x:c.position.x,z:c.position.z,r:.82+(i%3)*.12});c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights sway with the wind.
@@ -705,7 +705,7 @@
  document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!input.jump){input.vy=7.2;input.jump=true;}});
  let lastFrame=performance.now();let nextBlinkAt=2.5;
  scene.onBeforeRenderObservable.add(()=>{
-  const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.018)%1;
+  const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
   updateSky(t);
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.045+gust*windStrength*.025;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.018;});
@@ -717,7 +717,7 @@
   weatherMeshes.forEach((m,i)=>{m.position.y-=dt*(weatherKind==="rain"?13:2.1);m.position.x+=dt*(weatherKind==="rain"?1.2:Math.sin(t+i)*.28)+gust*windStrength*dt*1.5;if(m.position.y<.2){m.position.y=18+Math.random()*3;m.position.x=avatar.position.x+(Math.random()-.5)*34;m.position.z=avatar.position.z+(Math.random()-.5)*34;}});
   puddleRings.forEach((r,i)=>{if(weatherKind==="rain"){const pulse=(t*.7+i*.19)%1;r.scaling.setAll(.7+pulse*1.8);puddleMat.alpha=.2+Math.sin(t*1.8+i)*.08;}});
 
-  if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((entry,i)=>{const r=entry.mesh||entry;r.scaling.setAll(.8+((t*.22+i*.17)%1)*.65);r.material.alpha=.24+Math.sin(t*1.4+i)*.1;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
+  if(halo.isVisible)halo.rotation.y=t*.45;ripples.forEach((entry,i)=>{entry.localZ+=dt*2.15;if(entry.localZ>27)entry.localZ=-27;const wx=17+Math.cos(-.35)*entry.localX+Math.sin(-.35)*entry.localZ,wz=3-Math.sin(-.35)*entry.localX+Math.cos(-.35)*entry.localZ;entry.mesh.position.x=wx;entry.mesh.position.z=wz;const pulse=(Math.sin(t*2.2+entry.phase)+1)*.5;entry.mesh.scaling.setAll(entry.base*(.78+pulse*.28));entry.mesh.material.alpha=.16+pulse*.22;});crystalMeshes.forEach((mesh,i)=>{mesh.rotation.y=t*(.3+i*.025);mesh.position.y+=Math.sin(t*1.4+i)*.0008;});
   readGamepad();
   if(Math.abs(gamepad.rx)>.08)camera.alpha-=gamepad.rx*dt*2.5;
   if(Math.abs(gamepad.ry)>.08)camera.beta=B.Scalar.Clamp(camera.beta+gamepad.ry*dt*1.8,.55,1.48);
