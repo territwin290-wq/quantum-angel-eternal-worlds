@@ -680,7 +680,7 @@
  const herbGlowMat=mat("herb gathering glow","#e3ff8a",.3);herbGlowMat.emissiveColor=new B.Color3(.45,.72,.12);
  const resourceMaterials={wood:mat("gatherable wood","#9b7048",.95),herbs:herbLeafMat,crystals:mat("gatherable crystal","#65dce8",.22)};
  function createResource(type,x,z){
-  const root=new B.TransformNode("gatherable "+type,scene);root.position.set(x,terrainHeight(x,z),z);
+  const root=new B.TransformNode("gatherable "+type,scene);root.position.set(x,terrainHeight(x,z),z);if(type==="herbs")root.scaling.setAll(1.65);
   if(type==="wood"){
    for(let i=0;i<3;i++){const log=B.MeshBuilder.CreateCylinder("fallen branch",{height:1.05,diameter:.16,tessellation:8},scene);log.parent=root;log.rotation.z=Math.PI/2+(i-1)*.16;log.rotation.y=i*.55;log.position.set((i-1)*.12,.13+i*.025,0);log.material=resourceMaterials.wood;}
   }else if(type==="herbs"){
@@ -693,12 +693,15 @@
    }
    const marker=B.MeshBuilder.CreateTorus("herb pickup halo",{diameter:.72,thickness:.035,tessellation:16},scene);marker.parent=root;marker.position.y=1.05;marker.rotation.x=Math.PI/2;marker.material=herbGlowMat;
    const spark=B.MeshBuilder.CreatePolyhedron("herb pickup sparkle",{type:1,size:.12},scene);spark.parent=root;spark.position.y=1.35;spark.material=herbGlowMat;
+   const label=B.MeshBuilder.CreatePlane("HERBS pickup label",{width:1.35,height:.38},scene);label.parent=root;label.position.y=1.72;label.billboardMode=B.Mesh.BILLBOARDMODE_ALL;
+   const labelTexture=new B.DynamicTexture("herb label texture",{width:512,height:144},scene,false);labelTexture.hasAlpha=true;labelTexture.drawText("HERBS",24,105,"bold 88px system-ui","#f1ffd0","transparent",true);
+   const labelMat=new B.StandardMaterial("herb label material",scene);labelMat.diffuseTexture=labelTexture;labelMat.opacityTexture=labelTexture;labelMat.emissiveColor=new B.Color3(.65,.9,.25);labelMat.disableLighting=true;label.material=labelMat;
   }else{
    for(let i=0;i<3;i++){const shard=B.MeshBuilder.CreatePolyhedron("loose mana crystal",{type:1,size:.42-i*.055},scene);shard.parent=root;shard.position.set((i-1)*.23,.35+(i%2)*.12,0);shard.scaling.set(.72,1.5,.72);shard.rotation.z=(i-1)*.2;shard.material=resourceMaterials.crystals;}
   }
   resourceNodes.push({type,root,phase:Math.random()*Math.PI*2,active:true});
  }
- createResource("wood",-9,8);createResource("herbs",8,14);createResource("crystals",-14,-7);
+ createResource("wood",-9,8);createResource("herbs",2,5);createResource("crystals",-14,-7);
  const status=document.getElementById("worldStatus"),inventory=document.getElementById("inventory");
  let gatherMessageUntil=0;
  function refreshInventory(){inventory.innerHTML="FIELD PACK<br><b>Wood</b> "+resourceCounts.wood+" · <b>Herbs</b> "+resourceCounts.herbs+" · <b>Crystals</b> "+resourceCounts.crystals;}
