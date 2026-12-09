@@ -237,31 +237,33 @@
  const grazerBodyMat=mat("meadow grazer coat","#9a7650",.92),grazerLightMat=mat("grazer muzzle and markings","#d8bd91",.88),grazerDarkMat=mat("grazer hooves","#493a2d",.9);
  const wildlife=[];
  function createGrazer(x,z,phase){
-  const root=new B.TransformNode("wandering meadow grazer",scene);root.position.set(x,0,z);
-  const body=B.MeshBuilder.CreateSphere("grazer body",{diameter:1,segments:16},scene);body.parent=root;body.position.set(0,1.05,0);body.scaling.set(.86,.52,.48);body.material=grazerBodyMat;
-  const shoulder=B.MeshBuilder.CreateSphere("grazer shoulder mass",{diameter:.66,segments:14},scene);shoulder.parent=root;shoulder.position.set(0,1.18,.25);shoulder.scaling.set(.82,.88,.82);shoulder.material=grazerBodyMat;
-  const rump=B.MeshBuilder.CreateSphere("grazer rounded rump",{diameter:.7,segments:14},scene);rump.parent=root;rump.position.set(0,1.12,-.27);rump.scaling.set(1,.88,.9);rump.material=grazerBodyMat;
-  const neck=B.MeshBuilder.CreateCylinder("grazer neck",{height:.72,diameterTop:.28,diameterBottom:.43,tessellation:12},scene);neck.parent=root;neck.position.set(0,1.43,.28);neck.rotation.x=-.34;neck.material=grazerBodyMat;
-  const throat=B.MeshBuilder.CreateSphere("grazer throat marking",{diameter:.32,segments:12},scene);throat.parent=root;throat.position.set(0,1.36,.48);throat.scaling.set(.78,1.3,.42);throat.material=grazerLightMat;
-  const head=B.MeshBuilder.CreateSphere("grazer head",{diameter:.48,segments:16},scene);head.parent=root;head.position.set(0,1.72,.53);head.scaling.set(.82,.78,1);head.material=grazerBodyMat;
-  const muzzle=B.MeshBuilder.CreateSphere("grazer muzzle",{diameter:.23,segments:12},scene);muzzle.parent=root;muzzle.position.set(0,1.62,.73);muzzle.scaling.set(.9,.62,.8);muzzle.material=grazerLightMat;
-  const nose=B.MeshBuilder.CreateSphere("grazer nose",{diameter:.075,segments:10},scene);nose.parent=root;nose.position.set(0,1.66,.835);nose.scaling.set(1,.72,.55);nose.material=grazerDarkMat;
-  const eyes=[];
-  for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere("grazer eye",{diameter:.065,segments:10},scene);eye.parent=root;eye.position.set(side*.19,1.81,.69);eye.material=grazerDarkMat;eyes.push(eye);}
-  const browTufts=[];
-  for(const side of [-1,1]){const tuft=B.MeshBuilder.CreateSphere("grazer brow tuft",{diameter:.13,segments:8},scene);tuft.parent=root;tuft.position.set(side*.18,1.94,.54);tuft.scaling.set(.55,.5,1);tuft.material=grazerBodyMat;browTufts.push(tuft);}
-  const ears=[];
-  for(const side of [-1,1]){const ear=B.MeshBuilder.CreateSphere("grazer ear",{diameter:.22,segments:6},scene);ear.parent=root;ear.position.set(side*.2,1.91,.49);ear.scaling.set(.55,.48,1.35);ear.rotation.z=side*-.35;ear.material=grazerBodyMat;ears.push(ear);}
+  const root=new B.TransformNode("woodland deer",scene);root.position.set(x,0,z);
+  const body=B.MeshBuilder.CreateCapsule("deer barrel body",{height:1.42,radius:.43,tessellation:18,subdivisions:3},scene);body.parent=root;body.position.set(0,1.12,-.02);body.rotation.x=Math.PI/2;body.scaling.set(.9,.78,1);body.material=grazerBodyMat;
+  const chest=B.MeshBuilder.CreateSphere("deer deep chest",{diameter:.76,segments:20},scene);chest.parent=root;chest.position.set(0,1.12,.34);chest.scaling.set(.82,1.05,.82);chest.material=grazerBodyMat;
+  const rump=B.MeshBuilder.CreateSphere("deer haunch mass",{diameter:.78,segments:20},scene);rump.parent=root;rump.position.set(0,1.12,-.43);rump.scaling.set(1,.94,.9);rump.material=grazerBodyMat;
+  const neck=new B.TransformNode("deer neck pivot",scene);neck.parent=root;neck.position.set(0,1.27,.35);neck.rotation.x=-.22;
+  const neckMesh=B.MeshBuilder.CreateCapsule("deer sloping neck",{height:.9,radius:.23,tessellation:16},scene);neckMesh.parent=neck;neckMesh.position.set(0,.24,.18);neckMesh.rotation.x=-.48;neckMesh.scaling.set(.9,1,.86);neckMesh.material=grazerBodyMat;
+  const throat=B.MeshBuilder.CreateCapsule("deer pale throat",{height:.58,radius:.105,tessellation:12},scene);throat.parent=neck;throat.position.set(0,.13,.34);throat.rotation.x=-.48;throat.material=grazerLightMat;
+  const head=new B.TransformNode("deer head pivot",scene);head.parent=root;head.position.set(0,1.72,.67);
+  const skull=B.MeshBuilder.CreateSphere("deer skull",{diameter:.43,segments:20},scene);skull.parent=head;skull.scaling.set(.82,.86,1.12);skull.material=grazerBodyMat;
+  const muzzle=B.MeshBuilder.CreateCapsule("deer tapered muzzle",{height:.38,radius:.105,tessellation:14},scene);muzzle.parent=head;muzzle.position.set(0,-.12,.24);muzzle.rotation.x=Math.PI/2;muzzle.scaling.set(.9,.72,1);muzzle.material=grazerLightMat;
+  const nose=B.MeshBuilder.CreateSphere("deer nose",{diameter:.105,segments:12},scene);nose.parent=head;nose.position.set(0,-.13,.43);nose.scaling.set(1,.72,.65);nose.material=grazerDarkMat;
+  const eyes=[],ears=[];
+  for(const side of [-1,1]){
+   const eye=B.MeshBuilder.CreateSphere("deer eye",{diameter:.075,segments:12},scene);eye.parent=head;eye.position.set(side*.17,.075,.18);eye.scaling.set(.8,1,.55);eye.material=grazerDarkMat;eyes.push(eye);
+   const ear=B.MeshBuilder.CreateSphere("deer leaf-shaped ear",{diameter:.34,segments:14},scene);ear.parent=head;ear.position.set(side*.29,.17,-.02);ear.scaling.set(.55,.42,1.65);ear.rotation.z=side*-.42;ear.material=grazerBodyMat;ears.push(ear);
+   const beam=B.MeshBuilder.CreateCylinder("deer antler beam",{height:.58,diameterTop:.045,diameterBottom:.075,tessellation:8},scene);beam.parent=head;beam.position.set(side*.22,.34,-.04);beam.rotation.z=side*-.48;beam.rotation.x=-.12;beam.material=grazerLightMat;
+   for(let tine=0;tine<2;tine++){const branch=B.MeshBuilder.CreateCylinder("deer antler tine",{height:.27,diameterTop:.018,diameterBottom:.045,tessellation:7},scene);branch.parent=head;branch.position.set(side*(.34+tine*.08),.48+tine*.12,-.035);branch.rotation.z=side*-.55;branch.rotation.x=tine===0?-.25:.2;branch.material=grazerLightMat;}
+  }
   const legs=[];
   for(const side of [-1,1])for(const front of [-1,1]){
-   const pivot=new B.TransformNode("grazer articulated leg pivot",scene);pivot.parent=root;pivot.position.set(side*.36,front>0?.78:.76,front*.29);
-   const upper=B.MeshBuilder.CreateCylinder("grazer upper leg",{height:.43,diameterTop:.15,diameterBottom:.115,tessellation:10},scene);upper.parent=pivot;upper.position.y=-.2;upper.material=grazerBodyMat;
-   const lower=B.MeshBuilder.CreateCylinder("grazer lower leg",{height:.34,diameterTop:.105,diameterBottom:.085,tessellation:10},scene);lower.parent=pivot;lower.position.y=-.55;lower.material=grazerBodyMat;
-   const hoof=B.MeshBuilder.CreateBox("grazer cloven hoof",{width:.16,height:.14,depth:.19},scene);hoof.parent=pivot;hoof.position.set(0,-.77,.045);hoof.material=grazerDarkMat;
-   const split=B.MeshBuilder.CreateBox("hoof cleft",{width:.012,height:.075,depth:.13},scene);split.parent=hoof;split.position.y=.05;split.material=grazerLightMat;
+   const pivot=new B.TransformNode("deer leg shoulder joint",scene);pivot.parent=root;pivot.position.set(side*.29,front>0?.79:.78,front*.34);
+   const upper=B.MeshBuilder.CreateCapsule("deer upper leg",{height:.56,radius:.095,tessellation:12},scene);upper.parent=pivot;upper.position.y=-.25;upper.material=grazerBodyMat;
+   const lower=B.MeshBuilder.CreateCapsule("deer lower leg",{height:.49,radius:.067,tessellation:12},scene);lower.parent=pivot;lower.position.y=-.68;lower.material=grazerBodyMat;
+   const hoof=B.MeshBuilder.CreateCylinder("deer cloven hoof",{height:.16,diameterTop:.105,diameterBottom:.15,tessellation:8},scene);hoof.parent=pivot;hoof.position.set(0,-.91,.035);hoof.material=grazerDarkMat;
    legs.push({mesh:pivot,hoof,phase:(side+2)*.8+(front+2)*.7});
   }
-  const tail=B.MeshBuilder.CreateSphere("grazer tail",{diameter:.2,segments:6},scene);tail.parent=root;tail.position.set(0,1.25,-.47);tail.scaling.set(.65,1.2,.6);tail.material=grazerLightMat;
+  const tail=B.MeshBuilder.CreateSphere("deer white underside tail",{diameter:.22,segments:12},scene);tail.parent=root;tail.position.set(0,1.27,-.79);tail.scaling.set(.58,1.05,.65);tail.material=grazerLightMat;
   wildlife.push({root,head,neck,ears,legs,tail,eyes,homeX:x,homeZ:z,phase,speed:.45+phase*.08,heading:phase});
  }
  createGrazer(-20,3,.7);createGrazer(30,-13,1.9);createGrazer(-18,18,3.1);
@@ -351,7 +353,7 @@
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
    const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*(sheltered?.07:.18);
-   animal.head.position.y=1.72-graze+Math.sin(t*1.1+animal.phase)*.025;
+   animal.head.position.y=1.72-graze+Math.sin(t*1.1+animal.phase)*.025;animal.head.rotation.x=-graze*.65+Math.sin(t*.8+animal.phase)*.018;animal.neck.rotation.x=-.22+graze*.35;
    animal.neck.rotation.x=-.34+graze*.55;
    animal.tail.rotation.x=Math.sin(t*2.3+animal.phase)*.22;
    animal.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.35:.35)+Math.sin(t*1.7+animal.phase+j)*.08;});
@@ -496,16 +498,23 @@
  const skyBirds=[];
  for(let i=0;i<4;i++){
   const root=new B.TransformNode("circling frontier songbird",scene);
-  const body=B.MeshBuilder.CreateSphere("songbird body",{diameter:.38,segments:7},scene);body.parent=root;body.scaling.set(.72,.62,1.35);body.material=birdMat;
-  const head=B.MeshBuilder.CreateSphere("songbird head",{diameter:.23,segments:7},scene);head.parent=root;head.position.z=.22;head.position.y=.12;head.material=birdMat;
-  const beak=B.MeshBuilder.CreateCylinder("songbird beak",{height:.17,diameterTop:0,diameterBottom:.09,tessellation:5},scene);beak.parent=root;beak.position.set(0,.08,.39);beak.rotation.x=Math.PI/2;beak.material=gold;
-  const left=B.MeshBuilder.CreateSphere("songbird left wing",{diameter:.5,segments:12},scene);left.parent=root;left.position.set(-.27,.04,0);left.scaling.set(1.05,.12,.52);left.material=birdWingMat;
-  const right=B.MeshBuilder.CreateSphere("songbird right wing",{diameter:.5,segments:12},scene);right.parent=root;right.position.set(.27,.04,0);right.scaling.set(1.05,.12,.52);right.material=birdWingMat;
+  const body=B.MeshBuilder.CreateSphere("songbird body",{diameter:.38,segments:12},scene);body.parent=root;body.scaling.set(.72,.62,1.35);body.material=birdMat;
+  const head=B.MeshBuilder.CreateSphere("songbird head",{diameter:.23,segments:12},scene);head.parent=root;head.position.set(0,.12,.22);head.material=birdMat;
+  const beak=B.MeshBuilder.CreateCylinder("songbird beak",{height:.17,diameterTop:0,diameterBottom:.09,tessellation:6},scene);beak.parent=root;beak.position.set(0,.08,.39);beak.rotation.x=Math.PI/2;beak.material=gold;
+  const leftPivot=new B.TransformNode("left wing shoulder",scene);leftPivot.parent=root;leftPivot.position.set(-.13,.035,0);
+  const rightPivot=new B.TransformNode("right wing shoulder",scene);rightPivot.parent=root;rightPivot.position.set(.13,.035,0);
+  function makeWing(parent,side){
+   const wing=new B.TransformNode("articulated feathered wing",scene);wing.parent=parent;wing.position.x=side*.22;
+   const upper=B.MeshBuilder.CreateSphere("wing upper surface",{diameter:.48,segments:14},scene);upper.parent=wing;upper.scaling.set(1.05,.13,.55);upper.material=birdWingMat;
+   for(let f=0;f<4;f++){const feather=B.MeshBuilder.CreateSphere("individual flight feather",{diameter:.23,segments:10},scene);feather.parent=wing;feather.position.set(side*(.12+f*.085),-.018,-.12-f*.055);feather.scaling.set(.34,.09,1.12);feather.rotation.y=side*-.12;feather.material=birdWingMat;}
+   return wing;
+  }
+  const left=makeWing(leftPivot,-1),right=makeWing(rightPivot,1);
   const tailFeathers=[];
   for(let f=0;f<3;f++){const feather=B.MeshBuilder.CreateSphere("songbird tail feather",{diameter:.2,segments:8},scene);feather.parent=root;feather.position.set((f-1)*.085,-.035,-.28);feather.scaling.set(.42,.16,1.25);feather.rotation.y=(f-1)*.2;feather.material=birdWingMat;tailFeathers.push(feather);}
   const eye=B.MeshBuilder.CreateSphere("songbird eye",{diameter:.045,segments:8},scene);eye.parent=root;eye.position.set(.075,.15,.27);eye.material=rabbitEye;
   const throat=B.MeshBuilder.CreateSphere("songbird throat",{diameter:.13,segments:8},scene);throat.parent=root;throat.position.set(0,-.035,.17);throat.scaling.set(.8,.8,.55);throat.material=gold;
-  skyBirds.push({root,left,right,tailFeathers,phase:i*Math.PI*.5,radius:9+i*1.2,height:8+i*.45,temperament:["bold","wary","curious","flock-minded"][i],alert:0,flightRate:.18+i*.012});
+  skyBirds.push({root,left,right,leftPivot,rightPivot,tailFeathers,phase:i*Math.PI*.5,radius:9+i*1.2,height:8+i*.45,temperament:["bold","wary","curious","flock-minded"][i],alert:0,flightRate:.18+i*.012});
  }
  function updateSkyBirds(t,dt){
   skyBirds.forEach((bird,i)=>{
@@ -527,7 +536,7 @@
    bird.root.rotation.y=-angle+(scatter*.12*Math.sin(t*5+bird.phase));
    const flapRate=bird.alert>0?12:weatherKind==="rain"?6:8;
    const flap=Math.sin(t*flapRate+bird.phase)*(.34+scatter*.22);bird.root.rotation.z=Math.sin(t*.9+bird.phase)*.06;
-   bird.left.rotation.z=flap;bird.right.rotation.z=-flap;
+   bird.leftPivot.rotation.z=flap;bird.rightPivot.rotation.z=-flap;bird.left.rotation.x=Math.sin(t*flapRate+bird.phase)*.08;bird.right.rotation.x=-Math.sin(t*flapRate+bird.phase)*.08;
    bird.tailFeathers.forEach((feather,j)=>{feather.rotation.x=Math.sin(t*2.1+bird.phase+j*.5)*.055;});
   });
  }
