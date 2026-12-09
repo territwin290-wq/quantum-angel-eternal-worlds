@@ -123,7 +123,7 @@
   const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:1.55,height:53,subdivisions:24},scene);
   bank.position.set(17+Math.cos(-.35)*side*7.65,0,3-Math.sin(-.35)*side*7.65);bank.rotation.y=-.35;bank.material=riverBankMat;bank.receiveShadows=true;
   const bp=bank.getVerticesData(B.VertexBuffer.PositionKind);
-  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.035;}
+  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.16;}
   bank.updateVerticesData(B.VertexBuffer.PositionKind,bp);const bn=[];B.VertexData.ComputeNormals(bp,bank.getIndices(),bn);bank.setVerticesData(B.VertexBuffer.NormalKind,bn);bank.refreshBoundingInfo();riverBankMeshes.push(bank);
   for(let j=0;j<18;j++){
    const lz=-25+j*2.85+(Math.random()-.5)*1.1,lx=side*(6.7+Math.random()*1.8);
@@ -153,7 +153,8 @@
    rootMesh.parent=root;rootMesh.position.set(Math.cos(a)*.48*s,.24*s,Math.sin(a)*.48*s);rootMesh.rotation.z=Math.cos(a)*.48;rootMesh.rotation.x=Math.sin(a)*.48;rootMesh.material=bark;pieces.push(rootMesh);
   }
   // Branches and overlapping foliage clusters create a fuller canopy silhouette.
-  for(let j=0;j<4;j++){
+  // Conifers keep a clean tiered silhouette without lateral limbs piercing the crown.
+  if(species!==2)for(let j=0;j<4;j++){
    const a=j*Math.PI/2+.35,branch=B.MeshBuilder.CreateCylinder("angled tree branch",{height:2.35*s,diameterTop:.12*s,diameterBottom:.28*s,tessellation:9},scene);
    branch.parent=root;branch.position.set(Math.cos(a)*.72*s,3.45*s,Math.sin(a)*.72*s);branch.rotation.z=Math.cos(a)*-.72;branch.rotation.x=Math.sin(a)*.72;branch.material=bark;pieces.push(branch);
   }
@@ -570,15 +571,16 @@
  const legL=part(B.MeshBuilder.CreateCapsule("left leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(-.27,.72,0),bark);
  const legR=part(B.MeshBuilder.CreateCapsule("right leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(.27,.72,0),bark);
  const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.045,.035,.03);
- const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.13,segments:12},scene),avatar,new B.Vector3(-.19,3.58,.45),eyeMat);eyeL.scaling.set(.72,1,.35);
- const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.13,segments:16},scene),avatar,new B.Vector3(.19,3.58,.45),eyeMat);eyeR.scaling.set(.72,1,.35);
+ // Facial features are children of the head so they follow its movement and stay attached.
+ const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.13,segments:12},scene),head,new B.Vector3(-.19,.03,.405),eyeMat);eyeL.scaling.set(.72,1,.35);
+ const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.13,segments:16},scene),head,new B.Vector3(.19,.03,.405),eyeMat);eyeR.scaling.set(.72,1,.35);
  const eyeGlintMat=new B.StandardMaterial("eye catchlights",scene);eyeGlintMat.diffuseColor=new B.Color3(1,1,1);eyeGlintMat.emissiveColor=new B.Color3(.18,.18,.18);
- const glintL=part(B.MeshBuilder.CreateSphere("left eye catchlight",{diameter:.045,segments:10},scene),avatar,new B.Vector3(-.215,3.615,.485),eyeGlintMat);
- const glintR=part(B.MeshBuilder.CreateSphere("right eye catchlight",{diameter:.045,segments:10},scene),avatar,new B.Vector3(.165,3.615,.485),eyeGlintMat);
+ const glintL=part(B.MeshBuilder.CreateSphere("left eye catchlight",{diameter:.045,segments:10},scene),head,new B.Vector3(-.215,.065,.445),eyeGlintMat);
+ const glintR=part(B.MeshBuilder.CreateSphere("right eye catchlight",{diameter:.045,segments:10},scene),head,new B.Vector3(.165,.065,.445),eyeGlintMat);
  const browMat=new B.StandardMaterial("eyebrow material",scene);browMat.diffuseColor=new B.Color3(.16,.105,.065);
- const browL=part(B.MeshBuilder.CreateCapsule("left expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),avatar,new B.Vector3(-.19,3.72,.43),browMat);browL.rotation.z=-Math.PI/2-.12;
- const browR=part(B.MeshBuilder.CreateCapsule("right expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),avatar,new B.Vector3(.19,3.72,.43),browMat);browR.rotation.z=-Math.PI/2+.12;
- const nose=part(B.MeshBuilder.CreateSphere("subtle nose",{diameter:.095,segments:12},scene),avatar,new B.Vector3(0,3.48,.46),skin);nose.scaling.set(.72,.55,.65);
+ const browL=part(B.MeshBuilder.CreateCapsule("left expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),head,new B.Vector3(-.19,.17,.37),browMat);browL.rotation.z=-Math.PI/2-.12;
+ const browR=part(B.MeshBuilder.CreateCapsule("right expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),head,new B.Vector3(.19,.17,.37),browMat);browR.rotation.z=-Math.PI/2+.12;
+ const nose=part(B.MeshBuilder.CreateSphere("subtle nose",{diameter:.095,segments:12},scene),head,new B.Vector3(0,-.07,.425),skin);nose.scaling.set(.72,.55,.65);
  const belt=part(B.MeshBuilder.CreateTorus("traveller belt", {diameter:1.02,thickness:.09,tessellation:24},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.rotation.x=Math.PI/2;
  const shoulderL=part(B.MeshBuilder.CreateSphere("left shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(-.68,2.88,0),stone);
  const shoulderR=part(B.MeshBuilder.CreateSphere("right shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(.68,2.88,0),stone);
@@ -613,9 +615,9 @@
  const skull=part(B.MeshBuilder.CreateSphere("skeleton skull",{diameter:1.12,segments:18},scene),avatar,new B.Vector3(0,3.57,0),skeletonBone);skull.scaling.set(.88,1.05,.82);skull.isVisible=false;
  const jawBone=part(B.MeshBuilder.CreateBox("skeleton jaw",{width:.62,height:.22,depth:.55},scene),avatar,new B.Vector3(0,3.22,.16),skeletonBone);jawBone.isVisible=false;
  const mouthDark=mat("mouth interior","#24131a",.9),lipMat=mat("natural lip tone","#a75e59",.75),toothMat=mat("ivory teeth","#f2e7cf",.42);
- const humanMouth=part(B.MeshBuilder.CreateSphere("expressive mouth opening",{diameter:1,segments:14},scene),avatar,new B.Vector3(0,3.32,.492),mouthDark);humanMouth.scaling.set(.29,.055,.075);humanMouth.isVisible=false;
- const lowerLip=part(B.MeshBuilder.CreateSphere("lower lip phoneme shape",{diameter:1,segments:12},scene),avatar,new B.Vector3(0,3.285,.505),lipMat);lowerLip.scaling.set(.31,.045,.055);lowerLip.isVisible=false;
- const upperTeeth=part(B.MeshBuilder.CreateBox("upper teeth line",{width:.22,height:.035,depth:.025},scene),avatar,new B.Vector3(0,3.335,.555),toothMat);upperTeeth.isVisible=false;
+ const humanMouth=part(B.MeshBuilder.CreateSphere("expressive mouth opening",{diameter:1,segments:14},scene),head,new B.Vector3(0,-.23,.435),mouthDark);humanMouth.scaling.set(.29,.055,.075);humanMouth.isVisible=false;
+ const lowerLip=part(B.MeshBuilder.CreateSphere("lower lip phoneme shape",{diameter:1,segments:12},scene),head,new B.Vector3(0,-.265,.445),lipMat);lowerLip.scaling.set(.31,.045,.055);lowerLip.isVisible=false;
+ const upperTeeth=part(B.MeshBuilder.CreateBox("upper teeth line",{width:.22,height:.035,depth:.025},scene),head,new B.Vector3(0,-.215,.485),toothMat);upperTeeth.isVisible=false;
  const jawPivot=new B.TransformNode("skeleton jaw hinge",scene);jawPivot.parent=avatar;jawPivot.position.set(0,3.31,.18);jawBone.parent=jawPivot;jawBone.position.set(0,-.1,0);
  const dragonMouth=part(B.MeshBuilder.CreateSphere("dragonkin mouth opening",{diameter:1,segments:12},scene),avatar,new B.Vector3(0,3.245,.79),mouthDark);dragonMouth.scaling.set(.27,.025,.04);dragonMouth.isVisible=false;
  const dragonTeeth=[];for(const side of [-1,1]){const tooth=part(B.MeshBuilder.CreateCylinder("dragonkin fang",{height:.16,diameterTop:0,diameterBottom:.07,tessellation:6},scene),avatar,new B.Vector3(side*.17,3.26,.82),toothMat);tooth.isVisible=false;dragonTeeth.push(tooth);}
@@ -721,9 +723,14 @@
  document.getElementById("interactBtn").addEventListener("click",gatherResource);
  window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)gatherResource();});
 
- // Procedural cloud puffs frame the sky.
- const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.72,.82,.83);skyMat.alpha=.28;skyMat.disableLighting=true;
- for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
+ // Soft bright cloud banks with rounded lobes, drifting steadily across the sky.
+ const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.91,.95,1);skyMat.emissiveColor=new B.Color3(.22,.25,.3);skyMat.specularColor=new B.Color3(0,0,0);skyMat.alpha=.86;skyMat.disableLighting=true;skyMat.backFaceCulling=false;skyMat.fogEnabled=false;
+ const cloudBanks=[];
+ for(let i=0;i<12;i++){
+  const cloud=new B.TransformNode("drifting cloud bank",scene);cloud.position.set(-42+(i%6)*17,14+(i%4)*2.1,-34+Math.floor(i/6)*37);cloudBanks.push(cloud);
+  const lobes=[[-2.5,0,0,5.2],[-.5,.55,.1,6.5],[2.1,.1,0,5.6],[.7,-.25,.2,5.1]];
+  lobes.forEach((v,j)=>{const puff=B.MeshBuilder.CreateSphere("soft cloud lobe",{diameter:v[3],segments:14},scene);puff.parent=cloud;puff.position.set(v[0],v[1],v[2]);puff.scaling.set(1,.48+(j%2)*.08,.72);puff.material=skyMat;});
+ }
  // Cinematic post-processing: restrained bloom, edge clarity and a soft lens vignette.
  const pipeline=new B.DefaultRenderingPipeline("frontier cinematic",true,scene,[camera]);
  pipeline.fxaaEnabled=true;pipeline.bloomEnabled=true;pipeline.bloomThreshold=.78;pipeline.bloomWeight=.32;pipeline.bloomKernel=isMobile?24:48;
@@ -846,6 +853,7 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
   updateSky(t);
+  cloudBanks.forEach((cloud,i)=>{cloud.position.x+=dt*(.42+(i%3)*.12);if(cloud.position.x>52)cloud.position.x=-52-(i%4)*5;cloud.position.y+=Math.sin(t*.12+i*.8)*dt*.035;});
   resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;if(node.type==="herbs"){node.root.getChildMeshes().filter(m=>m.name==="herb pickup halo"||m.name==="herb pickup sparkle").forEach((m,i)=>{m.position.y=(i===0?1.05:1.35)+Math.sin(t*2.4+node.phase)*.07;m.rotation.y=t*.55+node.phase;});}});
   const nearby=findNearestResource();
   if(performance.now()>gatherMessageUntil)status.innerHTML=nearby?'Nearby: <strong>'+resourceLabels[nearby.type]+'</strong> · Press <strong>E</strong> or GATHER':'Explore the frontier · <strong>Find resources to gather</strong>';
@@ -885,7 +893,7 @@
   }
   const dragonTalking=dragonSnout.isVisible,skeletonTalking=skull.isVisible;
   humanMouth.isVisible=lowerLip.isVisible=upperTeeth.isVisible=head.isVisible&&!dragonTalking&&!skeletonTalking;
-  humanMouth.scaling.y=.055+speechOpen;humanMouth.scaling.x=.29+speechWide-speechRound*.45;lowerLip.position.y=3.285-speechOpen*.16;
+  humanMouth.scaling.y=.055+speechOpen;humanMouth.scaling.x=.29+speechWide-speechRound*.45;lowerLip.position.y=-.265-speechOpen*.16;
   jawPivot.rotation.x=skeletonTalking?speechOpen*.72:0;
   dragonMouth.isVisible=dragonTalking;dragonTeeth.forEach(tooth=>tooth.isVisible=dragonTalking);
   dragonMouth.scaling.y=.025+speechOpen*.55;dragonJaw.position.y=3.19-speechOpen*.18;dragonJaw.scaling.y=.13+speechOpen*.18;
