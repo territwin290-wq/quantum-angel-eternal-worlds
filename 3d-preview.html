@@ -9,7 +9,7 @@
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091321;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#07101b9c,transparent 24%,transparent 70%,#07101b9c)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}.world-status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;padding:9px 13px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728d9;color:#eaf2f4;font-size:12px;backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}.world-status strong{color:#a9e4cb}.inventory{position:fixed;right:18px;top:105px;z-index:6;padding:9px 11px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728c9;color:#dce8ef;font-size:11px;line-height:1.6;pointer-events:none}.inventory b{color:#e8d6a5}
 @media(max-width:700px){.move-pad,.action-buttons{display:flex}.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{max-width:190px}button{padding:8px 9px}.brand{font-size:10px}}
 </style>
 </head>
@@ -29,11 +29,11 @@
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
    <select id="seasonMode" aria-label="Season"><option value="spring">Spring</option><option value="summer" selected>Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
-   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
+   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
   </div>
  </div>
 </div>
-<div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button></div>
+<div class="inventory" id="inventory">FIELD PACK<br><b>Wood</b> 0 · <b>Herbs</b> 0 · <b>Crystals</b> 0</div><div class="world-status" id="worldStatus">Explore the frontier · <strong>Find resources to gather</strong></div><div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button><button id="mobileInteractBtn" aria-label="Gather nearby resource">GATHER</button></div>
 <div class="center" id="title"><strong>THE INFINITY FRONTIER</strong><div>THE WORLD IS TAKING SHAPE</div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
@@ -671,6 +671,43 @@
  // Small ground ring helps locate the player in the scene.
  const ring=B.MeshBuilder.CreateTorus("avatar marker",{diameter:3.2,thickness:.045},scene);ring.parent=avatar;ring.position.y=.08;ring.rotation.x=Math.PI/2;ring.material=gold;
  avatar.position.set(0,0,4);
+ // First playable gathering loop: collect world materials to seed crafting.
+ const resourceCounts={wood:0,herbs:0,crystals:0};
+ const resourceLabels={wood:"Wood",herbs:"Herbs",crystals:"Crystals"};
+ const resourceNodes=[];
+ const resourceMaterials={wood:mat("gatherable wood","#9b7048",.95),herbs:mat("gatherable herbs","#62a66d",.9),crystals:mat("gatherable crystal","#65dce8",.22)};
+ function createResource(type,x,z){
+  const root=new B.TransformNode("gatherable "+type,scene);root.position.set(x,terrainHeight(x,z),z);
+  if(type==="wood"){
+   for(let i=0;i<3;i++){const log=B.MeshBuilder.CreateCylinder("fallen branch",{height:1.05,diameter:.16,tessellation:8},scene);log.parent=root;log.rotation.z=Math.PI/2+(i-1)*.16;log.rotation.y=i*.55;log.position.set((i-1)*.12,.13+i*.025,0);log.material=resourceMaterials.wood;}
+  }else if(type==="herbs"){
+   for(let i=0;i<5;i++){const leaf=B.MeshBuilder.CreateSphere("wild herb leaf",{diameter:.34,segments:8},scene);leaf.parent=root;leaf.position.set(Math.cos(i*1.25)*.18,.22,Math.sin(i*1.25)*.18);leaf.scaling.set(.55,1.7,.34);leaf.rotation.z=(i-2)*.24;leaf.material=resourceMaterials.herbs;}
+   const flower=B.MeshBuilder.CreateSphere("herb flower",{diameter:.13,segments:8},scene);flower.parent=root;flower.position.y=.55;flower.material=gold;
+  }else{
+   for(let i=0;i<3;i++){const shard=B.MeshBuilder.CreatePolyhedron("loose mana crystal",{type:1,size:.42-i*.055},scene);shard.parent=root;shard.position.set((i-1)*.23,.35+(i%2)*.12,0);shard.scaling.set(.72,1.5,.72);shard.rotation.z=(i-1)*.2;shard.material=resourceMaterials.crystals;}
+  }
+  resourceNodes.push({type,root,phase:Math.random()*Math.PI*2,active:true});
+ }
+ createResource("wood",-9,8);createResource("herbs",8,14);createResource("crystals",-14,-7);
+ const status=document.getElementById("worldStatus"),inventory=document.getElementById("inventory");
+ let gatherMessageUntil=0;
+ function refreshInventory(){inventory.innerHTML="FIELD PACK<br><b>Wood</b> "+resourceCounts.wood+" · <b>Herbs</b> "+resourceCounts.herbs+" · <b>Crystals</b> "+resourceCounts.crystals;}
+ function findNearestResource(){
+  let nearest=null,best=3.35;
+  resourceNodes.forEach(node=>{if(!node.active)return;const d=Math.hypot(node.root.position.x-avatar.position.x,node.root.position.z-avatar.position.z);if(d<best){best=d;nearest=node;}});
+  return nearest;
+ }
+ function gatherResource(){
+  const node=findNearestResource();
+  if(!node){status.innerHTML="No resource close enough · <strong>Explore the frontier</strong>";gatherMessageUntil=performance.now()+1400;return;}
+  node.active=false;node.root.setEnabled(false);resourceCounts[node.type]++;refreshInventory();
+  status.innerHTML="Collected <strong>"+resourceLabels[node.type]+"</strong> · "+resourceCounts[node.type]+" in your pack";
+  gatherMessageUntil=performance.now()+2200;
+ }
+ document.getElementById("mobileInteractBtn").addEventListener("click",gatherResource);
+ document.getElementById("interactBtn").addEventListener("click",gatherResource);
+ window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)gatherResource();});
+
  // Procedural cloud puffs frame the sky.
  const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.72,.82,.83);skyMat.alpha=.28;skyMat.disableLighting=true;
  for(let i=0;i<14;i++){const cloud=new B.TransformNode("cloud bank",scene);cloud.position.set(-35+i*5,15+(i%4)*2,-35+(i%5)*12);for(let j=0;j<3;j++){const puff=B.MeshBuilder.CreateSphere("cloud puff",{diameter:5+(j%2)*2,segments:8},scene);puff.parent=cloud;puff.position.x=(j-1)*2.7;puff.scaling.y=.42;puff.material=skyMat}}
@@ -781,6 +818,9 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
   updateSky(t);
+  resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;});
+  const nearby=findNearestResource();
+  if(performance.now()>gatherMessageUntil)status.innerHTML=nearby?'Nearby: <strong>'+resourceLabels[nearby.type]+'</strong> · Press <strong>E</strong> or GATHER':'Explore the frontier · <strong>Find resources to gather</strong>';
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
