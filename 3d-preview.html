@@ -113,17 +113,17 @@
   rock.position.set(x,y+.16,z);rock.scaling.set(1.3+Math.random(),.65+Math.random()*.5,1+Math.random()*.65);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
  }
  const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
- const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:2},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;
+ const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:40},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;water.roughness=.14;water.metallic=.08;
  // Soft sandy banks follow the river's rotation and the rolling terrain.
  const riverBankMat=new B.PBRMaterial("riverbank damp sand",scene);riverBankMat.albedoColor=B.Color3.FromHexString("#a18b62");riverBankMat.roughness=.98;
  const riverPebbleMat=new B.PBRMaterial("riverbank pebbles",scene);riverPebbleMat.albedoColor=B.Color3.FromHexString("#77786c");riverPebbleMat.roughness=.94;
  const reedMat=new B.StandardMaterial("river reeds",scene);reedMat.diffuseColor=B.Color3.FromHexString("#718d48");reedMat.specularColor=new B.Color3(.04,.05,.02);
  const riverBankMeshes=[];
  for(const side of [-1,1]){
-  const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:2.6,height:53,subdivisions:24},scene);
+  const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:1.55,height:53,subdivisions:24},scene);
   bank.position.set(17+Math.cos(-.35)*side*7.65,0,3-Math.sin(-.35)*side*7.65);bank.rotation.y=-.35;bank.material=riverBankMat;bank.receiveShadows=true;
   const bp=bank.getVerticesData(B.VertexBuffer.PositionKind);
-  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.085;}
+  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.035;}
   bank.updateVerticesData(B.VertexBuffer.PositionKind,bp);const bn=[];B.VertexData.ComputeNormals(bp,bank.getIndices(),bn);bank.setVerticesData(B.VertexBuffer.NormalKind,bn);bank.refreshBoundingInfo();riverBankMeshes.push(bank);
   for(let j=0;j<18;j++){
    const lz=-25+j*2.85+(Math.random()-.5)*1.1,lx=side*(6.7+Math.random()*1.8);
@@ -197,7 +197,7 @@
  // Scattered rocks and soft river ripples add detail to the frontier.
  for(let i=0;i<38;i++){const x=-30+Math.random()*60,z=-30+Math.random()*60;if(Math.abs(x+5)<4||Math.abs(x-17)<7)continue;const rockSize=.25+Math.random()*.48;solidObstacles.push({x,z,r:rockSize*1.25+.52});const rock=B.MeshBuilder.CreatePolyhedron("meadow stone",{type:1,size:rockSize},scene);rock.position.set(x,.12,z);rock.scaling.y=.45+Math.random()*.5;rock.rotation.set(Math.random(),Math.random()*3,Math.random());rock.material=stone;rock.receiveShadows=true;}
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
- const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("river surface ripple",{diameter:1.7+(i%3)*.75,thickness:.055,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.075,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push(ripple);}
+ const ripples=[];for(let i=0;i<9;i++){const ripple=B.MeshBuilder.CreateTorus("river surface ripple",{diameter:1.7+(i%3)*.75,thickness:.035,tessellation:32},scene);ripple.position.set(13+(i%3)*3,.085,-17+Math.floor(i/3)*17);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push({mesh:ripple,phase:i*.72,base:1+(i%3)*.12});}
  const crystalMeshes=[];
  for(let i=0;i<8;i++){const c=B.MeshBuilder.CreatePolyhedron("aether shard",{type:1,size:.7+(i%3)*.22},scene);crystalMeshes.push(c);c.position.set(-18+(i%4)*2.2,2.2+(i%3)*1.1,10+Math.floor(i/4)*3);solidObstacles.push({x:c.position.x,z:c.position.z,r:.82+(i%3)*.12});c.rotation.set(.3*i,.5*i,.2*i);c.material=crystal;const light=new B.PointLight("crystal glow",c.position,scene);light.diffuse=new B.Color3(.22,.85,.9);light.intensity=.45;light.range=7}
  // Flowers and glowing meadow lights sway with the wind.
@@ -857,6 +857,7 @@
  document.getElementById("race").value=startingRace;
  applyRace(startingRace);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
+ scene.onBeforeRenderObservable.add(()=>{const now=performance.now()*.001;ripples.forEach(({mesh,phase,base})=>{const pulse=(Math.sin(now*1.15+phase)+1)*.5;const scale=base+pulse*.34;mesh.scaling.set(scale,scale,scale);mesh.material.alpha=.18+pulse*.22;mesh.position.y=.082+pulse*.012;});});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
  setQuality("auto");quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
