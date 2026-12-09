@@ -242,10 +242,10 @@
   const chest=B.MeshBuilder.CreateSphere("deer deep chest",{diameter:.76,segments:20},scene);chest.parent=root;chest.position.set(0,1.12,.34);chest.scaling.set(.82,1.05,.82);chest.material=grazerBodyMat;
   const rump=B.MeshBuilder.CreateSphere("deer haunch mass",{diameter:.78,segments:20},scene);rump.parent=root;rump.position.set(0,1.12,-.43);rump.scaling.set(1,.94,.9);rump.material=grazerBodyMat;
   const neck=new B.TransformNode("deer neck pivot",scene);neck.parent=root;neck.position.set(0,1.27,.35);neck.rotation.x=-.22;
-  const neckMesh=B.MeshBuilder.CreateCapsule("deer sloping neck",{height:.9,radius:.23,tessellation:16},scene);neckMesh.parent=neck;neckMesh.position.set(0,.24,.18);neckMesh.rotation.x=-.48;neckMesh.scaling.set(.9,1,.86);neckMesh.material=grazerBodyMat;
-  const throat=B.MeshBuilder.CreateCapsule("deer pale throat",{height:.58,radius:.105,tessellation:12},scene);throat.parent=neck;throat.position.set(0,.13,.34);throat.rotation.x=-.48;throat.material=grazerLightMat;
-  const head=new B.TransformNode("deer head pivot",scene);head.parent=root;head.position.set(0,1.72,.67);
-  const skull=B.MeshBuilder.CreateSphere("deer skull",{diameter:.43,segments:20},scene);skull.parent=head;skull.scaling.set(.82,.86,1.12);skull.material=grazerBodyMat;
+  const neckMesh=B.MeshBuilder.CreateCapsule("deer continuous sloping neck",{height:1.12,radius:.29,tessellation:18,subdivisions:3},scene);neckMesh.parent=neck;neckMesh.position.set(0,.19,.22);neckMesh.rotation.x=-.42;neckMesh.scaling.set(.96,1.08,.92);neckMesh.material=grazerBodyMat;
+  const throat=B.MeshBuilder.CreateCapsule("deer blended pale throat",{height:.72,radius:.12,tessellation:14},scene);throat.parent=neck;throat.position.set(0,.13,.39);throat.rotation.x=-.42;throat.material=grazerLightMat;
+  const head=new B.TransformNode("deer head pivot",scene);head.parent=root;head.position.set(0,1.68,.73);
+  const skull=B.MeshBuilder.CreateSphere("deer skull",{diameter:.48,segments:24},scene);skull.parent=head;skull.position.set(0,.015,-.025);skull.scaling.set(.9,.91,1.18);skull.material=grazerBodyMat;
   const muzzle=B.MeshBuilder.CreateCapsule("deer tapered muzzle",{height:.38,radius:.105,tessellation:14},scene);muzzle.parent=head;muzzle.position.set(0,-.12,.24);muzzle.rotation.x=Math.PI/2;muzzle.scaling.set(.9,.72,1);muzzle.material=grazerLightMat;
   const nose=B.MeshBuilder.CreateSphere("deer nose",{diameter:.105,segments:12},scene);nose.parent=head;nose.position.set(0,-.13,.43);nose.scaling.set(1,.72,.65);nose.material=grazerDarkMat;
   const eyes=[],ears=[];
@@ -367,7 +367,7 @@
  function createRabbit(x,z,phase){
   const root=new B.TransformNode("woodland rabbit",scene);root.position.set(x,terrainHeight(x,z),z);
   const body=B.MeshBuilder.CreateSphere("rabbit body",{diameter:.82,segments:16},scene);body.parent=root;body.position.set(0,.49,-.06);body.scaling.set(.76,.66,1.12);body.material=rabbitFur;
-  const chest=B.MeshBuilder.CreateSphere("rabbit chest",{diameter:.43,segments:14},scene);chest.parent=root;chest.position.set(0,.43,.25);chest.scaling.set(.78,1.05,.82);chest.material=rabbitCream;
+  const chest=B.MeshBuilder.CreateSphere("rabbit chest",{diameter:.46,segments:16},scene);chest.parent=root;chest.position.set(0,.44,.25);chest.scaling.set(.9,1.08,.9);chest.material=rabbitCream;
   const haunches=[];
   for(const side of [-1,1]){const haunch=B.MeshBuilder.CreateSphere("rabbit hindquarter",{diameter:.43,segments:14},scene);haunch.parent=root;haunch.position.set(side*.22,.38,-.27);haunch.scaling.set(.78,1.02,1.05);haunch.material=rabbitFur;haunches.push(haunch);}
   const head=B.MeshBuilder.CreateSphere("rabbit head",{diameter:.48,segments:16},scene);head.parent=root;head.position.set(0,.76,.4);head.scaling.set(.94,.9,1.02);head.material=rabbitFur;
@@ -384,21 +384,22 @@
    const ear=B.MeshBuilder.CreateSphere("rabbit tapered upright ear",{diameter:.19,segments:16},scene);ear.parent=pivot;ear.position.y=.19;ear.scaling.set(.55,1.8,.42);ear.rotation.z=side*-.12;ear.material=rabbitFur;
    const inner=B.MeshBuilder.CreateSphere("rabbit pink inner ear",{diameter:.105,segments:12},scene);inner.parent=pivot;inner.position.set(0,.19,.065);inner.scaling.set(.42,1.42,.22);inner.material=rabbitCream;ears.push({pivot,mesh:ear,side});
   }
-  const feet=[],legPivots=[];
+  const feet=[],legPivots=[],frontShoulders=[];
   for(const side of [-1,1]){
    const hind=new B.TransformNode("rabbit hind leg pivot",scene);hind.parent=root;hind.position.set(side*.255,.29,-.30);legPivots.push(hind);
    const thigh=B.MeshBuilder.CreateSphere("rabbit powerful hind leg",{diameter:.27,segments:12},scene);thigh.parent=hind;thigh.position.set(0,-.12,-.015);thigh.scaling.set(.9,1.48,.9);thigh.material=rabbitFur;
    const hock=B.MeshBuilder.CreateSphere("rabbit hind hock",{diameter:.17,segments:10},scene);hock.parent=hind;hock.position.set(0,-.29,.055);hock.scaling.set(.9,1.05,.9);hock.material=rabbitFur;
    const foot=B.MeshBuilder.CreateSphere("rabbit hind foot",{diameter:.29,segments:12},scene);foot.parent=hind;foot.position.set(0,-.36,.14);foot.scaling.set(.9,.58,1.45);foot.material=rabbitCream;feet.push(foot);
-   const fore=new B.TransformNode("rabbit foreleg pivot",scene);fore.parent=root;fore.position.set(side*.19,.29,.25);legPivots.push(fore);
-   const foreleg=B.MeshBuilder.CreateSphere("rabbit foreleg",{diameter:.18,segments:12},scene);foreleg.parent=fore;foreleg.position.set(0,-.14,.015);foreleg.scaling.set(.92,1.65,.92);foreleg.material=rabbitFur;
+   const shoulder=B.MeshBuilder.CreateSphere("rabbit blended front shoulder",{diameter:.255,segments:16},scene);shoulder.parent=root;shoulder.position.set(side*.145,.405,.235);shoulder.scaling.set(.9,1.08,1.02);shoulder.material=rabbitFur;frontShoulders.push(shoulder);
+   const fore=new B.TransformNode("rabbit foreleg pivot",scene);fore.parent=root;fore.position.set(side*.15,.345,.275);legPivots.push(fore);
+   const foreleg=B.MeshBuilder.CreateCapsule("rabbit connected foreleg",{height:.39,radius:.092,tessellation:12,subdivisions:2},scene);foreleg.parent=fore;foreleg.position.set(0,-.145,.015);foreleg.scaling.set(1,1,.94);foreleg.material=rabbitFur;
    const paw=B.MeshBuilder.CreateSphere("rabbit front paw",{diameter:.19,segments:10},scene);paw.parent=fore;paw.position.set(0,-.29,.09);paw.scaling.set(.95,.62,1.25);paw.material=rabbitCream;
   }
   const tail=B.MeshBuilder.CreateSphere("rabbit cotton tail",{diameter:.24,segments:9},scene);tail.parent=root;tail.position.set(0,.52,-.48);tail.material=rabbitCream;
   const catchlights=[];
   eyes.forEach((eye,i)=>{const glint=B.MeshBuilder.CreateSphere("rabbit eye catchlight",{diameter:.022,segments:6},scene);glint.parent=root;glint.position.set(i===0?-.185:.155,.80,.595);glint.material=gold;catchlights.push(glint);});
   const temperament=["curious","shy","social"][rabbits.length%3];
-  rabbits.push({root,body,head,nose,ears,feet,legPivots,tail,whiskers,homeX:x,homeZ:z,phase,temperament,state:"idle",stateTimer:1.8+phase*.3,alert:0,vx:0,vz:0,gaitPhase:phase});
+  rabbits.push({root,body,head,nose,ears,feet,legPivots,frontShoulders,tail,whiskers,homeX:x,homeZ:z,phase,temperament,state:"idle",stateTimer:1.8+phase*.3,alert:0,vx:0,vz:0,gaitPhase:phase});
  }
  createRabbit(-15,-10,.5);createRabbit(25,8,2.4);createRabbit(5,19,4.2);
  function updateRabbits(t,dt){
