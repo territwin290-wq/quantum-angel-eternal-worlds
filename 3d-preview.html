@@ -558,7 +558,7 @@
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
- const torso=part(B.MeshBuilder.CreateCapsule("shorter fitted shirt",{height:1.9,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.35,0),cloth);torso.scaling.set(.9,1,.82);
+ const torso=part(B.MeshBuilder.CreateCapsule("waist length fitted shirt",{height:1.65,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.55,0),cloth);torso.scaling.set(.9,1,.82);
  const neckBase=part(B.MeshBuilder.CreateCylinder("traveller neck", {height:.38,diameterTop:.34,diameterBottom:.42,tessellation:16},scene),avatar,new B.Vector3(0,3.12,0),skin);
  const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:28},scene),avatar,new B.Vector3(0,3.55,0),skin);head.scaling.set(.94,1.04,.9);
  const jaw=part(B.MeshBuilder.CreateSphere("traveller jaw and cheeks",{diameter:.72,segments:20},scene),avatar,new B.Vector3(0,3.32,.12),skin);jaw.scaling.set(.92,.58,.78);
@@ -570,9 +570,11 @@
  const armL=part(B.MeshBuilder.CreateCapsule("left arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(-.72,2.25,0),cloth);armL.rotation.z=-.18;
  const armR=part(B.MeshBuilder.CreateCapsule("right arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(.72,2.25,0),cloth);armR.rotation.z=.18;
  const trouserMat=mat("tailored deep blue trousers","#263e62",.9);
- const legL=part(B.MeshBuilder.CreateCapsule("left fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(-.235,.73,0),trouserMat);legL.scaling.set(1,1,.94);
- const legR=part(B.MeshBuilder.CreateCapsule("right fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(.235,.73,0),trouserMat);legR.scaling.set(1,1,.94);
- const pelvis=part(B.MeshBuilder.CreateCylinder("fitted trouser waist",{height:.56,diameterTop:.9,diameterBottom:.72,tessellation:24},scene),avatar,new B.Vector3(0,1.28,0),trouserMat);pelvis.scaling.z=.82;
+ const legLPivot=new B.TransformNode("left trouser hip joint",scene);legLPivot.parent=avatar;legLPivot.position.set(-.235,1.48,0);
+ const legRPivot=new B.TransformNode("right trouser hip joint",scene);legRPivot.parent=avatar;legRPivot.position.set(.235,1.48,0);
+ const legL=part(B.MeshBuilder.CreateCapsule("left fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),legLPivot,new B.Vector3(0,-.775,0),trouserMat);legL.scaling.set(1,1,.94);
+ const legR=part(B.MeshBuilder.CreateCapsule("right fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),legRPivot,new B.Vector3(0,-.775,0),trouserMat);legR.scaling.set(1,1,.94);
+ const pelvis=part(B.MeshBuilder.CreateCylinder("fitted trouser waist",{height:.68,diameterTop:.98,diameterBottom:.78,tessellation:24},scene),avatar,new B.Vector3(0,1.38,0),trouserMat);pelvis.scaling.z=.82;
  const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.025,.02,.018);eyeMat.specularColor=new B.Color3(.12,.12,.12);
  // Facial features are children of the head so they follow its movement and stay attached.
  const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.115,segments:16},scene),head,new B.Vector3(-.19,.025,.475),eyeMat);eyeL.scaling.set(.82,1,.32);
@@ -584,7 +586,7 @@
  const browL=part(B.MeshBuilder.CreateCapsule("left expressive eyebrow",{height:.17,radius:.018,tessellation:10},scene),head,new B.Vector3(-.19,.135,.455),browMat);browL.rotation.z=-Math.PI/2-.08;
  const browR=part(B.MeshBuilder.CreateCapsule("right expressive eyebrow",{height:.17,radius:.018,tessellation:10},scene),head,new B.Vector3(.19,.135,.455),browMat);browR.rotation.z=-Math.PI/2+.08;
  const nose=part(B.MeshBuilder.CreateSphere("subtle nose",{diameter:.055,segments:12},scene),head,new B.Vector3(0,-.065,.478),skin);nose.scaling.set(.62,.48,.45);
- const belt=part(B.MeshBuilder.CreateTorus("traveller belt", {diameter:1.02,thickness:.09,tessellation:24},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.rotation.x=Math.PI/2;
+ const belt=part(B.MeshBuilder.CreateBox("hidden legacy belt anchor",{size:.01},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.isVisible=false;
  const shoulderL=part(B.MeshBuilder.CreateSphere("left shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(-.68,2.88,0),stone);
  const shoulderR=part(B.MeshBuilder.CreateSphere("right shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(.68,2.88,0),stone);
  const bootL=part(B.MeshBuilder.CreateCylinder("left boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),avatar,new B.Vector3(-.27,.12,.08),bark);
@@ -881,7 +883,7 @@
   const moving=mag>.08,speed=(input.run||gamepad.run||keys.shift?10:5.5);
   const gait=moving?Math.sin(t*((input.run||gamepad.run||keys.shift)?15:9))*.48:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
-  armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legL.rotation.x=-gait;legR.rotation.x=gait;
+  armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legLPivot.rotation.x=-gait;legRPivot.rotation.x=gait;
   if(moving){avatar.rotation.z=0;head.rotation.x=0;}
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
   // Speech mouth shapes: open, wide and rounded forms follow the spoken line.
