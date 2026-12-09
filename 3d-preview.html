@@ -589,8 +589,8 @@
  const belt=part(B.MeshBuilder.CreateBox("hidden legacy belt anchor",{size:.01},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.isVisible=false;
  const shoulderL=part(B.MeshBuilder.CreateSphere("left shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(-.68,2.88,0),stone);
  const shoulderR=part(B.MeshBuilder.CreateSphere("right shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(.68,2.88,0),stone);
- const bootL=part(B.MeshBuilder.CreateCylinder("left boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),avatar,new B.Vector3(-.27,.12,.08),bark);
- const bootR=part(B.MeshBuilder.CreateCylinder("right boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),avatar,new B.Vector3(.27,.12,.08),bark);
+ const bootL=part(B.MeshBuilder.CreateCylinder("left boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),legLPivot,new B.Vector3(0,-1.36,.08),bark);
+ const bootR=part(B.MeshBuilder.CreateCylinder("right boot",{height:.42,diameterTop:.42,diameterBottom:.48,tessellation:10},scene),legRPivot,new B.Vector3(0,-1.36,.08),bark);
  const wingL=part(B.MeshBuilder.CreateSphere("left wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(-1.05,2.65,.05),wingmat);wingL.scaling.set(.25,1.35,.5);wingL.rotation.z=-.55;
  const wingR=part(B.MeshBuilder.CreateSphere("right wing",{diameter:1,segments:12},scene),avatar,new B.Vector3(1.05,2.65,.05),wingmat);wingR.scaling.set(.25,1.35,.5);wingR.rotation.z=.55;
  const feathers=[];
