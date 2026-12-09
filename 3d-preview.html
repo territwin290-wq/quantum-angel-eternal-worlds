@@ -356,6 +356,18 @@
    animal.tail.rotation.x=Math.sin(t*2.3+animal.phase)*.22;
    animal.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.35:.35)+Math.sin(t*1.7+animal.phase+j)*.08;});
    animal.legs.forEach(leg=>{const walking=pace>.12;const stride=walking?Math.sin(t*(fleeing?8.5:6.2)+leg.phase)*(fleeing?.28:.16):Math.sin(t*.9+leg.phase)*.006;leg.mesh.rotation.x=stride;leg.hoof.rotation.x=-stride*.22;});
+   // Correct ground contact from the animated hoof bounds, not the unanimated shoulder sample.
+   let clearance=0;
+   animal.legs.forEach(leg=>{
+    leg.hoof.computeWorldMatrix(true);
+    const bounds=leg.hoof.getBoundingInfo().boundingBox;
+    const footX=(bounds.minimumWorld.x+bounds.maximumWorld.x)*.5;
+    const footZ=(bounds.minimumWorld.z+bounds.maximumWorld.z)*.5;
+    const groundY=terrainHeight(footX,footZ);
+    clearance=Math.max(clearance,groundY+.045-bounds.minimumWorld.y);
+   });
+   if(clearance>0)animal.root.position.y+=clearance;
+
   });
  }
 
