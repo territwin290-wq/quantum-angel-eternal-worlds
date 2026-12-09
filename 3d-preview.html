@@ -675,14 +675,24 @@
  const resourceCounts={wood:0,herbs:0,crystals:0};
  const resourceLabels={wood:"Wood",herbs:"Herbs",crystals:"Crystals"};
  const resourceNodes=[];
- const resourceMaterials={wood:mat("gatherable wood","#9b7048",.95),herbs:mat("gatherable herbs","#62a66d",.9),crystals:mat("gatherable crystal","#65dce8",.22)};
+ const herbLeafMat=mat("bright gatherable herb leaves","#a8e85b",.72);herbLeafMat.emissiveColor=new B.Color3(.12,.28,.025);
+ const herbBloomMat=mat("violet herb blossoms","#b58aff",.55);herbBloomMat.emissiveColor=new B.Color3(.22,.08,.42);
+ const herbGlowMat=mat("herb gathering glow","#e3ff8a",.3);herbGlowMat.emissiveColor=new B.Color3(.45,.72,.12);
+ const resourceMaterials={wood:mat("gatherable wood","#9b7048",.95),herbs:herbLeafMat,crystals:mat("gatherable crystal","#65dce8",.22)};
  function createResource(type,x,z){
   const root=new B.TransformNode("gatherable "+type,scene);root.position.set(x,terrainHeight(x,z),z);
   if(type==="wood"){
    for(let i=0;i<3;i++){const log=B.MeshBuilder.CreateCylinder("fallen branch",{height:1.05,diameter:.16,tessellation:8},scene);log.parent=root;log.rotation.z=Math.PI/2+(i-1)*.16;log.rotation.y=i*.55;log.position.set((i-1)*.12,.13+i*.025,0);log.material=resourceMaterials.wood;}
   }else if(type==="herbs"){
-   for(let i=0;i<5;i++){const leaf=B.MeshBuilder.CreateSphere("wild herb leaf",{diameter:.34,segments:8},scene);leaf.parent=root;leaf.position.set(Math.cos(i*1.25)*.18,.22,Math.sin(i*1.25)*.18);leaf.scaling.set(.55,1.7,.34);leaf.rotation.z=(i-2)*.24;leaf.material=resourceMaterials.herbs;}
-   const flower=B.MeshBuilder.CreateSphere("herb flower",{diameter:.13,segments:8},scene);flower.parent=root;flower.position.y=.55;flower.material=gold;
+   for(let i=0;i<7;i++){
+    const angle=i*Math.PI*2/7,height=.28+(i%3)*.1;
+    const stem=B.MeshBuilder.CreateCylinder("bright herb stem",{height:.48+height,diameter:.045,tessellation:7},scene);stem.parent=root;stem.position.set(Math.cos(angle)*.12,.25+height*.35,Math.sin(angle)*.12);stem.rotation.z=Math.cos(angle)*-.24;stem.rotation.x=Math.sin(angle)*.24;stem.material=herbLeafMat;
+    const leaf=B.MeshBuilder.CreateSphere("distinctive lime herb leaf",{diameter:.34,segments:10},scene);leaf.parent=root;leaf.position.set(Math.cos(angle)*.24,.24+height*.35,Math.sin(angle)*.24);leaf.scaling.set(.48,1.45,.34);leaf.rotation.z=-Math.cos(angle)*.55;leaf.rotation.x=Math.sin(angle)*.35;leaf.material=resourceMaterials.herbs;
+    const bloom=B.MeshBuilder.CreateSphere("violet herb flower",{diameter:.19,segments:12},scene);bloom.parent=root;bloom.position.set(Math.cos(angle)*.12,.58+height,Math.sin(angle)*.12);bloom.scaling.set(1,.72,1);bloom.material=herbBloomMat;
+    for(let petal=0;petal<4;petal++){const p=B.MeshBuilder.CreateSphere("herb flower petal",{diameter:.095,segments:8},scene);p.parent=bloom;p.position.set(Math.cos(petal*Math.PI/2)*.38,0,Math.sin(petal*Math.PI/2)*.38);p.scaling.set(1,.7,1);p.material=herbBloomMat;}
+   }
+   const marker=B.MeshBuilder.CreateTorus("herb pickup halo",{diameter:.72,thickness:.035,tessellation:16},scene);marker.parent=root;marker.position.y=1.05;marker.rotation.x=Math.PI/2;marker.material=herbGlowMat;
+   const spark=B.MeshBuilder.CreatePolyhedron("herb pickup sparkle",{type:1,size:.12},scene);spark.parent=root;spark.position.y=1.35;spark.material=herbGlowMat;
   }else{
    for(let i=0;i<3;i++){const shard=B.MeshBuilder.CreatePolyhedron("loose mana crystal",{type:1,size:.42-i*.055},scene);shard.parent=root;shard.position.set((i-1)*.23,.35+(i%2)*.12,0);shard.scaling.set(.72,1.5,.72);shard.rotation.z=(i-1)*.2;shard.material=resourceMaterials.crystals;}
   }
@@ -818,7 +828,7 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
   updateSky(t);
-  resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;});
+  resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;if(node.type==="herbs"){node.root.getChildMeshes().filter(m=>m.name==="herb pickup halo"||m.name==="herb pickup sparkle").forEach((m,i)=>{m.position.y=(i===0?1.05:1.35)+Math.sin(t*2.4+node.phase)*.07;m.rotation.y=t*.55+node.phase;});}});
   const nearby=findNearestResource();
   if(performance.now()>gatherMessageUntil)status.innerHTML=nearby?'Nearby: <strong>'+resourceLabels[nearby.type]+'</strong> · Press <strong>E</strong> or GATHER':'Explore the frontier · <strong>Find resources to gather</strong>';
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
