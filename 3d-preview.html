@@ -141,7 +141,7 @@
 
  // Layered trees with a reusable silhouette and real cast shadows.
  const windTrees=[],treeSnowCaps=[],shelterTrees=[],solidObstacles=[];
- function tree(x,z,s=1){
+ function tree(x,z,s=1,species=0){
   const root=new B.TransformNode("detailed ancient tree",scene);root.position.set(x,0,z);
   solidObstacles.push({x,z,r:1.45*s+.55});windTrees.push(root);shelterTrees.push(root);
   const trunk=B.MeshBuilder.CreateCylinder("tapered tree trunk",{height:5.1*s,diameterTop:.34*s,diameterBottom:1.02*s,tessellation:14},scene);
@@ -157,17 +157,28 @@
    const a=j*Math.PI/2+.35,branch=B.MeshBuilder.CreateCylinder("angled tree branch",{height:2.35*s,diameterTop:.12*s,diameterBottom:.28*s,tessellation:9},scene);
    branch.parent=root;branch.position.set(Math.cos(a)*.72*s,3.45*s,Math.sin(a)*.72*s);branch.rotation.z=Math.cos(a)*-.72;branch.rotation.x=Math.sin(a)*.72;branch.material=bark;pieces.push(branch);
   }
-  const clusters=[
-   [0,5.1,0,4.3],[1.45,4.75,.2,3.0],[-1.35,4.7,.15,3.15],[.2,4.65,1.35,3.1],[-.15,4.8,-1.35,3.2],
-   [.15,6.25,.1,3.05],[1.0,5.9,-.65,2.35],[-.95,5.85,.65,2.45]
-  ];
-  clusters.forEach((v,j)=>{const crown=B.MeshBuilder.CreateSphere("layered canopy cluster",{diameter:v[3]*s,segments:18},scene);crown.parent=root;crown.position.set(v[0]*s,v[1]*s,v[2]*s);crown.scaling.y=j===0?.82:1.04;crown.material=j%3===0?leaf2:leaf;pieces.push(crown);});
+  if(species===2){
+   // Evergreen trees have layered conical crowns.
+   [[3.65,3.65],[4.55,3.15],[5.35,2.55],[6.05,1.85]].forEach((v,j)=>{
+    const tier=B.MeshBuilder.CreateCylinder("layered evergreen crown",{height:2.45*s,diameterTop:.04*s,diameterBottom:v[1]*s,tessellation:10},scene);
+    tier.parent=root;tier.position.set(0,v[0]*s,0);tier.material=j%2?leaf:leaf2;pieces.push(tier);
+   });
+  }else{
+   const clusters=species===1?[
+    [0,5.05,0,3.65],[.72,4.7,.15,2.45],[-.7,4.7,.1,2.5],[.1,4.75,.72,2.45],[-.1,4.8,-.72,2.5],
+    [0,6.2,0,2.45],[.48,5.85,-.4,1.9],[-.45,5.85,.4,1.9]
+   ]:[
+    [0,5.1,0,4.3],[1.45,4.75,.2,3.0],[-1.35,4.7,.15,3.15],[.2,4.65,1.35,3.1],[-.15,4.8,-1.35,3.2],
+    [.15,6.25,.1,3.05],[1.0,5.9,-.65,2.35],[-.95,5.85,.65,2.45]
+   ];
+   clusters.forEach((v,j)=>{const crown=B.MeshBuilder.CreateSphere("layered canopy cluster",{diameter:v[3]*s,segments:18},scene);crown.parent=root;crown.position.set(v[0]*s,v[1]*s,v[2]*s);crown.scaling.y=species===1?1.22:(j===0?.82:1.04);crown.scaling.x=species===1?.78:1;crown.material=j%3===0?leaf2:leaf;pieces.push(crown);});
+  }
   const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:4.1*s,segments:14},scene);
   snowCap.position.set(-.3*s,6.45*s,0);snowCap.scaling.y=.2;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);
   pieces.push(snowCap);pieces.forEach(m=>{m.receiveShadows=true;shadow.addShadowCaster(m);});
   return root
  }
- [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach(v=>tree(...v));
+ [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3));
 // Low, layered shrubs bring depth to the forest floor and move with the same breeze.
  const windBushes=[];
  for(let i=0;i<30;i++){
