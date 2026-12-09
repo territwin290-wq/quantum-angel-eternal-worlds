@@ -348,7 +348,7 @@
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
    animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
-   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))-.10;
+   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))+.04;
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
    const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*(sheltered?.07:.18);
