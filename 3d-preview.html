@@ -558,7 +558,7 @@
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
- const torso=part(B.MeshBuilder.CreateCapsule("traveller torso",{height:2.3,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.0,0),cloth);torso.scaling.set(.9,1.04,.82);
+ const torso=part(B.MeshBuilder.CreateCapsule("shorter fitted shirt",{height:1.9,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.35,0),cloth);torso.scaling.set(.9,1,.82);
  const neckBase=part(B.MeshBuilder.CreateCylinder("traveller neck", {height:.38,diameterTop:.34,diameterBottom:.42,tessellation:16},scene),avatar,new B.Vector3(0,3.12,0),skin);
  const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:28},scene),avatar,new B.Vector3(0,3.55,0),skin);head.scaling.set(.94,1.04,.9);
  const jaw=part(B.MeshBuilder.CreateSphere("traveller jaw and cheeks",{diameter:.72,segments:20},scene),avatar,new B.Vector3(0,3.32,.12),skin);jaw.scaling.set(.92,.58,.78);
@@ -572,9 +572,7 @@
  const trouserMat=mat("tailored deep blue trousers","#263e62",.9);
  const legL=part(B.MeshBuilder.CreateCapsule("left fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(-.235,.73,0),trouserMat);legL.scaling.set(1,1,.94);
  const legR=part(B.MeshBuilder.CreateCapsule("right fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(.235,.73,0),trouserMat);legR.scaling.set(1,1,.94);
- const pelvis=part(B.MeshBuilder.CreateCylinder("tailored trouser waist",{height:.72,diameterTop:.88,diameterBottom:.72,tessellation:24},scene),avatar,new B.Vector3(0,1.28,0),trouserMat);pelvis.scaling.z=.82;
- const beltMat=mat("simple leather trouser belt","#68482f",.82);
- const waistBelt=part(B.MeshBuilder.CreateCylinder("slim waist belt",{height:.105,diameterTop:.88,diameterBottom:.88,tessellation:24},scene),avatar,new B.Vector3(0,1.64,0),beltMat);waistBelt.scaling.z=.82;
+ const pelvis=part(B.MeshBuilder.CreateCylinder("fitted trouser waist",{height:.56,diameterTop:.9,diameterBottom:.72,tessellation:24},scene),avatar,new B.Vector3(0,1.28,0),trouserMat);pelvis.scaling.z=.82;
  const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.025,.02,.018);eyeMat.specularColor=new B.Color3(.12,.12,.12);
  // Facial features are children of the head so they follow its movement and stay attached.
  const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.115,segments:16},scene),head,new B.Vector3(-.19,.025,.475),eyeMat);eyeL.scaling.set(.82,1,.32);
