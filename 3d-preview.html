@@ -563,7 +563,8 @@
  const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:28},scene),avatar,new B.Vector3(0,3.55,0),skin);head.scaling.set(.94,1.04,.9);
  const jaw=part(B.MeshBuilder.CreateSphere("traveller jaw and cheeks",{diameter:.72,segments:20},scene),avatar,new B.Vector3(0,3.32,.12),skin);jaw.scaling.set(.92,.58,.78);
  const hair=part(B.MeshBuilder.CreateSphere("hair",{diameter:1.08,segments:24},scene),avatar,new B.Vector3(0,3.86,-.08),bark);hair.scaling.set(1.02,.66,.98);
- const fringe=[];for(let k=-1;k<=1;k++){const lock=part(B.MeshBuilder.CreateSphere("layered hair fringe",{diameter:.34,segments:14},scene),avatar,new B.Vector3(k*.23,3.68,.36-Math.abs(k)*.035),bark);lock.scaling.set(.72,1.25,.62);lock.rotation.z=-k*.22;fringe.push(lock);}
+ // Keep the forehead clear: the old three-piece fringe overlapped and completely hid the eyes.
+ const fringe=[];
  const earL=part(B.MeshBuilder.CreateSphere("left ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(-.48,3.52,.015),skin);earL.scaling.set(.48,.82,.42);
  const earR=part(B.MeshBuilder.CreateSphere("right ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(.48,3.52,.015),skin);earR.scaling.set(.48,.82,.42);
  const armL=part(B.MeshBuilder.CreateCapsule("left arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(-.72,2.25,0),cloth);armL.rotation.z=-.18;
