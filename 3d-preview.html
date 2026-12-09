@@ -569,9 +569,12 @@
  const earR=part(B.MeshBuilder.CreateSphere("right ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(.48,3.52,.015),skin);earR.scaling.set(.48,.82,.42);
  const armL=part(B.MeshBuilder.CreateCapsule("left arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(-.72,2.25,0),cloth);armL.rotation.z=-.18;
  const armR=part(B.MeshBuilder.CreateCapsule("right arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(.72,2.25,0),cloth);armR.rotation.z=.18;
- const legL=part(B.MeshBuilder.CreateCapsule("left trouser leg",{height:1.45,radius:.19,tessellation:20},scene),avatar,new B.Vector3(-.27,.72,0),cloth);
- const legR=part(B.MeshBuilder.CreateCapsule("right trouser leg",{height:1.45,radius:.19,tessellation:20},scene),avatar,new B.Vector3(.27,.72,0),cloth);
- const pelvis=part(B.MeshBuilder.CreateSphere("traveller fitted waist and seat",{diameter:1,segments:20},scene),avatar,new B.Vector3(0,1.25,-.015),cloth);pelvis.scaling.set(.52,.43,.39);
+ const trouserMat=mat("tailored deep blue trousers","#263e62",.9);
+ const legL=part(B.MeshBuilder.CreateCapsule("left fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(-.235,.73,0),trouserMat);legL.scaling.set(1,1,.94);
+ const legR=part(B.MeshBuilder.CreateCapsule("right fitted trouser leg",{height:1.55,radius:.155,tessellation:24},scene),avatar,new B.Vector3(.235,.73,0),trouserMat);legR.scaling.set(1,1,.94);
+ const pelvis=part(B.MeshBuilder.CreateCylinder("tailored trouser waist",{height:.72,diameterTop:.88,diameterBottom:.72,tessellation:24},scene),avatar,new B.Vector3(0,1.28,0),trouserMat);pelvis.scaling.z=.82;
+ const beltMat=mat("simple leather trouser belt","#68482f",.82);
+ const waistBelt=part(B.MeshBuilder.CreateCylinder("slim waist belt",{height:.105,diameterTop:.88,diameterBottom:.88,tessellation:24},scene),avatar,new B.Vector3(0,1.64,0),beltMat);waistBelt.scaling.z=.82;
  const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.025,.02,.018);eyeMat.specularColor=new B.Color3(.12,.12,.12);
  // Facial features are children of the head so they follow its movement and stay attached.
  const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.115,segments:16},scene),head,new B.Vector3(-.19,.025,.475),eyeMat);eyeL.scaling.set(.82,1,.32);
