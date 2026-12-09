@@ -120,19 +120,19 @@
  const reedMat=new B.StandardMaterial("river reeds",scene);reedMat.diffuseColor=B.Color3.FromHexString("#718d48");reedMat.specularColor=new B.Color3(.04,.05,.02);
  const riverBankMeshes=[];
  for(const side of [-1,1]){
-  const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:3.5,height:55,subdivisions:24},scene);
-  bank.position.set(17+Math.cos(-.35)*side*7.05,0,3-Math.sin(-.35)*side*7.05);bank.rotation.y=-.35;bank.material=riverBankMat;bank.receiveShadows=true;
+  const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:2.6,height:53,subdivisions:24},scene);
+  bank.position.set(17+Math.cos(-.35)*side*7.65,0,3-Math.sin(-.35)*side*7.65);bank.rotation.y=-.35;bank.material=riverBankMat;bank.receiveShadows=true;
   const bp=bank.getVerticesData(B.VertexBuffer.PositionKind);
-  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.045;}
+  for(let k=0;k<bp.length;k+=3){const wx=bank.position.x+Math.cos(-.35)*bp[k]+Math.sin(-.35)*bp[k+2],wz=bank.position.z-Math.sin(-.35)*bp[k]+Math.cos(-.35)*bp[k+2];bp[k+1]=terrainHeight(wx,wz)+.085;}
   bank.updateVerticesData(B.VertexBuffer.PositionKind,bp);const bn=[];B.VertexData.ComputeNormals(bp,bank.getIndices(),bn);bank.setVerticesData(B.VertexBuffer.NormalKind,bn);bank.refreshBoundingInfo();riverBankMeshes.push(bank);
   for(let j=0;j<18;j++){
-   const lz=-25+j*2.85+(Math.random()-.5)*1.1,lx=side*(5.9+Math.random()*2.5);
+   const lz=-25+j*2.85+(Math.random()-.5)*1.1,lx=side*(6.7+Math.random()*1.8);
    const wx=17+Math.cos(-.35)*lx+Math.sin(-.35)*lz,wz=3-Math.sin(-.35)*lx+Math.cos(-.35)*lz,gy=terrainHeight(wx,wz);
    const pebble=B.MeshBuilder.CreatePolyhedron("smooth river pebble",{type:1,size:.16+Math.random()*.2},scene);
    pebble.position.set(wx,gy+.08,wz);pebble.scaling.set(1.25,.55,.9);pebble.rotation.y=Math.random()*Math.PI;pebble.material=riverPebbleMat;
   }
   for(let j=0;j<10;j++){
-   const lz=-23+j*5.1+(Math.random()-.5)*1.4,lx=side*(6.1+Math.random()*1.8);
+   const lz=-23+j*5.1+(Math.random()-.5)*1.4,lx=side*(6.8+Math.random()*1.5);
    const wx=17+Math.cos(-.35)*lx+Math.sin(-.35)*lz,wz=3-Math.sin(-.35)*lx+Math.cos(-.35)*lz,gy=terrainHeight(wx,wz);
    const clump=new B.TransformNode("river reed clump",scene);clump.position.set(wx,gy,wz);
    for(let k=0;k<3;k++){const a=k*Math.PI*2/3,stem=B.MeshBuilder.CreateCylinder("slender river reed",{height:1.05+Math.random()*.55,diameterTop:.025,diameterBottom:.055,tessellation:6},scene);stem.parent=clump;stem.position.set(Math.cos(a)*.13,.52,Math.sin(a)*.13);stem.rotation.z=Math.cos(a)*-.12;stem.rotation.x=Math.sin(a)*.12;stem.material=reedMat;}
