@@ -348,7 +348,7 @@
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
    animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
-   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))+.04;
+   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))+.38;
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
    const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*(sheltered?.07:.18);
@@ -545,16 +545,28 @@
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
- const torso=part(B.MeshBuilder.CreateCapsule("traveller torso",{height:2.3,radius:.48},scene),avatar,new B.Vector3(0,2.0,0),cloth);
- const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:20},scene),avatar,new B.Vector3(0,3.55,0),skin);
- const hair=part(B.MeshBuilder.CreateSphere("hair",{diameter:1.08,segments:16},scene),avatar,new B.Vector3(0,3.82,-.08),bark);hair.scaling.y=.62;
+ const torso=part(B.MeshBuilder.CreateCapsule("traveller torso",{height:2.3,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.0,0),cloth);torso.scaling.set(.9,1.04,.82);
+ const neckBase=part(B.MeshBuilder.CreateCylinder("traveller neck", {height:.38,diameterTop:.34,diameterBottom:.42,tessellation:16},scene),avatar,new B.Vector3(0,3.12,0),skin);
+ const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:28},scene),avatar,new B.Vector3(0,3.55,0),skin);head.scaling.set(.94,1.04,.9);
+ const jaw=part(B.MeshBuilder.CreateSphere("traveller jaw and cheeks",{diameter:.72,segments:20},scene),avatar,new B.Vector3(0,3.32,.12),skin);jaw.scaling.set(.92,.58,.78);
+ const hair=part(B.MeshBuilder.CreateSphere("hair",{diameter:1.08,segments:24},scene),avatar,new B.Vector3(0,3.86,-.08),bark);hair.scaling.set(1.02,.66,.98);
+ const fringe=[];for(let k=-1;k<=1;k++){const lock=part(B.MeshBuilder.CreateSphere("layered hair fringe",{diameter:.34,segments:14},scene),avatar,new B.Vector3(k*.23,3.68,.36-Math.abs(k)*.035),bark);lock.scaling.set(.72,1.25,.62);lock.rotation.z=-k*.22;fringe.push(lock);}
+ const earL=part(B.MeshBuilder.CreateSphere("left ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(-.48,3.52,.015),skin);earL.scaling.set(.48,.82,.42);
+ const earR=part(B.MeshBuilder.CreateSphere("right ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(.48,3.52,.015),skin);earR.scaling.set(.48,.82,.42);
  const armL=part(B.MeshBuilder.CreateCapsule("left arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(-.72,2.25,0),cloth);armL.rotation.z=-.18;
  const armR=part(B.MeshBuilder.CreateCapsule("right arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(.72,2.25,0),cloth);armR.rotation.z=.18;
  const legL=part(B.MeshBuilder.CreateCapsule("left leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(-.27,.72,0),bark);
  const legR=part(B.MeshBuilder.CreateCapsule("right leg",{height:1.45,radius:.22},scene),avatar,new B.Vector3(.27,.72,0),bark);
  const eyeMat=new B.StandardMaterial("deep eyes",scene);eyeMat.diffuseColor=new B.Color3(.045,.035,.03);
  const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.13,segments:12},scene),avatar,new B.Vector3(-.19,3.58,.45),eyeMat);eyeL.scaling.set(.72,1,.35);
- const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.13,segments:12},scene),avatar,new B.Vector3(.19,3.58,.45),eyeMat);eyeR.scaling.set(.72,1,.35);
+ const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.13,segments:16},scene),avatar,new B.Vector3(.19,3.58,.45),eyeMat);eyeR.scaling.set(.72,1,.35);
+ const eyeGlintMat=new B.StandardMaterial("eye catchlights",scene);eyeGlintMat.diffuseColor=new B.Color3(1,1,1);eyeGlintMat.emissiveColor=new B.Color3(.18,.18,.18);
+ const glintL=part(B.MeshBuilder.CreateSphere("left eye catchlight",{diameter:.045,segments:10},scene),avatar,new B.Vector3(-.215,3.615,.485),eyeGlintMat);
+ const glintR=part(B.MeshBuilder.CreateSphere("right eye catchlight",{diameter:.045,segments:10},scene),avatar,new B.Vector3(.165,3.615,.485),eyeGlintMat);
+ const browMat=new B.StandardMaterial("eyebrow material",scene);browMat.diffuseColor=new B.Color3(.16,.105,.065);
+ const browL=part(B.MeshBuilder.CreateCapsule("left expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),avatar,new B.Vector3(-.19,3.72,.43),browMat);browL.rotation.z=-Math.PI/2-.12;
+ const browR=part(B.MeshBuilder.CreateCapsule("right expressive eyebrow",{height:.22,radius:.035,tessellation:10},scene),avatar,new B.Vector3(.19,3.72,.43),browMat);browR.rotation.z=-Math.PI/2+.12;
+ const nose=part(B.MeshBuilder.CreateSphere("subtle nose",{diameter:.095,segments:12},scene),avatar,new B.Vector3(0,3.48,.46),skin);nose.scaling.set(.72,.55,.65);
  const belt=part(B.MeshBuilder.CreateTorus("traveller belt", {diameter:1.02,thickness:.09,tessellation:24},scene),avatar,new B.Vector3(0,1.55,0),gold);belt.rotation.x=Math.PI/2;
  const shoulderL=part(B.MeshBuilder.CreateSphere("left shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(-.68,2.88,0),stone);
  const shoulderR=part(B.MeshBuilder.CreateSphere("right shoulder guard",{diameter:.62,segments:12},scene),avatar,new B.Vector3(.68,2.88,0),stone);
@@ -568,7 +580,19 @@
  const lamiaTailPath=[new B.Vector3(0,1.45,-.12),new B.Vector3(-.12,1.02,-.72),new B.Vector3(-.48,.58,-1.38),new B.Vector3(-.82,.36,-2.05),new B.Vector3(-.58,.28,-2.78),new B.Vector3(.05,.24,-3.32),new B.Vector3(.72,.22,-3.68)];
  const serpent=B.MeshBuilder.CreateTube("lamia flowing tapered tail",{path:lamiaTailPath,radius:.48,tessellation:20,radiusFunction:(i,distance)=>.5*(1-.88*(i/(lamiaTailPath.length-1)))},scene);serpent.parent=avatar;serpent.material=scale;serpent.isVisible=false;shadow.addShadowCaster(serpent);
  const tailTip=part(B.MeshBuilder.CreateSphere("lamia tapered tail tip",{diameter:.34,segments:14},scene),avatar,new B.Vector3(.72,.22,-3.68),scale);tailTip.isVisible=false;
- const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:24},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
+ const slime=B.MeshBuilder.CreateSphere("slime body",{diameter:2.1,segments:32},scene);slime.parent=avatar;slime.position.y=1.05;slime.scaling.y=.7;slime.material=crystal;slime.isVisible=false;shadow.addShadowCaster(slime);
+ const slimeWhite=new B.StandardMaterial("slime eye whites",scene);slimeWhite.diffuseColor=new B.Color3(.92,.98,1);slimeWhite.emissiveColor=new B.Color3(.12,.2,.28);
+ const slimeBlue=new B.StandardMaterial("slime brilliant blue irises",scene);slimeBlue.diffuseColor=new B.Color3(.025,.48,.95);slimeBlue.emissiveColor=new B.Color3(.015,.12,.3);
+ const slimeDark=new B.StandardMaterial("slime pupils and smile",scene);slimeDark.diffuseColor=new B.Color3(.012,.035,.09);
+ const slimeGlint=new B.StandardMaterial("slime eye sparkle",scene);slimeGlint.diffuseColor=new B.Color3(1,1,1);slimeGlint.emissiveColor=new B.Color3(.65,.85,1);
+ const slimeFaceParts=[];
+ for(const side of [-1,1]){const white=B.MeshBuilder.CreateSphere("slime expressive eye",{diameter:.39,segments:20},scene);white.parent=avatar;white.position.set(side*.37,1.28,.89);white.scaling.set(.82,1.12,.42);white.material=slimeWhite;slimeFaceParts.push(white);
+ const iris=B.MeshBuilder.CreateSphere("slime blue iris",{diameter:.255,segments:18},scene);iris.parent=avatar;iris.position.set(side*.37,1.27,.97);iris.scaling.set(.8,1.12,.42);iris.material=slimeBlue;slimeFaceParts.push(iris);
+ const pupil=B.MeshBuilder.CreateSphere("slime dark pupil",{diameter:.12,segments:14},scene);pupil.parent=avatar;pupil.position.set(side*.37,1.27,1.025);pupil.scaling.set(.85,1.15,.4);pupil.material=slimeDark;slimeFaceParts.push(pupil);
+ const sparkle=B.MeshBuilder.CreateSphere("slime eye sparkle",{diameter:.075,segments:10},scene);sparkle.parent=avatar;sparkle.position.set(side*.37-.045,1.34,1.055);sparkle.material=slimeGlint;slimeFaceParts.push(sparkle);}
+ const smilePath=[new B.Vector3(-.16,1.01,1.015),new B.Vector3(-.08,.975,1.04),new B.Vector3(0,.965,1.05),new B.Vector3(.08,.975,1.04),new B.Vector3(.16,1.01,1.015)];
+ const slimeSmile=B.MeshBuilder.CreateTube("slime cheerful curved smile",{path:smilePath,radius:.018,tessellation:8},scene);slimeSmile.parent=avatar;slimeSmile.material=slimeDark;slimeFaceParts.push(slimeSmile);
+ slimeFaceParts.forEach(m=>{m.isVisible=false;shadow.addShadowCaster(m);});
  const ghostWisp=B.MeshBuilder.CreateCylinder("ghost flowing lower wisp",{height:1.65,diameterTop:.12,diameterBottom:1.02,tessellation:24},scene);ghostWisp.parent=avatar;ghostWisp.position.set(0,.72,-.02);ghostWisp.material=ghostMat;ghostWisp.isVisible=false;
  const ghostOrb=B.MeshBuilder.CreateSphere("ghost soul light",{diameter:.34,segments:16},scene);ghostOrb.parent=avatar;ghostOrb.position.set(0,2.15,-.42);ghostOrb.material=ghostEyeMat;ghostOrb.isVisible=false;
  const hornL=part(B.MeshBuilder.CreateCylinder("dragon horn left",{height:.85,diameterTop:.025,diameterBottom:.22,tessellation:8},scene),avatar,new B.Vector3(-.34,4.05,0),scale);hornL.rotation.z=-.28;hornL.isVisible=false;
@@ -827,7 +851,7 @@
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton",isGhost=r==="Ghost";
   isSkeletonSelected=isSkeleton;
   const humanoid=!isSlime||angelMimic;
-  [torso,head,hair,armL,armR,eyeL,eyeR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);
+  [torso,neckBase,head,jaw,hair,...fringe,earL,earR,armL,armR,eyeL,eyeR,glintL,glintR,browL,browR,nose,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);slimeFaceParts.forEach(m=>m.isVisible=isSlime&&!angelMimic);
   bootL.isVisible=bootR.isVisible=humanoid&&!isLamia&&!isGhost;
   legL.isVisible=legR.isVisible=humanoid&&!isLamia&&!isGhost;
   slime.isVisible=isSlime&&!angelMimic;ghostWisp.isVisible=isGhost;ghostOrb.isVisible=isGhost;
@@ -851,8 +875,8 @@
   jawPivot.setEnabled(isSkeleton);
   humanMouth.isVisible=lowerLip.isVisible=upperTeeth.isVisible=humanoid&&!isDragon&&!isSkeleton;
   dragonMouth.isVisible=isDragon;dragonTeeth.forEach(tooth=>tooth.isVisible=isDragon);
-  torso.isVisible=humanoid&&!isSkeleton;head.isVisible=humanoid&&!isSkeleton;hair.isVisible=humanoid&&!isDragon&&!isSkeleton;
-  eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon&&!isSkeleton;
+  torso.isVisible=humanoid&&!isSkeleton;neckBase.isVisible=humanoid&&!isSkeleton;head.isVisible=humanoid&&!isSkeleton;jaw.isVisible=humanoid&&!isSkeleton;hair.isVisible=humanoid&&!isDragon&&!isSkeleton;fringe.forEach(m=>m.isVisible=humanoid&&!isDragon&&!isSkeleton);earL.isVisible=earR.isVisible=humanoid&&!isDragon&&!isSkeleton;
+  eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon&&!isSkeleton;glintL.isVisible=glintR.isVisible=browL.isVisible=browR.isVisible=nose.isVisible=humanoid&&!isDragon&&!isSkeleton;
   if(isSkeleton){[armL,armR,legL,legR].forEach(m=>m.material=skeletonBone);shoulderL.material=shoulderR.material=skeletonShadow;bootL.material=bootR.material=skeletonShadow;}
   else {[armL,armR].forEach(m=>m.material=isDragon?dragonScale:cloth);[legL,legR].forEach(m=>m.material=isDragon?dragonScale:bark);shoulderL.material=shoulderR.material=isDragon?dragonScale:stone;bootL.material=bootR.material=bark;}
   dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);
