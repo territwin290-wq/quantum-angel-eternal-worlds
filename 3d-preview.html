@@ -260,7 +260,7 @@
    const upper=B.MeshBuilder.CreateCapsule("deer upper leg",{height:.48,radius:.085,tessellation:14,subdivisions:2},scene);upper.parent=pivot;upper.position.y=-.22;upper.material=grazerBodyMat;
    const lower=B.MeshBuilder.CreateCapsule("deer lower leg",{height:.52,radius:.058,tessellation:14,subdivisions:2},scene);lower.parent=pivot;lower.position.y=-.64;lower.material=grazerBodyMat;
    const hoof=B.MeshBuilder.CreateCylinder("deer cloven hoof",{height:.15,diameterTop:.105,diameterBottom:.15,tessellation:10},scene);hoof.parent=pivot;hoof.position.set(0,-.97,.035);hoof.material=grazerDarkMat;
-   legs.push({mesh:pivot,hoof,phase:(side+2)*.8+(front+2)*.7});
+   legs.push({mesh:pivot,hoof,side,front,phase:(side+2)*.8+(front+2)*.7});
   }
   const tail=B.MeshBuilder.CreateSphere("deer white underside tail",{diameter:.22,segments:12},scene);tail.parent=root;tail.position.set(0,1.27,-.79);tail.scaling.set(.58,1.05,.65);tail.material=grazerLightMat;
   wildlife.push({root,head,neck,ears,legs,tail,eyes,homeX:x,homeZ:z,phase,speed:.45+phase*.08,heading:phase});
@@ -348,7 +348,7 @@
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
    animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
-   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))+.38;
+   const centerGround=terrainHeight(animal.root.position.x,animal.root.position.z);animal.root.position.y=centerGround+.02;animal.legs.forEach(leg=>{const footGround=terrainHeight(animal.root.position.x+leg.side*.29,animal.root.position.z+leg.front*.34);leg.mesh.position.y=1.08+(footGround-centerGround);});
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
    const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*(sheltered?.07:.18);
@@ -586,11 +586,11 @@
  const slimeDark=new B.StandardMaterial("slime pupils and smile",scene);slimeDark.diffuseColor=new B.Color3(.012,.035,.09);
  const slimeGlint=new B.StandardMaterial("slime eye sparkle",scene);slimeGlint.diffuseColor=new B.Color3(1,1,1);slimeGlint.emissiveColor=new B.Color3(.65,.85,1);
  const slimeFaceParts=[];
- for(const side of [-1,1]){const white=B.MeshBuilder.CreateSphere("slime expressive eye",{diameter:.39,segments:20},scene);white.parent=avatar;white.position.set(side*.37,1.28,.89);white.scaling.set(.82,1.12,.42);white.material=slimeWhite;slimeFaceParts.push(white);
- const iris=B.MeshBuilder.CreateSphere("slime blue iris",{diameter:.255,segments:18},scene);iris.parent=avatar;iris.position.set(side*.37,1.27,.97);iris.scaling.set(.8,1.12,.42);iris.material=slimeBlue;slimeFaceParts.push(iris);
- const pupil=B.MeshBuilder.CreateSphere("slime dark pupil",{diameter:.12,segments:14},scene);pupil.parent=avatar;pupil.position.set(side*.37,1.27,1.025);pupil.scaling.set(.85,1.15,.4);pupil.material=slimeDark;slimeFaceParts.push(pupil);
- const sparkle=B.MeshBuilder.CreateSphere("slime eye sparkle",{diameter:.075,segments:10},scene);sparkle.parent=avatar;sparkle.position.set(side*.37-.045,1.34,1.055);sparkle.material=slimeGlint;slimeFaceParts.push(sparkle);}
- const smilePath=[new B.Vector3(-.16,1.01,1.015),new B.Vector3(-.08,.975,1.04),new B.Vector3(0,.965,1.05),new B.Vector3(.08,.975,1.04),new B.Vector3(.16,1.01,1.015)];
+ for(const side of [-1,1]){const white=B.MeshBuilder.CreateSphere("slime expressive eye",{diameter:.39,segments:20},scene);white.parent=avatar;white.position.set(side*.37,1.31,1.005);white.scaling.set(.92,1.18,.58);white.material=slimeWhite;slimeFaceParts.push(white);
+ const iris=B.MeshBuilder.CreateSphere("slime blue iris",{diameter:.255,segments:18},scene);iris.parent=avatar;iris.position.set(side*.37,1.30,1.105);iris.scaling.set(.86,1.18,.58);iris.material=slimeBlue;slimeFaceParts.push(iris);
+ const pupil=B.MeshBuilder.CreateSphere("slime dark pupil",{diameter:.12,segments:14},scene);pupil.parent=avatar;pupil.position.set(side*.37,1.30,1.16);pupil.scaling.set(.9,1.22,.58);pupil.material=slimeDark;slimeFaceParts.push(pupil);
+ const sparkle=B.MeshBuilder.CreateSphere("slime eye sparkle",{diameter:.075,segments:10},scene);sparkle.parent=avatar;sparkle.position.set(side*.37-.055,1.39,1.205);sparkle.material=slimeGlint;slimeFaceParts.push(sparkle);}
+ const smilePath=[new B.Vector3(-.16,1.02,1.045),new B.Vector3(-.08,.985,1.075),new B.Vector3(0,.975,1.085),new B.Vector3(.08,.985,1.075),new B.Vector3(.16,1.02,1.045)];
  const slimeSmile=B.MeshBuilder.CreateTube("slime cheerful curved smile",{path:smilePath,radius:.018,tessellation:8},scene);slimeSmile.parent=avatar;slimeSmile.material=slimeDark;slimeFaceParts.push(slimeSmile);
  slimeFaceParts.forEach(m=>{m.isVisible=false;shadow.addShadowCaster(m);});
  const ghostWisp=B.MeshBuilder.CreateCylinder("ghost flowing lower wisp",{height:1.65,diameterTop:.12,diameterBottom:1.02,tessellation:24},scene);ghostWisp.parent=avatar;ghostWisp.position.set(0,.72,-.02);ghostWisp.material=ghostMat;ghostWisp.isVisible=false;
