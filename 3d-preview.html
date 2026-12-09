@@ -557,6 +557,7 @@
 
  // Player avatar built from articulated meshes for this renderer milestone.
  const avatar=new B.TransformNode("player avatar",scene);
+ let playerGaitPhase=0;
  function part(mesh,parent,position,material){mesh.parent=parent;mesh.position.copyFrom(position);mesh.material=material;shadow.addShadowCaster(mesh);mesh.receiveShadows=true;return mesh}
  const torso=part(B.MeshBuilder.CreateCapsule("waist length fitted shirt",{height:1.65,radius:.48,tessellation:24,subdivisions:4},scene),avatar,new B.Vector3(0,2.55,0),cloth);torso.scaling.set(.9,1,.82);
  const neckBase=part(B.MeshBuilder.CreateCylinder("traveller neck", {height:.38,diameterTop:.34,diameterBottom:.42,tessellation:16},scene),avatar,new B.Vector3(0,3.12,0),skin);
@@ -881,9 +882,12 @@
   let mz=input.y+gamepad.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
   const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
   const moving=mag>.08,speed=(input.run||gamepad.run||keys.shift?10:5.5);
-  const gait=moving?Math.sin(t*((input.run||gamepad.run||keys.shift)?15:9))*.48:0;
+  // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
+  playerGaitPhase+=moving?mag*speed*dt*2.15:0;
+  const gait=moving?Math.sin(playerGaitPhase)*.68:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legLPivot.rotation.x=-gait;legRPivot.rotation.x=gait;
+  bootL.rotation.x=Math.max(0,gait)*.38;bootR.rotation.x=Math.max(0,-gait)*.38;
   if(moving){avatar.rotation.z=0;head.rotation.x=0;}
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
   // Speech mouth shapes: open, wide and rounded forms follow the spoken line.
