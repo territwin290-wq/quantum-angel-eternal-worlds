@@ -802,6 +802,21 @@
   weatherSelect.value=kind;
  }
  weatherSelect.addEventListener("change",()=>setWeather(weatherSelect.value));
+ // Register opaque world meshes for live sun shadows. Their transforms are
+ // evaluated by the shadow pass each frame, so articulated NPCs, wings, legs,
+ // moving wildlife and wind-swaying plants carry their shadows with them.
+ const registeredShadowCasters=new Set(shadow.getShadowMap().renderList||[]);
+ scene.meshes.forEach(mesh=>{
+  if(!mesh||!mesh.geometry||!mesh.material)return;
+  const name=mesh.name||"";
+  if(name==="visible meadow grass"||name.startsWith("grass blade source")||name==="HERBS pickup label"||name==="river travelling wave")return;
+  const material=mesh.material;
+  if(typeof material.alpha==="number"&&material.alpha<.98)return;
+  if(registeredShadowCasters.has(mesh))return;
+  shadow.addShadowCaster(mesh);
+  registeredShadowCasters.add(mesh);
+  mesh.receiveShadows=true;
+ });
  shadow.getShadowMap().renderList.push(ground,pathMesh,river);
  const input={x:0,y:0,run:false,jump:false,vy:0};
  const gamepad={x:0,y:0,run:false,rx:0,ry:0};
