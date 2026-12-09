@@ -241,9 +241,9 @@
   const body=B.MeshBuilder.CreateCapsule("deer smooth torso",{height:1.55,radius:.38,tessellation:24,subdivisions:4},scene);body.parent=root;body.position.set(0,1.12,-.02);body.rotation.x=Math.PI/2;body.scaling.set(.94,.84,1);body.material=grazerBodyMat;
   const chest=B.MeshBuilder.CreateSphere("deer shoulder blend",{diameter:.62,segments:24},scene);chest.parent=root;chest.position.set(0,1.12,.29);chest.scaling.set(.78,1.02,.88);chest.material=grazerBodyMat;
   const rump=B.MeshBuilder.CreateSphere("deer rounded hindquarter blend",{diameter:.65,segments:24},scene);rump.parent=root;rump.position.set(0,1.12,-.39);rump.scaling.set(.94,.9,.92);rump.material=grazerBodyMat;
-  const neck=new B.TransformNode("deer neck pivot",scene);neck.parent=root;neck.position.set(0,1.27,.35);neck.rotation.x=-.22;
-  const neckMesh=B.MeshBuilder.CreateCapsule("deer single tapered neck", {height:.96,radius:.205,tessellation:24,subdivisions:4},scene);neckMesh.parent=neck;neckMesh.position.set(0,.19,.2);neckMesh.rotation.x=-.4;neckMesh.scaling.set(.82,1.08,.8);neckMesh.material=grazerBodyMat;
-  const head=new B.TransformNode("deer head pivot",scene);head.parent=neck;head.position.set(0,.45,.38);
+  const neck=new B.TransformNode("deer neck pivot",scene);neck.parent=root;neck.position.set(0,1.27,.35);neck.rotation.x=0;
+  const neckMesh=B.MeshBuilder.CreateCapsule("deer single tapered neck", {height:1.02,radius:.19,tessellation:24,subdivisions:4},scene);neckMesh.parent=neck;neckMesh.position.set(0,.2,.17);neckMesh.rotation.x=.2;neckMesh.scaling.set(.84,1.08,.84);neckMesh.material=grazerBodyMat;
+  const head=new B.TransformNode("deer head pivot",scene);head.parent=root;head.position.set(0,1.78,.76);
   const skull=B.MeshBuilder.CreateSphere("deer natural skull",{diameter:.43,segments:24},scene);skull.parent=head;skull.position.set(0,.015,-.025);skull.scaling.set(.88,.9,1.16);skull.material=grazerBodyMat;
   const muzzle=B.MeshBuilder.CreateCapsule("deer tapered muzzle",{height:.38,radius:.105,tessellation:14},scene);muzzle.parent=head;muzzle.position.set(0,-.12,.24);muzzle.rotation.x=Math.PI/2;muzzle.scaling.set(.9,.72,1);muzzle.material=grazerLightMat;
   const nose=B.MeshBuilder.CreateSphere("deer nose",{diameter:.105,segments:12},scene);nose.parent=head;nose.position.set(0,-.13,.43);nose.scaling.set(1,.72,.65);nose.material=grazerDarkMat;
@@ -348,14 +348,14 @@
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
    animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
-   animal.root.position.y=terrainHeight(animal.root.position.x,animal.root.position.z);
+   animal.root.position.y=Math.max(...[-1,1].flatMap(side=>[-1,1].map(front=>terrainHeight(animal.root.position.x+side*.29,animal.root.position.z+front*.34))))-.10;
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
    const sheltered=!fleeing&&(weatherKind==="rain"||weatherKind==="snow");
    const graze=fleeing?0:Math.max(0,Math.sin(t*.55+animal.phase))*(sheltered?.07:.18);
-   animal.head.position.y=.45-graze+Math.sin(t*1.1+animal.phase)*.018;animal.head.rotation.x=-graze*.45+Math.sin(t*.8+animal.phase)*.012;animal.neck.rotation.x=-.22+graze*.22;
+   animal.head.position.y=1.78;animal.head.rotation.x=-graze*.12;animal.neck.rotation.x=0;
    animal.tail.rotation.x=Math.sin(t*2.3+animal.phase)*.22;
    animal.ears.forEach((ear,j)=>{ear.rotation.z=(j===0?-.35:.35)+Math.sin(t*1.7+animal.phase+j)*.08;});
-   animal.legs.forEach(leg=>{const walking=pace>.12;const stride=walking?Math.sin(t*(fleeing?8.5:6.2)+leg.phase)*(fleeing?.48:.3):Math.sin(t*.9+leg.phase)*.012;leg.mesh.rotation.x=stride;leg.hoof.rotation.x=-stride*.28;});
+   animal.legs.forEach(leg=>{const walking=pace>.12;const stride=walking?Math.sin(t*(fleeing?8.5:6.2)+leg.phase)*(fleeing?.28:.16):Math.sin(t*.9+leg.phase)*.006;leg.mesh.rotation.x=stride;leg.hoof.rotation.x=-stride*.22;});
   });
  }
 
