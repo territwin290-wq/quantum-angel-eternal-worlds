@@ -30,6 +30,8 @@
    <div id="classInfo" class="class-info" aria-live="polite">Choose a race and class path.</div>
    <select id="speciesSkill" aria-label="Choose innate species skill"><option>Loading species skills…</option></select>
    <div id="speciesSkillInfo" class="class-info" aria-live="polite">Every species has its own innate abilities.</div>
+   <select id="ultimateSkill" aria-label="Choose ultimate skill"><option>Loading ultimate skills…</option></select>
+   <div id="ultimateSkillInfo" class="class-info" aria-live="polite">Ultimate skills are rare, world-shaping powers.</div>
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
@@ -1078,6 +1080,29 @@
   speciesSkillInfo.innerHTML="<strong>"+skill[0]+" · "+skill[2]+"</strong>"+skill[1];
   saved[race]=skill[0];try{localStorage.setItem("eternalWorldsSpeciesSkills",JSON.stringify(saved));}catch(e){}
  }
+ const ultimateSkillSelect=document.getElementById("ultimateSkill"),ultimateSkillInfo=document.getElementById("ultimateSkillInfo");
+ const ultimateSkills=[
+  ["Sovereign of Insight","Raphael-inspired · Wisdom","An autonomous intellect that analyses enemies, materials and magic; runs parallel calculations; predicts likely outcomes; manages and combines compatible skills. Unlock concept: master Analysis and develop exceptional knowledge.","Wisdom"],
+  ["Covenant Bastion","Uriel-inspired · Vows","A guardian authority over barriers, spatial anchors and defensive laws. Creates layered absolute-style protection, seals hostile movement and stabilizes dangerous spaces. Unlock concept: master protection, spatial magic and a binding vow.","Defence"],
+  ["Abyssal Devourer","Beelzebuth-inspired · Gluttony","A supreme assimilation authority that consumes eligible matter and magical energy, isolates useful properties, stores them and converts them into new traits. Unlock concept: evolve Absorption, Analysis and Mimicry through major trials.","Assimilation"],
+  ["Tempest Sovereign","Veldora-inspired · Storm","A storm authority that commands wind, thunder and pressure, strengthens allies through storm aura and distorts the flow of battle with advanced probability insight. Unlock concept: master storm magic and forge a bond with an ancient dragon spirit.","Storm"]
+ ];
+ function updateUltimateSkill(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem("eternalWorldsUltimateSkills")||"{}");}catch(e){}
+  ultimateSkillSelect.innerHTML="";
+  ultimateSkills.forEach(skill=>{const option=document.createElement("option");option.value=skill[0];option.textContent=skill[0];ultimateSkillSelect.appendChild(option);});
+  const preferred=saved.selected;
+  ultimateSkillSelect.value=ultimateSkills.some(x=>x[0]===preferred)?preferred:ultimateSkills[0][0];
+  const skill=ultimateSkills.find(x=>x[0]===ultimateSkillSelect.value)||ultimateSkills[0];
+  ultimateSkillInfo.innerHTML="<strong>"+skill[0]+" · "+skill[3]+"</strong>"+skill[1]+". "+skill[2];
+  saved.selected=skill[0];try{localStorage.setItem("eternalWorldsUltimateSkills",JSON.stringify(saved));}catch(e){}
+ }
+ ultimateSkillSelect.addEventListener("change",()=>{
+  const skill=ultimateSkills.find(x=>x[0]===ultimateSkillSelect.value)||ultimateSkills[0];
+  ultimateSkillInfo.innerHTML="<strong>"+skill[0]+" · "+skill[3]+"</strong>"+skill[1]+". "+skill[2];
+  try{localStorage.setItem("eternalWorldsUltimateSkills",JSON.stringify({selected:skill[0]}));}catch(e){}
+ });
+ updateUltimateSkill();
  speciesSkillSelect.addEventListener("change",()=>{
   const selectedRace=document.getElementById("race").value;
   const race=undeadCursed&&selectedRace!=="Skeleton"?selectedRace:selectedRace;
