@@ -29,7 +29,7 @@
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
    <select id="seasonMode" aria-label="Season"><option value="spring">Spring</option><option value="summer" selected>Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
-   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="reset">Reset view</button>
+   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="curseBtn" aria-pressed="false">UNDEAD CURSE</button><button id="reset">Reset view</button>
   </div>
  </div>
 </div>
@@ -942,8 +942,9 @@
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
   camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*4)));
  });
- let angelMimic=false;
- const mimicBtn=document.getElementById("mimicBtn");
+ let angelMimic=false,undeadCursed=false;
+ const mimicBtn=document.getElementById("mimicBtn"),curseBtn=document.getElementById("curseBtn");
+ function updateCurseButton(){curseBtn.textContent=undeadCursed?"LIFT UNDEAD CURSE":"UNDEAD CURSE";curseBtn.setAttribute("aria-pressed",String(undeadCursed));}
  function applyRace(r){
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton",isGhost=r==="Ghost";
   isSkeletonSelected=isSkeleton;
@@ -1010,12 +1011,13 @@
    utterance.onend=()=>{speechActive=false;};utterance.onerror=()=>{speechActive=false;};window.speechSynthesis.speak(utterance);
   }
  });
- document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(e.target.value);});
+ document.getElementById("race").addEventListener("change",e=>{angelMimic=false;applyRace(undeadCursed?"Skeleton":e.target.value);});
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
+ curseBtn.addEventListener("click",()=>{undeadCursed=!undeadCursed;angelMimic=false;updateCurseButton();applyRace(undeadCursed?"Skeleton":document.getElementById("race").value);});
  let startingRace=document.getElementById("race").value;
- try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
+ try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;undeadCursed=savedCharacter.undeadCursed===true;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
  document.getElementById("race").value=startingRace;
- applyRace(startingRace);
+ updateCurseButton();applyRace(undeadCursed?"Skeleton":startingRace);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
