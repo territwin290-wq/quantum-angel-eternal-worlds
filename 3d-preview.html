@@ -30,6 +30,8 @@
    <div id="classInfo" class="class-info" aria-live="polite">Choose a race and class path.</div>
    <select id="speciesSkill" aria-label="Choose innate species skill"><option>Loading species skills…</option></select>
    <div id="speciesSkillInfo" class="class-info" aria-live="polite">Every species has its own innate abilities.</div>
+   <select id="awakeningSkill" aria-label="Choose awakened basic skill"><option>Loading awakening skills…</option></select>
+   <div id="awakeningSkillInfo" class="class-info" aria-live="polite">Basic skills can grow through experience into unique and ultimate abilities.</div>
    <select id="ultimateSkill" aria-label="Choose ultimate skill"><option>Loading ultimate skills…</option></select>
    <div id="ultimateSkillInfo" class="class-info" aria-live="polite">Ultimate skills are rare, world-shaping powers.</div>
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
@@ -1080,6 +1082,27 @@
   speciesSkillInfo.innerHTML="<strong>"+skill[0]+" · "+skill[2]+"</strong>"+skill[1];
   saved[race]=skill[0];try{localStorage.setItem("eternalWorldsSpeciesSkills",JSON.stringify(saved));}catch(e){}
  }
+ const awakeningSkillSelect=document.getElementById("awakeningSkill"),awakeningSkillInfo=document.getElementById("awakeningSkillInfo");
+ const awakeningPaths=[
+  {name:"Analytical Mind",family:"Wisdom",stages:[["Analytical Mind","Basic Skill","Observe objects, identify simple properties and compare known information."],["Great Sage's Echo","Unique Skill","Run parallel thoughts, analyse complex magic, calculate likely outcomes and offer tactical advice."],["Sovereign of Insight","Ultimate Skill","An autonomous intellect with advanced analysis, prediction, parallel calculation and compatible skill synthesis."]]},
+  {name:"Predator's Hunger",family:"Assimilation",stages:[["Predator's Hunger","Basic Skill","Consume small compatible materials, store them safely and sense their basic properties."],["Devouring Monarch","Unique Skill","Absorb larger targets, isolate useful traits, analyse consumed matter and imitate eligible forms."],["Abyssal Devourer","Ultimate Skill","A supreme assimilation authority that consumes eligible matter and energy, isolates properties, stores them and converts them into new traits."]]},
+  {name:"Absolute Guard",family:"Defence",stages:[["Absolute Guard","Basic Skill","Raise a short-lived protective shell and reduce incoming physical or magical force."],["Covenant Ward","Unique Skill","Create layered barriers, anchor protected spaces and seal selected movement or effects."],["Covenant Bastion","Ultimate Skill","A guardian authority over barriers, spatial anchors and defensive laws."]]},
+  {name:"Storm Dragon Bond",family:"Storm",stages:[["Storm Dragon Bond","Basic Skill","Sense storm energy and release short bursts of wind or static electricity."],["Tempest Dragon's Blessing","Unique Skill","Command stronger wind and thunder, create storm fields and synchronize with a bonded dragon spirit."],["Tempest Sovereign","Ultimate Skill","A storm authority that commands wind, thunder and pressure, strengthens allies and reshapes the flow of battle."]]}
+ ];
+ function updateAwakeningSkill(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem("eternalWorldsAwakeningSkills")||"{}");}catch(e){}
+  awakeningSkillSelect.innerHTML="";
+  awakeningPaths.forEach(path=>{const option=document.createElement("option");option.value=path.name;option.textContent=path.name+" → "+path.stages[2][0];awakeningSkillSelect.appendChild(option);});
+  const selected=awakeningPaths.some(x=>x.name===saved.selected)?saved.selected:awakeningPaths[0].name;
+  awakeningSkillSelect.value=selected;
+  const path=awakeningPaths.find(x=>x.name===selected)||awakeningPaths[0];
+  const stageIndex=Math.max(0,Math.min(2,Number(saved.progress&&saved.progress[selected])||0));
+  const stage=path.stages[stageIndex];
+  awakeningSkillInfo.innerHTML="<strong>"+stage[0]+" · "+stage[1]+" (Stage "+(stageIndex+1)+"/3)</strong>"+stage[2]+"<br>Evolution path: "+path.stages.map(x=>x[0]).join(" → ");
+  saved.selected=selected;try{localStorage.setItem("eternalWorldsAwakeningSkills",JSON.stringify(saved));}catch(e){}
+ }
+ awakeningSkillSelect.addEventListener("change",updateAwakeningSkill);
+ updateAwakeningSkill();
  const ultimateSkillSelect=document.getElementById("ultimateSkill"),ultimateSkillInfo=document.getElementById("ultimateSkillInfo");
  const ultimateSkills=[
   ["Sovereign of Insight","Raphael-inspired · Wisdom","An autonomous intellect that analyses enemies, materials and magic; runs parallel calculations; predicts likely outcomes; manages and combines compatible skills. Unlock concept: master Analysis and develop exceptional knowledge.","Wisdom"],
