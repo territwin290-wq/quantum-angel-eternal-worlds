@@ -1067,8 +1067,7 @@
   Ghost:[["Ethereal Shift","Partially phase through solid obstacles and avoid some physical attacks.","Spectral"],["Spirit Whisper","Hear lingering memories and communicate with nearby spirits.","Spirit"],["Possession","Temporarily inhabit a suitable inanimate object and manipulate it.","Control"]]
  };
  function updateSpeciesSkills(){
-  const selectedRace=undeadCursed?document.getElementById("race").value:document.getElementById("race").value;
-  const race=selectedRace==="Skeleton"&&undeadCursed?(JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"{}").race||"Skeleton"):selectedRace;
+  const race=document.getElementById("race").value;
   const skills=speciesSkills[race]||speciesSkills.Skeleton;
   let saved={};try{saved=JSON.parse(localStorage.getItem("eternalWorldsSpeciesSkills")||"{}");}catch(e){}
   const savedName=saved[race];
