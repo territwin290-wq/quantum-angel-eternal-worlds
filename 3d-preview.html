@@ -9,7 +9,7 @@
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091321;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#07101b9c,transparent 24%,transparent 70%,#07101b9c)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}.world-status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;padding:9px 13px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728d9;color:#eaf2f4;font-size:12px;backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}.world-status strong{color:#a9e4cb}.inventory{position:fixed;right:18px;top:105px;z-index:6;padding:9px 11px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728c9;color:#dce8ef;font-size:11px;line-height:1.6;pointer-events:none}.inventory b{color:#e8d6a5}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}.world-status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;padding:9px 13px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728d9;color:#eaf2f4;font-size:12px;backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}.world-status strong{color:#a9e4cb}.inventory{position:fixed;right:18px;top:105px;z-index:6;padding:9px 11px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728c9;color:#dce8ef;font-size:11px;line-height:1.6;pointer-events:none}.inventory b{color:#e8d6a5}.class-info{max-width:230px;min-width:150px;font-size:10px;line-height:1.35;color:#c8d9e7;padding:5px 7px;border-left:2px solid #8fc9c2}.class-info strong{color:#e8d6a5;display:block;font-size:11px;margin-bottom:2px}@media(max-width:700px){.class-info{max-width:155px;min-width:120px}}
 @media(max-width:700px){.move-pad,.action-buttons{display:flex}.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{max-width:190px}button{padding:8px 9px}.brand{font-size:10px}}
 </style>
 </head>
@@ -25,6 +25,9 @@
   <div class="panel controls">
    <select id="moodMode" aria-label="Character mood"><option value="calm">Calm</option><option value="curious">Curious</option><option value="alert">Alert</option><option value="joyful">Joyful</option><option value="tired">Tired</option></select>
    <select id="race" aria-label="Choose character race"><option>Human</option><option>Angel</option><option>Lamia</option><option>Slime</option><option>Dragonkin</option><option>Skeleton</option><option>Ghost</option></select>
+   <select id="classType" aria-label="Choose class type"><option>Loading class paths…</option></select>
+   <select id="classBranch" aria-label="Choose class specialization"><option>Choose branch</option></select>
+   <div id="classInfo" class="class-info" aria-live="polite">Choose a race and class path.</div>
    <select id="skeletonStage" aria-label="Skeleton evolution" hidden><option value="0">Awakened Skeleton</option><option value="1">Armored Skeleton Knight</option><option value="2">Eternal Death Knight</option><option value="3">Undying Knight Commander</option></select>
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
@@ -945,7 +948,110 @@
  let angelMimic=false,undeadCursed=false;
  const mimicBtn=document.getElementById("mimicBtn"),curseBtn=document.getElementById("curseBtn");
  function updateCurseButton(){curseBtn.textContent=undeadCursed?"LIFT UNDEAD CURSE":"UNDEAD CURSE";curseBtn.setAttribute("aria-pressed",String(undeadCursed));}
+
+ const classTrees={
+  Human:[
+   {name:"Vanguard",desc:"A disciplined front-line fighter who adapts to any battlefield.",branches:[["Guardian","Protect allies, fortify armour and hold the line."],["Spellblade","Weave magic into close-range weapon techniques."]]},
+   {name:"Arcanist",desc:"A scholar who turns knowledge and mana into devastating tools.",branches:[["Elementalist","Master elemental damage and battlefield control."],["Runesage","Use runes, wards and enchanted equipment."]]},
+   {name:"Ranger",desc:"A mobile hunter skilled at tracking, survival and precision.",branches:[["Beastwarden","Bond with wildlife and fight beside companions."],["Sharpshooter","Specialize in ranged precision and traps."]]}
+  ],
+  Angel:[
+   {name:"Seraph",desc:"A guardian whose divine light protects the living.",branches:[["Dawnkeeper","Focus on healing, barriers and rescue."],["Valkyrie Guard","Turn holy protection into aerial defence."]]},
+   {name:"Luminary",desc:"A channeler of celestial energy and sacred knowledge.",branches:[["Sunweaver","Shape radiant magic into powerful spells."],["Oracle","Read signs, reveal truth and guide allies."]]},
+   {name:"Skyblade",desc:"An airborne warrior who strikes with speed and grace.",branches:[["Heaven's Lance","Dive into combat with focused spear attacks."],["Graceblade","Blend evasion, swordplay and support."]]}
+  ],
+  Lamia:[
+   {name:"Coilblade",desc:"A serpentine duelist who controls distance with tail and blade.",branches:[["Venomfang","Use toxins, weakening strikes and ambushes."],["Constriction","Bind enemies and dominate close quarters."]]},
+   {name:"Venom Sage",desc:"A specialist in venom, remedies and biological alchemy.",branches:[["Plaguecaller","Spread debilitating poison and lingering zones."],["Antidote Keeper","Create cures, resistance and restorative brews."]]},
+   {name:"Naga Warden",desc:"A resilient guardian adapted to difficult terrain.",branches:[["Mirekeeper","Control wetlands and defend allies."],["Stormcoil","Use swift tail movement and storm-charged attacks."]]}
+  ],
+  Slime:[
+   {name:"Assimilator",desc:"Absorb materials, analyse their properties and adapt your body.",branches:[["Mimic Savant","Copy shapes, tools and physical traits you understand."],["Devourer","Specialize in absorption, storage and adaptation."]]},
+   {name:"Alchemist",desc:"Transform stored matter and essence into useful creations.",branches:[["Transmuter","Change material properties and craft compounds."],["Essence Smith","Form temporary gear, weapons and armour from absorbed matter."]]},
+   {name:"Primal Core",desc:"Evolve your inner core to command raw elemental forces.",branches:[["Elemental Gel","Adapt to fire, water, earth and wind."],["Colossus","Grow denser and larger for powerful defensive forms."]]}
+  ],
+  Dragonkin:[
+   {name:"Wyrmguard",desc:"A heavily armoured defender whose scales grow with experience.",branches:[["Scale Knight","Reinforce scales and protect the front line."],["Flame Bastion","Combine heavy defence with explosive breath attacks."]]},
+   {name:"Drakespeaker",desc:"A channeler of ancient draconic elements.",branches:[["Embercaller","Master fire, heat and lingering flame."],["Storm Roar","Command lightning, thunder and disruptive roars."]]},
+   {name:"Sky Reaver",desc:"A swift aerial predator built for pursuit and decisive strikes.",branches:[["Winglance","Use flight and diving attacks to break formations."],["Apex Hunter","Track prey and unleash focused burst damage."]]}
+  ],
+  Skeleton:[
+   {name:"Bone Knight",desc:"A durable undead warrior who improves through reforging.",branches:[["Graveguard","Become a nearly immovable shield for your allies."],["Dreadlancer","Use reach, charges and armour-piercing bone weapons."]]},
+   {name:"Death Mage",desc:"A caster who studies souls, curses and the boundary of life.",branches:[["Soulbinder","Bind spirits and empower allies with soul energy."],["Gravecantor","Use curses, bone constructs and area spells."]]},
+   {name:"Eternal Monarch",desc:"A commander who turns an undead legacy into an empire.",branches:[["Bone Sovereign","Command skeletal servants and fortify your domain."],["Phylactery Lord","Protect your soul core and master death magic."]]}
+  ],
+  Ghost:[
+   {name:"Wraith",desc:"A spectral hunter who slips between the material and spirit worlds.",branches:[["Veilstalker","Phase, ambush and strike from concealment."],["Hauntblade","Bind a weapon to your spirit and pursue foes."]]},
+   {name:"Spirit Medium",desc:"A guide who communicates with and protects wandering souls.",branches:[["Soul Shepherd","Calm, guide and summon helpful spirits."],["Banshee","Unleash sonic and fear-based spectral powers."]]},
+   {name:"Phantasm",desc:"A master of illusion, intangibility and altered perception.",branches:[["Phase Weaver","Manipulate space and pass through obstacles."],["Nightmare","Distort enemy senses and create haunting visions."]]}
+  ]
+ };
+ const cursedClassTrees={
+  Human:[
+   {name:"Grave Knight",desc:"A human warrior reforged by the curse into an undead champion.",branches:[["Ossuary Guardian","Protect allies with layered bone armour."],["Hollow Champion","Trade defence for relentless melee pressure."]]},
+   {name:"Bone Arcanist",desc:"Your former studies now channel deathly energy.",branches:[["Soul Runes","Inscribed bones store and release spells."],["Graveflame","Burn enemies with cold spectral fire."]]},
+   {name:"Hollow Ranger",desc:"An undead tracker who never tires and never loses the trail.",branches:[["Crypt Stalker","Hunt from darkness with silent precision."],["Deathmark Archer","Mark targets and fire soul-charged shots."]]}
+  ],
+  Angel:[
+   {name:"Fallen Seraph",desc:"A cursed celestial whose broken halo still holds immense power.",branches:[["Ashen Redeemer","Turn corrupted light into healing and protection."],["Dusk Avenger","Weaponize fallen radiance in combat."]]},
+   {name:"Halo Reaper",desc:"A winged executioner wielding spectral judgement.",branches:[["Soul Scythe","Harvest and shape loose spirit energy."],["Gravewing","Use skeletal wings for aerial assaults."]]},
+   {name:"Ashen Oracle",desc:"A death-touched seer who reads the echoes of souls.",branches:[["Last Light","Reveal danger and shield companions."],["Eclipse Prophet","Bend shadow and radiant curse magic."]]}
+  ],
+  Lamia:[
+   {name:"Ossuary Coil",desc:"Your serpent body becomes a living chain of enchanted bone.",branches:[["Bone Constrictor","Bind foes with crushing skeletal coils."],["Crypt Viper","Strike quickly with cursed venom."]]},
+   {name:"Venom Wraith",desc:"A spectral poisoner whose toxins linger beyond the body.",branches:[["Soulblight","Drain vitality through lingering venom."],["Tomb Alchemist","Create toxins, antidotes and curse mixtures."]]},
+   {name:"Tomb Naga",desc:"A guardian of forgotten places and buried treasures.",branches:[["Sepulchre Warden","Defend allies and ancient sites."],["Phantom Coil","Phase through attacks before countering."]]}
+  ],
+  Slime:[
+   {name:"Marrow Mimic",desc:"A gel-like undead form that can reshape its inner skeleton.",branches:[["Bone Doppel","Copy understood shapes while retaining a skeletal core."],["Adaptive Husk","Grow resistances and temporary body traits."]]},
+   {name:"Necrogel Alchemist",desc:"Fuse absorbed matter with spirit essence to create new forms.",branches:[["Grave Transmuter","Convert stored materials into cursed compounds."],["Ossuary Smith","Shape bone, gel and metal into temporary gear."]]},
+   {name:"Devouring Core",desc:"An ancient hunger that absorbs matter and lingering energy.",branches:[["Soul Eater","Absorb loose essence to fuel abilities."],["Abyssal Mass","Expand into a powerful defensive body."]]}
+  ],
+  Dragonkin:[
+   {name:"Dracolich",desc:"A dragon soul anchored inside an ancient skeletal frame.",branches:[["Frostbone Wyrm","Use chilling breath and defensive bone growth."],["Gravefire Drake","Unleash cursed flame and explosive breath."]]},
+   {name:"Wyrm Reaper",desc:"A skeletal dragon hunter with devastating reach.",branches:[["Bone Talon","Specialize in claws, tail and close combat."],["Soulwing","Use spectral flight and ranged spirit attacks."]]},
+   {name:"Ashen Drake",desc:"A remnant of draconic power that evolves through battle.",branches:[["Storm Ossuary","Channel lightning through horns and bones."],["Eternal Scale","Regenerate and reinforce your skeletal armour."]]}
+  ],
+  Skeleton:[
+   {name:"Death Knight",desc:"The classic armoured undead warrior, customized through your own choices.",branches:[["Blackguard","A relentless armoured duelist."],["Grave Sentinel","A defensive protector with taunts and barriers."]]},
+   {name:"Lich",desc:"A master of forbidden knowledge and soul-powered magic.",branches:[["Archlich","Expand spell mastery and control summoned bones."],["Soul Tyrant","Dominate spirits and weaken enemy resolve."]]},
+   {name:"Dread Sovereign",desc:"A ruler whose strength grows with an undead following.",branches:[["Legion Master","Lead and upgrade skeletal allies."],["Eternal Regent","Build a protected soul core and command territory."]]}
+  ],
+  Ghost:[
+   {name:"Wraith Knight",desc:"A spectral warrior whose armour is held together by will.",branches:[["Phantom Duelist","Phase around foes and counterattack."],["Grave Sentinel","Protect allies with spectral barriers."]]},
+   {name:"Soul Harvester",desc:"A spirit hunter who gathers energy from defeated foes.",branches:[["Ectoplasm Reaper","Shape gathered essence into weapons."],["Whisper Collector","Scout, reveal and bind wandering spirits."]]},
+   {name:"Phasing Revenant",desc:"An undead presence that refuses to remain in one world.",branches:[["Veil Walker","Master phasing and traversal."],["Dread Haunter","Use fear, illusions and spectral bursts."]]}
+  ]
+ };
+ const classTypeSelect=document.getElementById("classType"),classBranchSelect=document.getElementById("classBranch"),classInfo=document.getElementById("classInfo");
+ function updateClassInfo(){
+  const race=document.getElementById("race").value,tree=(undeadCursed?cursedClassTrees:classTrees)[race]||classTrees.Skeleton;
+  const path=tree.find(x=>x.name===classTypeSelect.value)||tree[0],branch=path.branches.find(x=>x[0]===classBranchSelect.value)||path.branches[0];
+  classInfo.innerHTML="<strong>"+path.name+" · "+branch[0]+"</strong>"+path.desc+" "+branch[1];
+  try{localStorage.setItem("eternalWorldsClassBuild",JSON.stringify({race,undeadCursed,classType:path.name,classBranch:branch[0]}));}catch(e){}
+ }
+ function updateClassUI(){
+  const race=document.getElementById("race").value,tree=(undeadCursed?cursedClassTrees:classTrees)[race]||classTrees.Skeleton;
+  let saved=null;try{saved=JSON.parse(localStorage.getItem("eternalWorldsClassBuild")||"null");}catch(e){}
+  const preferred=saved&&saved.race===race&&saved.undeadCursed===undeadCursed?saved.classType:null;
+  classTypeSelect.innerHTML="";
+  tree.forEach(path=>{const option=document.createElement("option");option.value=path.name;option.textContent=path.name;classTypeSelect.appendChild(option);});
+  classTypeSelect.value=tree.some(x=>x.name===preferred)?preferred:tree[0].name;
+  const path=tree.find(x=>x.name===classTypeSelect.value)||tree[0],preferredBranch=saved&&saved.race===race&&saved.undeadCursed===undeadCursed?saved.classBranch:null;
+  classBranchSelect.innerHTML="";
+  path.branches.forEach(branch=>{const option=document.createElement("option");option.value=branch[0];option.textContent=branch[0];classBranchSelect.appendChild(option);});
+  classBranchSelect.value=path.branches.some(x=>x[0]===preferredBranch)?preferredBranch:path.branches[0][0];
+  updateClassInfo();
+ }
+ classTypeSelect.addEventListener("change",()=>{
+  const race=document.getElementById("race").value,tree=(undeadCursed?cursedClassTrees:classTrees)[race]||classTrees.Skeleton,path=tree.find(x=>x.name===classTypeSelect.value)||tree[0];
+  classBranchSelect.innerHTML="";path.branches.forEach(branch=>{const option=document.createElement("option");option.value=branch[0];option.textContent=branch[0];classBranchSelect.appendChild(option);});
+  updateClassInfo();
+ });
+ classBranchSelect.addEventListener("change",updateClassInfo);
+
  function applyRace(r){
+  updateClassUI();
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton",isGhost=r==="Ghost";
   const cursedOrigin=undeadCursed?document.getElementById("race").value:"";
   const cursedAngel=isSkeleton&&undeadCursed&&cursedOrigin==="Angel",cursedLamia=isSkeleton&&undeadCursed&&cursedOrigin==="Lamia",cursedDragon=isSkeleton&&undeadCursed&&cursedOrigin==="Dragonkin",cursedSlime=isSkeleton&&undeadCursed&&cursedOrigin==="Slime",cursedGhost=isSkeleton&&undeadCursed&&cursedOrigin==="Ghost";
