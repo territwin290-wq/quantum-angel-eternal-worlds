@@ -947,6 +947,8 @@
  function updateCurseButton(){curseBtn.textContent=undeadCursed?"LIFT UNDEAD CURSE":"UNDEAD CURSE";curseBtn.setAttribute("aria-pressed",String(undeadCursed));}
  function applyRace(r){
   const isSlime=r==="Slime",isAngel=r==="Angel",isLamia=r==="Lamia",isDragon=r==="Dragonkin",isSkeleton=r==="Skeleton",isGhost=r==="Ghost";
+  const cursedOrigin=undeadCursed?document.getElementById("race").value:"";
+  const cursedAngel=isSkeleton&&undeadCursed&&cursedOrigin==="Angel",cursedLamia=isSkeleton&&undeadCursed&&cursedOrigin==="Lamia",cursedDragon=isSkeleton&&undeadCursed&&cursedOrigin==="Dragonkin",cursedSlime=isSkeleton&&undeadCursed&&cursedOrigin==="Slime",cursedGhost=isSkeleton&&undeadCursed&&cursedOrigin==="Ghost";
   isSkeletonSelected=isSkeleton;
   const humanoid=!isSlime||angelMimic;
   [torso,neckBase,head,jaw,hair,...fringe,earL,earR,armL,armR,pelvis,eyeL,eyeR,glintL,glintR,browL,browR,nose,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);slimeFaceParts.forEach(m=>m.isVisible=isSlime&&!angelMimic);
@@ -981,7 +983,21 @@
   [torso,armL,armR,legL,legR,shoulderL,shoulderR].forEach(m=>{if(m!==undefined)m.material=isDragon?dragonScale:(m===torso||m===armL||m===armR?cloth:(m===legL||m===legR?bark:stone));});
   hornL.material=hornR.material=dragonHorn;
   if(isGhost){[torso,head,armL,armR,hair].forEach(m=>{m.material=ghostMat;m.isVisible=true});[legL,legR,bootL,bootR,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=false);eyeL.material=eyeR.material=ghostEyeMat;humanMouth.isVisible=false;ghostOrb.isVisible=true;}else{eyeL.material=eyeR.material=eyeMat;ghostOrb.isVisible=false;}
-  if(isSkeleton)applySkeletonStage(Number(document.getElementById("skeletonStage").value));
+  if(isSkeleton){
+   applySkeletonStage(Number(document.getElementById("skeletonStage").value));
+   // Preserve recognizable anatomy and magical traces from the original species.
+   wingL.isVisible=wingR.isVisible=cursedAngel;feathers.forEach(m=>m.isVisible=cursedAngel);halo.isVisible=cursedAngel;ring.isVisible=cursedAngel;
+   serpent.isVisible=tailTip.isVisible=cursedLamia;
+   hornL.isVisible=hornR.isVisible=cursedDragon;dragonTail.isVisible=cursedDragon;dragonSpines.forEach(m=>m.isVisible=cursedDragon);
+   ghostWisp.isVisible=cursedGhost;ghostOrb.isVisible=cursedGhost;
+   skeletonBone.diffuseColor=B.Color3.FromHexString(cursedSlime?"#83dce0":cursedDragon?"#c9b59b":cursedGhost?"#b9c9e8":cursedAngel?"#eee5d0":cursedLamia?"#c9d4a0":"#d8cba7");
+   skeletonShadow.diffuseColor=B.Color3.FromHexString(cursedSlime?"#367f91":cursedDragon?"#74594d":cursedGhost?"#637aab":cursedAngel?"#a99fbd":cursedLamia?"#667c4c":"#786d59");
+   if(cursedSlime||cursedDragon||cursedGhost||cursedAngel||cursedLamia){const tint=B.Color3.FromHexString(cursedSlime?"#7ff7f0":cursedDragon?"#ff8b54":cursedGhost?"#a8baff":cursedAngel?"#fff0a8":"#b9e66e");socketL.material.emissiveColor=tint;socketR.material.emissiveColor=tint;}
+  }else{
+   skeletonBone.diffuseColor=B.Color3.FromHexString("#d8cba7");skeletonShadow.diffuseColor=B.Color3.FromHexString("#786d59");
+   wingL.isVisible=wingR.isVisible=isAngel;feathers.forEach(m=>m.isVisible=isAngel);halo.isVisible=isAngel;ring.isVisible=isAngel;
+   serpent.isVisible=tailTip.isVisible=isLamia;hornL.isVisible=hornR.isVisible=isDragon;dragonTail.isVisible=isDragon;dragonSpines.forEach(m=>m.isVisible=isDragon);ghostWisp.isVisible=isGhost;ghostOrb.isVisible=isGhost;
+  }
  }
  function applySkeletonStage(stage){
   const armored=stage>=1,advanced=stage>=2,commander=stage>=3;
