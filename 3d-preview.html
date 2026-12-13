@@ -38,11 +38,11 @@
    <select id="qualityMode" aria-label="Graphics quality"><option value="auto">Auto quality</option><option value="mobile">Performance</option><option value="high">High</option><option value="ultra">Ultra</option></select>
    <select id="weatherMode" aria-label="Weather"><option value="clear">Clear weather</option><option value="rain">Rain</option><option value="snow">Snow</option></select>
    <select id="seasonMode" aria-label="Season"><option value="spring">Spring</option><option value="summer" selected>Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
-   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="curseBtn" aria-pressed="false">UNDEAD CURSE</button><button id="reset">Reset view</button>
+   <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">TALK / GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="curseBtn" aria-pressed="false">UNDEAD CURSE</button><button id="reset">Reset view</button>
   </div>
  </div>
 </div>
-<div class="inventory" id="inventory">FIELD PACK<br><b>Wood</b> 0 · <b>Herbs</b> 0 · <b>Crystals</b> 0</div><div class="world-status" id="worldStatus">Explore the frontier · <strong>Find resources to gather</strong></div><div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button><button id="mobileInteractBtn" aria-label="Gather nearby resource">GATHER</button></div>
+<div class="inventory" id="inventory">FIELD PACK<br><b>Wood</b> 0 · <b>Herbs</b> 0 · <b>Crystals</b> 0</div><div class="world-status" id="worldStatus">Explore the frontier · <strong>Find resources to gather</strong></div><div id="npcDialogue" style="display:none;position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:min(430px,88vw);padding:13px 16px;border:1px solid #b9d8ff88;border-radius:14px;background:rgba(9,20,38,.92);color:#f3f7ff;font:14px/1.45 system-ui;z-index:12;box-shadow:0 8px 30px #0008"><strong id="npcName" style="color:#bfe0ff">Nearby voice</strong><div id="npcLine" style="margin-top:5px"></div><small id="npcPrompt" style="display:block;margin-top:8px;color:#a9bfd8">Press E or TALK to continue</small></div><div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button><button id="mobileInteractBtn" aria-label="Talk to nearby resident or gather resource">TALK / GATHER</button></div>
 <div class="center" id="title"><strong>THE INFINITY FRONTIER</strong><div>THE WORLD IS TAKING SHAPE</div></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
@@ -734,9 +734,34 @@
   status.innerHTML="Collected <strong>"+resourceLabels[node.type]+"</strong> · "+resourceCounts[node.type]+" in your pack";
   gatherMessageUntil=performance.now()+2200;
  }
- document.getElementById("mobileInteractBtn").addEventListener("click",gatherResource);
- document.getElementById("interactBtn").addEventListener("click",gatherResource);
- window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)gatherResource();});
+
+ // Living minds: named residents have temperaments, needs, relationships and persistent memories.
+ const npcDialogue=document.getElementById("npcDialogue"),npcName=document.getElementById("npcName"),npcLine=document.getElementById("npcLine"),npcPrompt=document.getElementById("npcPrompt");
+ const livingMinds=[];
+ let npcMemory={};try{npcMemory=JSON.parse(localStorage.getItem("eternalWorldsNpcMemories")||"{}");}catch(e){}
+ function saveNpcMemory(){try{localStorage.setItem("eternalWorldsNpcMemories",JSON.stringify(npcMemory));}catch(e){}}
+ function makeMind(id,name,species,temperament,traits,lines,x,z,kind){
+  const root=new B.TransformNode(name+" resident",scene);root.position.set(x,terrainHeight(x,z),z);
+  const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes","#f3d27a",.45);
+  const torso=B.MeshBuilder.CreateSphere(name+" torso",{diameter:1,segments:16},scene);torso.parent=root;torso.position.y=kind==="wolf"?.52:.95;torso.scaling.set(kind==="wolf"?.48:.42,kind==="wolf"?.42:.65,kind==="wolf"?.78:.34);torso.material=skinMat;
+  const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.62,segments:16},scene);head.parent=root;head.position.set(0,kind==="wolf"?.82:1.72,kind==="wolf"?.48:.13);head.material=skinMat;
+  const eyes=[];for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere(name+" eye",{diameter:.075,segments:8},scene);eye.parent=root;eye.position.set(side*.16,kind==="wolf"?.86:1.77,kind==="wolf"?.72:.42);eye.material=eyeMat;eyes.push(eye);}
+  if(kind==="goblin"){for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("goblin pointed ear",{height:.48,diameterTop:0,diameterBottom:.22,tessellation:5},scene);ear.parent=root;ear.position.set(side*.43,1.82,.12);ear.rotation.z=side*-1.05;ear.material=skinMat;}const nose=B.MeshBuilder.CreateSphere("goblin nose",{diameter:.18,segments:8},scene);nose.parent=root;nose.position.set(0,1.65,.46);nose.material=darkMat;}
+  else {const snout=B.MeshBuilder.CreateSphere("wolf muzzle",{diameter:.28,segments:10},scene);snout.parent=root;snout.position.set(0,.72,.78);snout.scaling.z=1.4;snout.material=darkMat;for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("wolf ear",{height:.3,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=root;ear.position.set(side*.18,1.12,.42);ear.material=skinMat;}}
+  const limbs=[];for(const side of [-1,1])for(const front of [true,false]){const leg=B.MeshBuilder.CreateCapsule(name+" leg",{height:kind==="wolf"?.58:.8,radius:.095},scene);leg.parent=root;leg.position.set(side*(kind==="wolf"?.24:.2),kind==="wolf"?.22:.48,front?.28:-.28);leg.material=skinMat;limbs.push(leg);}
+  const prior=npcMemory[id]||{trust:0,meetings:0,memories:[],mood:"curious"};
+  const mind={id,name,species,temperament,traits,lines,root,eyes,limbs,prior,kind,phase:Math.random()*6.28,homeX:x,homeZ:z,goalX:x,goalZ:z,nextThought:0};
+  livingMinds.push(mind);return mind;
+ }
+ const goblinMind=makeMind("goblin-scout-01","Grik","Goblin","wary but curious",["resourceful","proud","easily startled"],["Easy, tall-one. Grik has no wish to fight today.","You walk loudly. The forest hears you long before I do.","I trade useful things. But first, tell me why I should trust you."],-11,-3,"goblin");
+ const wolfMind=makeMind("moonwolf-01","Ashfang","Moon Wolf","watchful and loyal",["protective","patient","territorial"],["I know your scent now, little wanderer. The wind carries your stories.","Do not mistake silence for emptiness. We wolves speak in the old tongue.","My pack remembers kindness. It remembers cruelty, too."],8,-9,"wolf");
+ function nearestMind(){let found=null,best=4.6;livingMinds.forEach(m=>{const d=B.Vector3.Distance(m.root.position,avatar.position);if(d<best){best=d;found=m;}});return found;}
+ function speakWithMind(m){if(!m)return false;const p=m.prior;p.meetings=(p.meetings||0)+1;p.memories=p.memories||[];p.memories.push({event:"player spoke with "+m.name,at:Date.now()});if(p.memories.length>12)p.memories.shift();p.trust=Math.min(5,(p.trust||0)+.25);p.mood=p.trust>2?"welcoming":"curious";npcMemory[m.id]=p;saveNpcMemory();const line=m.lines[(p.meetings-1)%m.lines.length];npcName.textContent=m.name+" · "+m.species;npcLine.textContent=(p.meetings>1?"I remember you. ":"")+line;npcPrompt.textContent="Trust "+p.trust.toFixed(1)+" · Meetings "+p.meetings+" · Press E to speak again";npcDialogue.style.display="block";status.innerHTML="<strong>"+m.name+"</strong> is speaking with you";gatherMessageUntil=performance.now()+5000;return true;}
+ function interactWithWorld(){const m=nearestMind();if(m){speakWithMind(m);return;}npcDialogue.style.display="none";gatherResource();}
+ document.getElementById("mobileInteractBtn").addEventListener("click",interactWithWorld);
+ document.getElementById("interactBtn").addEventListener("click",interactWithWorld);
+ window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)interactWithWorld();});
+
 
  // Soft bright cloud banks with rounded lobes, drifting steadily across the sky.
  const skyMat=new B.StandardMaterial("soft cloud",scene);skyMat.diffuseColor=new B.Color3(.91,.95,1);skyMat.emissiveColor=new B.Color3(.22,.25,.3);skyMat.specularColor=new B.Color3(0,0,0);skyMat.alpha=.86;skyMat.disableLighting=true;skyMat.backFaceCulling=false;skyMat.fogEnabled=false;
@@ -876,6 +901,8 @@
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
    windBushes.forEach((bush)=>{bush.root.rotation.z=Math.sin(t*.82+bush.phase)*windStrength*bush.lean+gust*windStrength*.035;bush.root.rotation.x=Math.cos(t*.68+bush.phase)*windStrength*bush.lean*.48;});
+  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){vx=-dx;vz=-dz;len=Math.hypot(vx,vz);}if(len>.2){m.root.position.x+=vx/len*dt*(dist<5?1.15:.32);m.root.position.z+=vz/len*dt*(dist<5?1.15:.32);m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-34,34);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-34,34);m.eyes.forEach(eye=>{eye.scaling.y=.8+Math.max(0,Math.sin(t*1.4+m.phase))* .2;});m.limbs.forEach((leg,j)=>{leg.rotation.x=Math.sin(t*2.2+m.phase+j*Math.PI*.5)*.035;});});
+  if(!nearestMind()&&performance.now()>gatherMessageUntil&&npcDialogue.style.display==="block")npcDialogue.style.display="none";
   updateWildlife(t,dt);
   updateRabbits(t,dt);
   updateSkyBirds(t,dt);
