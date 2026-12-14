@@ -590,6 +590,13 @@
  // Facial features are children of the head so they follow its movement and stay attached.
  const eyeL=part(B.MeshBuilder.CreateSphere("left eye",{diameter:.115,segments:16},scene),head,new B.Vector3(-.19,.025,.475),eyeMat);eyeL.scaling.set(.82,1,.32);
  const eyeR=part(B.MeshBuilder.CreateSphere("right eye",{diameter:.115,segments:16},scene),head,new B.Vector3(.19,.025,.475),eyeMat);eyeR.scaling.set(.82,1,.32);
+ // Layered irises and pupils add readable expression and depth to the face.
+ const irisMat=new B.StandardMaterial("azure iris",scene);irisMat.diffuseColor=new B.Color3(.12,.48,.78);irisMat.specularColor=new B.Color3(.8,.9,1);irisMat.emissiveColor=new B.Color3(.015,.045,.08);
+ const pupilMat=new B.StandardMaterial("deep iris pupils",scene);pupilMat.diffuseColor=new B.Color3(.008,.012,.02);pupilMat.specularColor=new B.Color3(.35,.4,.48);
+ const irisL=part(B.MeshBuilder.CreateSphere("left iris",{diameter:.078,segments:20},scene),head,new B.Vector3(-.19,.025,.495),irisMat);irisL.scaling.set(.82,1,.28);
+ const irisR=part(B.MeshBuilder.CreateSphere("right iris",{diameter:.078,segments:20},scene),head,new B.Vector3(.19,.025,.495),irisMat);irisR.scaling.set(.82,1,.28);
+ const pupilL=part(B.MeshBuilder.CreateSphere("left pupil",{diameter:.038,segments:16},scene),head,new B.Vector3(-.19,.025,.506),pupilMat);pupilL.scaling.set(.82,1,.3);
+ const pupilR=part(B.MeshBuilder.CreateSphere("right pupil",{diameter:.038,segments:16},scene),head,new B.Vector3(.19,.025,.506),pupilMat);pupilR.scaling.set(.82,1,.3);
  const eyeGlintMat=new B.StandardMaterial("eye catchlights",scene);eyeGlintMat.diffuseColor=new B.Color3(1,1,1);eyeGlintMat.emissiveColor=new B.Color3(.18,.18,.18);
  const glintL=part(B.MeshBuilder.CreateSphere("left eye catchlight",{diameter:.032,segments:10},scene),head,new B.Vector3(-.215,.055,.507),eyeGlintMat);
  const glintR=part(B.MeshBuilder.CreateSphere("right eye catchlight",{diameter:.032,segments:10},scene),head,new B.Vector3(.165,.055,.507),eyeGlintMat);
@@ -1216,7 +1223,7 @@
   mimicBtn.textContent=angelMimic?"END ANGEL MIMICRY":"ANGEL MIMICRY";
   head.material=isDragon?dragonScale:skin;
   hair.isVisible=humanoid&&!isDragon;
-  eyeL.isVisible=eyeR.isVisible=humanoid&&!isDragon;
+  eyeL.isVisible=eyeR.isVisible=irisL.isVisible=irisR.isVisible=pupilL.isVisible=pupilR.isVisible=humanoid&&!isDragon;
   [dragonSnout,dragonJaw,dragonEyeL,dragonEyeR,dragonPupilL,dragonPupilR,dragonBrowL,dragonBrowR,dragonChest].forEach(m=>m.isVisible=isDragon);
   [skull,jawBone,socketL,socketR,noseVoid,...ribs,...spineBones,...boneHands].forEach(m=>m.isVisible=isSkeleton);
   jawPivot.setEnabled(isSkeleton);
