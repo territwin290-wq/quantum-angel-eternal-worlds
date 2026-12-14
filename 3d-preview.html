@@ -55,7 +55,7 @@
  try {
  if(!window.BABYLON){quality.textContent="3D ENGINE COULD NOT LOAD";return;}
  const B=window.BABYLON;
- const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:false},false);
+ const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},false);
  engine.setHardwareScalingLevel(window.matchMedia("(max-width: 700px)").matches?1.5:1);
  const scene=new B.Scene(engine);
  scene.clearColor=new B.Color4(.035,.065,.09,1);
@@ -805,7 +805,7 @@
  // Scalable rendering profiles: preserve visual effects while respecting mobile GPUs.
  function setQuality(mode){
   activeQuality=mode==="auto"?(isMobile?"mobile":"high"):mode;
-  const profiles={mobile:{scale:isMobile?1.3:1.15,bloom:true,fxaa:true,glow:.24,vignette:true,sharpen:false},high:{scale:isMobile?1.15:1,bloom:true,fxaa:true,glow:.38,vignette:true,sharpen:true},ultra:{scale:1,bloom:true,fxaa:true,glow:.5,vignette:true,sharpen:true}};
+  const profiles={mobile:{scale:isMobile?1.35:1.1,bloom:true,fxaa:true,glow:.24,vignette:true,sharpen:false},high:{scale:isMobile?1.05:.95,bloom:true,fxaa:true,glow:.4,vignette:true,sharpen:true},ultra:{scale:isMobile?1:.85,bloom:true,fxaa:true,glow:.52,vignette:true,sharpen:true}};
   const p=profiles[activeQuality]||profiles.high;
   engine.setHardwareScalingLevel(p.scale);
   pipeline.fxaaEnabled=p.fxaa;
