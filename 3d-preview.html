@@ -578,6 +578,9 @@
  const fringe=[];
  const earL=part(B.MeshBuilder.CreateSphere("left ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(-.48,3.52,.015),skin);earL.scaling.set(.48,.82,.42);
  const earR=part(B.MeshBuilder.CreateSphere("right ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(.48,3.52,.015),skin);earR.scaling.set(.48,.82,.42);
+ const innerEarMat=new B.StandardMaterial("warm inner ear shading",scene);innerEarMat.diffuseColor=new B.Color3(.56,.29,.25);innerEarMat.specularColor=new B.Color3(.22,.16,.14);
+ const innerEarL=part(B.MeshBuilder.CreateSphere("left inner ear detail",{diameter:.16,segments:16},scene),avatar,new B.Vector3(-.48,3.52,.108),innerEarMat);innerEarL.scaling.set(.38,.67,.2);
+ const innerEarR=part(B.MeshBuilder.CreateSphere("right inner ear detail",{diameter:.16,segments:16},scene),avatar,new B.Vector3(.48,3.52,.108),innerEarMat);innerEarR.scaling.set(.38,.67,.2);
  const armL=part(B.MeshBuilder.CreateCapsule("left arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(-.72,2.25,0),cloth);armL.rotation.z=-.18;
  const armR=part(B.MeshBuilder.CreateCapsule("right arm",{height:1.5,radius:.19},scene),avatar,new B.Vector3(.72,2.25,0),cloth);armR.rotation.z=.18;
  const trouserMat=mat("tailored deep blue trousers","#263e62",.9);
@@ -1205,7 +1208,7 @@
   const cursedAngel=isSkeleton&&undeadCursed&&cursedOrigin==="Angel",cursedLamia=isSkeleton&&undeadCursed&&cursedOrigin==="Lamia",cursedDragon=isSkeleton&&undeadCursed&&cursedOrigin==="Dragonkin",cursedSlime=isSkeleton&&undeadCursed&&cursedOrigin==="Slime",cursedGhost=isSkeleton&&undeadCursed&&cursedOrigin==="Ghost";
   isSkeletonSelected=isSkeleton;
   const humanoid=!isSlime||angelMimic;
-  [torso,neckBase,head,jaw,hair,...fringe,earL,earR,armL,armR,pelvis,eyeL,eyeR,glintL,glintR,browL,browR,nose,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);slimeFaceParts.forEach(m=>m.isVisible=isSlime&&!angelMimic);
+  [torso,neckBase,head,jaw,hair,...fringe,earL,earR,innerEarL,innerEarR,armL,armR,pelvis,eyeL,eyeR,glintL,glintR,browL,browR,nose,belt,shoulderL,shoulderR].forEach(m=>m.isVisible=humanoid);slimeFaceParts.forEach(m=>m.isVisible=isSlime&&!angelMimic);
   bootL.isVisible=bootR.isVisible=humanoid&&!isLamia&&!isGhost;
   legL.isVisible=legR.isVisible=humanoid&&!isLamia&&!isGhost;
   slime.isVisible=isSlime&&!angelMimic;ghostWisp.isVisible=isGhost;ghostOrb.isVisible=isGhost;
