@@ -574,8 +574,13 @@
  const head=part(B.MeshBuilder.CreateSphere("traveller head",{diameter:1,segments:28},scene),avatar,new B.Vector3(0,3.55,0),skin);head.scaling.set(.94,1.04,.9);
  const jaw=part(B.MeshBuilder.CreateSphere("traveller jaw and cheeks",{diameter:.72,segments:20},scene),avatar,new B.Vector3(0,3.32,.12),skin);jaw.scaling.set(.92,.58,.78);
  const hair=part(B.MeshBuilder.CreateSphere("hair",{diameter:1.08,segments:24},scene),avatar,new B.Vector3(0,3.86,-.08),bark);hair.scaling.set(1.02,.66,.98);
- // Keep the forehead clear: the old three-piece fringe overlapped and completely hid the eyes.
+ // Swept, layered hair locks add a readable hairstyle without covering the eyes.
  const fringe=[];
+ const hairLockL=part(B.MeshBuilder.CreateCapsule("left swept fringe lock",{height:.39,radius:.105,tessellation:12},scene),avatar,new B.Vector3(-.23,3.88,.345),bark);hairLockL.rotation.z=-.38;hairLockL.rotation.x=-.12;hairLockL.scaling.set(.82,1,.52);fringe.push(hairLockL);
+ const hairLockC=part(B.MeshBuilder.CreateCapsule("center swept fringe lock",{height:.34,radius:.095,tessellation:12},scene),avatar,new B.Vector3(-.015,3.91,.39),bark);hairLockC.rotation.z=-.08;hairLockC.rotation.x=-.16;hairLockC.scaling.set(.8,1,.48);fringe.push(hairLockC);
+ const hairLockR=part(B.MeshBuilder.CreateCapsule("right swept fringe lock",{height:.37,radius:.105,tessellation:12},scene),avatar,new B.Vector3(.22,3.87,.35),bark);hairLockR.rotation.z=.34;hairLockR.rotation.x=-.1;hairLockR.scaling.set(.82,1,.5);fringe.push(hairLockR);
+ const sideLockL=part(B.MeshBuilder.CreateCapsule("left temple hair lock",{height:.48,radius:.095,tessellation:12},scene),avatar,new B.Vector3(-.445,3.54,-.015),bark);sideLockL.rotation.z=-.12;sideLockL.scaling.set(.72,1,.62);fringe.push(sideLockL);
+ const sideLockR=part(B.MeshBuilder.CreateCapsule("right temple hair lock",{height:.48,radius:.095,tessellation:12},scene),avatar,new B.Vector3(.445,3.54,-.015),bark);sideLockR.rotation.z=.12;sideLockR.scaling.set(.72,1,.62);fringe.push(sideLockR);
  const earL=part(B.MeshBuilder.CreateSphere("left ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(-.48,3.52,.015),skin);earL.scaling.set(.48,.82,.42);
  const earR=part(B.MeshBuilder.CreateSphere("right ear",{diameter:.23,segments:14},scene),avatar,new B.Vector3(.48,3.52,.015),skin);earR.scaling.set(.48,.82,.42);
  const innerEarMat=new B.StandardMaterial("warm inner ear shading",scene);innerEarMat.diffuseColor=new B.Color3(.56,.29,.25);innerEarMat.specularColor=new B.Color3(.22,.16,.14);
