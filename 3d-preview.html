@@ -832,18 +832,31 @@
  function makeMind(id,name,species,temperament,traits,lines,x,z,kind){
   const prior=npcMemory[id]||{trust:0,meetings:0,memories:[],mood:"curious",givenName:"",nameGrowth:0,level:1};
   name=prior.givenName||"";
-  const visualLabel=species+" resident";
-  const root=new B.TransformNode(visualLabel,scene);root.position.set(x,terrainHeight(x,z),z);
+  const root=new B.TransformNode(species+" resident",scene);root.position.set(x,terrainHeight(x,z),z);
   const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes","#f3d27a",.45);
-  const torso=B.MeshBuilder.CreateSphere(name+" torso",{diameter:1,segments:16},scene);torso.parent=root;torso.position.y=kind==="wolf"?.52:.95;torso.scaling.set(kind==="wolf"?.48:.42,kind==="wolf"?.42:.65,kind==="wolf"?.78:.34);torso.material=skinMat;
-  // A short neck overlaps both the torso and head so the goblin silhouette reads as one connected body.
-  const neck= B.MeshBuilder.CreateCylinder(name+" neck",{height:.48,diameterTop:.29,diameterBottom:.38,tessellation:10},scene);neck.parent=root;neck.position.set(0,1.42,kind==="wolf"?.39:.13);neck.material=skinMat;
-  const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.62,segments:16},scene);head.parent=root;head.position.set(0,kind==="wolf"?.82:1.62,kind==="wolf"?.48:.13);head.material=skinMat;
-  const eyes=[];for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere(name+" eye",{diameter:.075,segments:8},scene);eye.parent=root;eye.position.set(side*.16,kind==="wolf"?.86:1.67,kind==="wolf"?.72:.42);eye.material=eyeMat;eyes.push(eye);}
-  if(kind==="goblin"){for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("goblin pointed ear",{height:.42,diameterTop:0,diameterBottom:.19,tessellation:5},scene);ear.parent=root;ear.position.set(side*.42,1.69,.12);ear.rotation.z=side*-1.05;ear.material=skinMat;}const nose=B.MeshBuilder.CreateSphere("goblin nose",{diameter:.16,segments:8},scene);nose.parent=root;nose.position.set(0,1.56,.46);nose.material=darkMat;}
-  else {const snout=B.MeshBuilder.CreateSphere("wolf muzzle",{diameter:.28,segments:10},scene);snout.parent=root;snout.position.set(0,.72,.78);snout.scaling.z=1.4;snout.material=darkMat;for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("wolf ear",{height:.3,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=root;ear.position.set(side*.18,1.12,.42);ear.material=skinMat;}}
-  const limbs=[];for(const side of [-1,1])for(const front of [true,false]){const leg=B.MeshBuilder.CreateCapsule(name+" leg",{height:kind==="wolf"?.58:.8,radius:.095},scene);leg.parent=root;leg.position.set(side*(kind==="wolf"?.24:.2),kind==="wolf"?.22:.48,front?.28:-.28);leg.material=skinMat;limbs.push(leg);}
-  const mind={id,name,species,temperament,traits,lines,root,neck,eyes,limbs,prior,kind,phase:Math.random()*6.28,homeX:x,homeZ:z,goalX:x,goalZ:z,nextThought:0};
+  const torso=B.MeshBuilder.CreateCapsule(name+" torso",{height:kind==="wolf"?.9:1.05,radius:kind==="wolf"?.34:.32,tessellation:12},scene);
+  torso.parent=root;torso.position.set(0,kind==="wolf"?.53:.91,0);torso.scaling.set(kind==="wolf"?1.05:1,.9,kind==="wolf"?1.35:1);torso.material=skinMat;
+  const limbs=[];
+  if(kind==="goblin"){
+   // Arms overlap the shoulders and torso; legs begin inside the lower torso for a continuous silhouette.
+   for(const side of [-1,1]){
+    const arm=B.MeshBuilder.CreateCapsule("goblin arm",{height:.82,radius:.115,tessellation:10},scene);arm.parent=root;arm.position.set(side*.36,1.02,.015);arm.rotation.z=side*-.18;arm.material=skinMat;limbs.push(arm);
+    const leg=B.MeshBuilder.CreateCapsule("goblin leg",{height:.72,radius:.13,tessellation:10},scene);leg.parent=root;leg.position.set(side*.18,.34,0);leg.material=skinMat;limbs.push(leg);
+   }
+  }else{
+   for(const side of [-1,1])for(const front of [true,false]){const leg=B.MeshBuilder.CreateCapsule("wolf leg",{height:.58,radius:.095,tessellation:10},scene);leg.parent=root;leg.position.set(side*.24,.22,front?.28:-.28);leg.material=skinMat;limbs.push(leg);}
+  }
+  const neck=B.MeshBuilder.CreateCylinder(name+" neck",{height:.4,diameterTop:.27,diameterBottom:.34,tessellation:12},scene);neck.parent=root;neck.position.set(0,1.42,kind==="wolf"?.35:0);neck.material=skinMat;
+  const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.56,segments:20},scene);head.parent=root;head.position.set(0,kind==="wolf"?.84:1.62,kind==="wolf"?.42:0);head.material=skinMat;
+  const eyes=[];for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere(name+" eye",{diameter:.075,segments:10},scene);eye.parent=head;eye.position.set(side*.16,.015,.265);eye.material=eyeMat;eyes.push(eye);}
+  if(kind==="goblin"){
+   for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("goblin pointed ear",{height:.38,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.43,.04,-.015);ear.rotation.z=side*-1.05;ear.material=skinMat;}
+   const nose=B.MeshBuilder.CreateSphere("goblin nose",{diameter:.15,segments:10},scene);nose.parent=head;nose.position.set(0,-.08,.28);nose.material=darkMat;
+  }else{
+   const snout=B.MeshBuilder.CreateSphere("wolf muzzle",{diameter:.28,segments:10},scene);snout.parent=head;snout.position.set(0,-.1,.38);snout.scaling.z=1.4;snout.material=darkMat;
+   for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("wolf ear",{height:.3,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.18,.25,-.04);ear.material=skinMat;}
+  }
+  const mind={id,name,species,temperament,traits,lines,root,neck,head,eyes,limbs,prior,kind,phase:Math.random()*6.28,homeX:x,homeZ:z,goalX:x,goalZ:z,nextThought:0};
   mind.growth=prior.nameGrowth||0;mind.level=prior.level||1;mind.named=!!prior.givenName;
   livingMinds.push(mind);return mind;
  }
