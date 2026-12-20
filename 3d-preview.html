@@ -267,6 +267,47 @@
   for(let i=0;i<5;i++){const plank=B.MeshBuilder.CreateBox("scattered broken wagon plank",{width:.95+Math.random()*.7,height:.07,depth:.16},scene);plank.position.set(wx-1.4+Math.random()*3,wy+.07,wz-1.4+Math.random()*2.8);plank.rotation.y=Math.random()*Math.PI;plank.rotation.z=(Math.random()-.5)*.12;plank.material=woodMat;plank.receiveShadows=true;shadow.addShadowCaster(plank);}
   solidObstacles.push({x:wx,z:wz,r:1.85},{x:wx+1.7,z:wz+.25,r:.62},{x:wx-1.9,z:wz+1.25,r:.48});
  }
+ // A tiny roadside repair camp gives the abandoned caravan a believable history.
+ {
+  const cx=32,cz=9,cy=terrainHeight(cx,cz);
+  const timber=new B.StandardMaterial("repair camp aged timber",scene);timber.diffuseColor=new B.Color3(.34,.23,.13);timber.specularColor=new B.Color3(.08,.06,.04);
+  const darkIron=new B.StandardMaterial("repair camp forged iron",scene);darkIron.diffuseColor=new B.Color3(.12,.15,.17);darkIron.specularColor=new B.Color3(.42,.45,.48);
+  const canvasMat=new B.StandardMaterial("patched canvas awning",scene);canvasMat.diffuseColor=new B.Color3(.48,.39,.25);canvasMat.alpha=.94;
+  const makeProp=(name,opts,x,y,z,mat,rot=0)=>{const m=B.MeshBuilder.CreateBox(name,opts,scene);m.position.set(x,y,z);m.rotation.y=rot;m.material=mat;m.receiveShadows=true;shadow.addShadowCaster(m);return m;};
+  // Open-sided shelter with a patched sloping roof.
+  for(const dx of [-1.65,1.65])for(const dz of [-1.15,1.15]){
+   const post=B.MeshBuilder.CreateCylinder("repair shelter timber post",{height:3.1,diameter:.2,tessellation:8},scene);post.position.set(cx+dx,cy+1.55,cz+dz);post.material=timber;post.receiveShadows=true;shadow.addShadowCaster(post);
+  }
+  const roof=makeProp("patched repair shelter roof",{width:3.8,height:.16,depth:2.9},cx,cy+3.08,cz,canvasMat,-.08);roof.rotation.z=-.09;
+  makeProp("repair shelter front beam",{width:3.6,height:.16,depth:.16},cx,cy+2.85,cz-1.15,timber);
+  makeProp("repair shelter rear beam",{width:3.6,height:.16,depth:.16},cx,cy+2.85,cz+1.15,timber);
+  // Workbench, vise and a few oversized readable hand tools.
+  makeProp("rough repair workbench top",{width:2.5,height:.2,depth:1.05},cx,cy+1.12,cz-1.85,timber);
+  for(const dx of [-1,1])for(const dz of [-.35,.35]){
+   const leg=B.MeshBuilder.CreateBox("workbench leg",{width:.14,height:1.05,depth:.14},scene);leg.position.set(cx+dx,cy+.52,cz-1.85+dz);leg.material=darkIron;leg.receiveShadows=true;shadow.addShadowCaster(leg);
+  }
+  const vise=makeProp("blacksmith bench vise",{width:.38,height:.32,depth:.32},cx+.72,cy+1.36,cz-1.85,darkIron);
+  const hammer=makeProp("workbench hammer handle",{width:.09,height:.72,depth:.1},cx-.55,cy+1.48,cz-1.85,timber,.25);
+  makeProp("workbench hammer head",{width:.42,height:.14,depth:.16},cx-.55,cy+1.79,cz-1.85,darkIron,.25);
+  const tongs=makeProp("workbench iron tongs",{width:.08,height:.72,depth:.08},cx-.1,cy+1.48,cz-1.85,darkIron,-.35);tongs.rotation.z=.22;
+  // Short rough fence and a hand-painted repair sign.
+  for(let j=0;j<5;j++){
+   const fx=cx+2.5+j*.85,fz=cz+2.1;
+   const post=B.MeshBuilder.CreateCylinder("rough fence post",{height:1.55,diameter:.16,tessellation:8},scene);post.position.set(fx,terrainHeight(fx,fz)+.77,fz);post.material=timber;post.receiveShadows=true;shadow.addShadowCaster(post);
+  }
+  for(let j=0;j<4;j++){
+   const fx=cx+2.925+j*.85,fz=cz+2.1,fy=terrainHeight(fx,fz);
+   makeProp("weathered fence rail",{width:.88,height:.13,depth:.12},fx,fy+.52,fz,timber);
+   makeProp("lower weathered fence rail",{width:.88,height:.13,depth:.12},fx,fy+1.05,fz,timber);
+  }
+  const sign=makeProp("roadside repair sign board",{width:1.55,height:.8,depth:.12},cx-2.5,cy+2.15,cz+.2,timber,-.12);
+  const signFace=new B.StandardMaterial("repair sign lettering surface",scene);signFace.diffuseColor=new B.Color3(.64,.52,.34);
+  const face=makeProp("faded sign inset",{width:1.35,height:.58,depth:.025},cx-2.5,cy+2.15,cz+.12,signFace,-.12);
+  // A small lantern suggests the camp was once used after dark.
+  const lanternMat=new B.StandardMaterial("warm lantern glass",scene);lanternMat.diffuseColor=new B.Color3(1,.62,.2);lanternMat.emissiveColor=new B.Color3(.35,.16,.035);
+  const lantern=B.MeshBuilder.CreateSphere("unlit roadside lantern",{diameter:.28,segments:10},scene);lantern.position.set(cx+.95,cy+2.45,cz-1.1);lantern.material=lanternMat;lantern.receiveShadows=true;
+  solidObstacles.push({x:cx,z:cz,r:2.1},{x:cx-2.5,z:cz+.2,r:.55});
+ }
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
  const ripples=[];for(let i=0;i<12;i++){const ripple=B.MeshBuilder.CreateTorus("river travelling wave",{diameter:1.25+(i%3)*.28,thickness:.045,tessellation:32},scene);const localX=-3.1+(i%4)*2.05,localZ=-24+Math.floor(i/4)*16;const worldX=17+Math.cos(-.35)*localX+Math.sin(-.35)*localZ,worldZ=3-Math.sin(-.35)*localX+Math.cos(-.35)*localZ;ripple.position.set(worldX,.085,worldZ);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push({mesh:ripple,phase:i*.72,base:1+(i%3)*.12,localX,localZ});}
  const crystalMeshes=[];
