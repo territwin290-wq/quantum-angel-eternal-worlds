@@ -830,14 +830,14 @@
  let npcMemory={};try{npcMemory=JSON.parse(localStorage.getItem("eternalWorldsNpcMemories")||"{}");}catch(e){}
  function saveNpcMemory(){try{localStorage.setItem("eternalWorldsNpcMemories",JSON.stringify(npcMemory));}catch(e){}}
  function makeMind(id,name,species,temperament,traits,lines,x,z,kind){
-  const prior=npcMemory[id]||{trust:0,meetings:0,memories:[],mood:"curious",givenName:"",nameGrowth:0,level:1};
+  const prior=npcMemory[id]||{trust:0,meetings:0,memories:[],mood:"curious",givenName:id==="gobta-comic-relief"?"Gobta":"",nameGrowth:0,level:1};
   name=prior.givenName||"";
   const root=new B.TransformNode(species+" resident",scene);root.position.set(x,terrainHeight(x,z),z);
-  const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes","#f3d27a",.45);
+  const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":kind==="gobta"?"#91a95d":"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes","#f3d27a",.45);
   const torso=B.MeshBuilder.CreateCapsule(name+" torso",{height:kind==="wolf"?.9:1.05,radius:kind==="wolf"?.34:.32,tessellation:12},scene);
   torso.parent=root;torso.position.set(0,kind==="wolf"?.53:.91,0);torso.scaling.set(kind==="wolf"?1.05:1,.9,kind==="wolf"?1.35:1);torso.material=skinMat;
   const limbs=[];
-  if(kind==="goblin"){
+  if(kind==="goblin"||kind==="gobta"){
    // Rotate limbs from shoulder and hip pivots, not from the middle of each capsule.
    for(const side of [-1,1]){
     const shoulder=new B.TransformNode("goblin shoulder pivot",scene);shoulder.parent=root;shoulder.position.set(side*.36,1.32,.015);
@@ -850,6 +850,12 @@
   }
   const neck=B.MeshBuilder.CreateCylinder(name+" neck",{height:.4,diameterTop:.27,diameterBottom:.34,tessellation:12},scene);neck.parent=root;neck.position.set(0,1.42,kind==="wolf"?.35:0);neck.material=skinMat;
   const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.56,segments:20},scene);head.parent=root;head.position.set(0,kind==="wolf"?.84:1.62,kind==="wolf"?.42:0);head.material=skinMat;
+  if(kind==="gobta"){
+   const vestMat=mat("Gobta's patched orange vest","#9a5932",.88),capMat=mat("Gobta's crooked travel cap","#b38b43",.9);
+   const vest=B.MeshBuilder.CreateCapsule("Gobta patched vest",{height:.88,radius:.345,tessellation:12},scene);vest.parent=root;vest.position.set(0,.93,.015);vest.scaling.set(1.04,.88,1.02);vest.material=vestMat;
+   const cap=B.MeshBuilder.CreateSphere("Gobta crooked cap",{diameter:.59,segments:14},scene);cap.parent=head;cap.position.set(.04,.25,-.015);cap.scaling.set(1.08,.48,1.02);cap.material=capMat;
+   const capTip=B.MeshBuilder.CreateSphere("Gobta cap tip",{diameter:.16,segments:8},scene);capTip.parent=head;capTip.position.set(.24,.31,-.02);capTip.material=capMat;
+  }
   const eyes=[];for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere(name+" eye",{diameter:.075,segments:10},scene);eye.parent=head;eye.position.set(side*.16,.015,.265);eye.material=eyeMat;eyes.push(eye);}
   if(kind==="goblin"){
    for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("goblin pointed ear",{height:.38,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.43,.04,-.015);ear.rotation.z=side*-1.05;ear.material=skinMat;}
@@ -864,6 +870,7 @@
  }
  const goblinMind=makeMind("goblin-scout-01","Grik","Goblin","wary but curious",["resourceful","proud","easily startled"],["Easy, tall-one. Grik has no wish to fight today.","You walk loudly. The forest hears you long before I do.","I trade useful things. But first, tell me why I should trust you."],-11,-3,"goblin");
  const wolfMind=makeMind("moonwolf-01","Ashfang","Moon Wolf","watchful and loyal",["protective","patient","territorial"],["I know your scent now, little wanderer. The wind carries your stories.","Do not mistake silence for emptiness. We wolves speak in the old tongue.","My pack remembers kindness. It remembers cruelty, too."],8,-9,"wolf");
+ const gobtaMind=makeMind("gobta-comic-relief","Gobta","Goblin","cheerful, impulsive and spectacularly overconfident",["funny","loyal","clumsy","brave when it counts"],["I was absolutely guarding this place. I was just doing it with my eyes closed.","Good news! I found a shortcut. Bad news! It was a pond. I am still drying.","I have a brilliant plan. It has only failed twice in my head so far.","If anyone asks, that crash was part of my training. A very advanced technique."],-7,-7,"gobta");
  function nearestMind(){let found=null,best=4.6;livingMinds.forEach(m=>{const d=B.Vector3.Distance(m.root.position,avatar.position);if(d<best){best=d;found=m;}});return found;}
  const npcNaming=document.getElementById("npcNaming"),npcNameInput=document.getElementById("npcNameInput"),npcNameButton=document.getElementById("npcNameButton");
  let namingMind=null;
@@ -1025,7 +1032,7 @@
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
    windBushes.forEach((bush)=>{bush.root.rotation.z=Math.sin(t*.82+bush.phase)*windStrength*bush.lean+gust*windStrength*.035;bush.root.rotation.x=Math.cos(t*.68+bush.phase)*windStrength*bush.lean*.48;});
-  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){vx=-dx;vz=-dz;len=Math.hypot(vx,vz);}if(len>.2){m.root.position.x+=vx/len*dt*(dist<5?1.15:.32);m.root.position.z+=vz/len*dt*(dist<5?1.15:.32);m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-34,34);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-34,34);m.eyes.forEach(eye=>{eye.scaling.y=.8+Math.max(0,Math.sin(t*1.4+m.phase))* .2;});const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
+  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){vx=-dx;vz=-dz;len=Math.hypot(vx,vz);}if(len>.2){m.root.position.x+=vx/len*dt*(dist<5?1.15:.32);m.root.position.z+=vz/len*dt*(dist<5?1.15:.32);m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-34,34);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-34,34);m.eyes.forEach(eye=>{eye.scaling.y=.8+Math.max(0,Math.sin(t*1.4+m.phase))* .2;});const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
   if(!nearestMind()&&performance.now()>gatherMessageUntil&&npcDialogue.style.display==="block")npcDialogue.style.display="none";
   updateWildlife(t,dt);
   updateRabbits(t,dt);
