@@ -851,15 +851,18 @@
   const neck=B.MeshBuilder.CreateCylinder(name+" neck",{height:.4,diameterTop:.27,diameterBottom:.34,tessellation:12},scene);neck.parent=root;neck.position.set(0,1.42,kind==="wolf"?.35:0);neck.material=skinMat;
   const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.56,segments:20},scene);head.parent=root;head.position.set(0,kind==="wolf"?.84:1.62,kind==="wolf"?.42:0);head.material=skinMat;
   if(kind==="gobta"){
-   const vestMat=mat("Gobta's patched orange vest","#9a5932",.88),capMat=mat("Gobta's crooked travel cap","#b38b43",.9);
-   const vest=B.MeshBuilder.CreateCapsule("Gobta patched vest",{height:.88,radius:.345,tessellation:12},scene);vest.parent=root;vest.position.set(0,.93,.015);vest.scaling.set(1.04,.88,1.02);vest.material=vestMat;
-   const cap=B.MeshBuilder.CreateSphere("Gobta crooked cap",{diameter:.59,segments:14},scene);cap.parent=head;cap.position.set(.04,.25,-.015);cap.scaling.set(1.08,.48,1.02);cap.material=capMat;
-   const capTip=B.MeshBuilder.CreateSphere("Gobta cap tip",{diameter:.16,segments:8},scene);capTip.parent=head;capTip.position.set(.24,.31,-.02);capTip.material=capMat;
+   // Gobta's recognizable Tensura silhouette: small childlike hobgoblin, round face, bulbous nose and dark mohawk.
+   root.scaling.set(.86,.86,.86);
+   const hairMat=mat("Gobta dark brown mohawk","#3e312e",.92),tunicMat=mat("Gobta simple travel tunic","#676975",.9),clubMat=mat("Gobta wooden practice club","#70513b",.88);
+   const tunic=B.MeshBuilder.CreateCapsule("Gobta simple tunic",{height:.88,radius:.34,tessellation:12},scene);tunic.parent=root;tunic.position.set(0,.93,.015);tunic.scaling.set(1.04,.9,1.02);tunic.material=tunicMat;
+   const mohawk=B.MeshBuilder.CreateBox("Gobta short upright mohawk",{width:.2,height:.43,depth:.28},scene);mohawk.parent=head;mohawk.position.set(0,.29,-.015);mohawk.rotation.z=-.08;mohawk.material=hairMat;
+   for(let k=0;k<3;k++){const spike=B.MeshBuilder.CreateSphere("Gobta mohawk tuft",{diameter:.18,segments:8},scene);spike.parent=head;spike.position.set((k-1)*.105,.46,-.015);spike.scaling.set(.65,1.25,.7);spike.material=hairMat;}
+   const club=B.MeshBuilder.CreateCylinder("Gobta trusty wooden club",{height:.62,diameterTop:.12,diameterBottom:.18,tessellation:8},scene);club.parent=limbs[0];club.position.set(0,-.69,.08);club.rotation.x=-.18;club.material=clubMat;
   }
   const eyes=[];for(const side of [-1,1]){const eye=B.MeshBuilder.CreateSphere(name+" eye",{diameter:.075,segments:10},scene);eye.parent=head;eye.position.set(side*.16,.015,.265);eye.material=eyeMat;eyes.push(eye);}
-  if(kind==="goblin"){
+  if(kind==="goblin"||kind==="gobta"){
    for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("goblin pointed ear",{height:.38,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.43,.04,-.015);ear.rotation.z=side*-1.05;ear.material=skinMat;}
-   const nose=B.MeshBuilder.CreateSphere("goblin nose",{diameter:.15,segments:10},scene);nose.parent=head;nose.position.set(0,-.08,.28);nose.material=darkMat;
+   const nose=B.MeshBuilder.CreateSphere(kind==="gobta"?"Gobta round bulbous nose":"goblin nose",{diameter:kind==="gobta"?.23:.15,segments:12},scene);nose.parent=head;nose.position.set(0,-.08,.28);nose.material=darkMat;
   }else{
    const snout=B.MeshBuilder.CreateSphere("wolf muzzle",{diameter:.28,segments:10},scene);snout.parent=head;snout.position.set(0,-.1,.38);snout.scaling.z=1.4;snout.material=darkMat;
    for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("wolf ear",{height:.3,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.18,.25,-.04);ear.material=skinMat;}
