@@ -1158,7 +1158,7 @@
  function stationCylinder(name,x,y,z,h,diameter,material){const m=B.MeshBuilder.CreateCylinder(name,{height:h,diameter,tessellation:12},scene);m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadow.addShadowCaster(m);return m;}
  function addSurvivalStation(id,name,x,z,description,action){survivalStations.push({id,name,x,z,radius:3.6,description,action});}
  // A small wayfarer rest stop sits beside the starting meadow.
- const restX=7,restZ=13,restY=terrainHeight(restX,restZ);
+ const restX=-8,restZ=13,restY=terrainHeight(restX,restZ);
  stationBox("wayfarer berry basket",restX-3,restY+.48,restZ-2,.95,.62,.82,stationWood);
  const berryMat=mat("ripe frontier berries","#b52f42",.42);for(let i=0;i<9;i++){const b=B.MeshBuilder.CreateSphere("ripe red berry",{diameter:.24,segments:10},scene);b.position.set(restX-3+(Math.random()-.5)*.66,restY+.82+Math.random()*.12,restZ-2+(Math.random()-.5)*.52);b.material=berryMat;}
  addSurvivalStation("berry-basket","Berry Basket",restX-3,restZ-2,"A basket of freshly gathered red berries. A handful should settle an empty stomach.","food");
