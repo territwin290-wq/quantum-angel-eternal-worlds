@@ -1183,8 +1183,23 @@
  for(const dx of [-1.4,1.4])stationCylinder("bedroll canopy support",restX+dx,restY+1.15,restZ+5,2.3,.12,stationWood);
  addSurvivalStation("bedroll","Wayfarer's Bedroll",restX,restZ+5,"A dry bedroll beneath a canvas shelter. Rest here to recover your stamina and a little health.","rest");
  function nearestSurvivalStation(){let found=null,best=Infinity;for(const item of survivalStations){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
+ let stationAudio=null;
+ function playStationSound(kind){
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   if(!stationAudio)stationAudio=new AC();if(stationAudio.state==="suspended")stationAudio.resume();
+   const ctx=stationAudio,now=ctx.currentTime;
+   const tone=(freq,endFreq,duration,volume,type="sine",delay=0)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(35,endFreq),now+delay+duration);g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(volume,now+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+duration+.04);};
+   const noise=(duration,volume,filterFreq,delay=0)=>{const count=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<count;i++)data[i]=(Math.random()*2-1)*(1-i/count);const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buffer;filter.type="lowpass";filter.frequency.value=filterFreq;gain.gain.setValueAtTime(volume,now+delay);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(now+delay);};
+   if(kind==="food"){noise(.19,.13,1800);tone(460,310,.12,.035,"triangle",.16);noise(.13,.08,1300,.34);}
+   if(kind==="water"){tone(620,420,.24,.045,"sine");tone(480,330,.27,.035,"sine",.22);noise(.22,.045,950,.08);}
+   if(kind==="wash"){noise(.42,.12,1450);tone(520,680,.22,.025,"sine",.12);noise(.3,.07,1200,.48);}
+   if(kind==="bathroom"){tone(155,58,.34,.11,"sine");noise(.18,.12,420,.19);tone(95,48,.5,.09,"sine",.34);noise(.5,.14,680,.76);tone(440,180,.42,.055,"sine",.9);}
+   if(kind==="rest"){noise(.42,.045,500);tone(190,145,.48,.025,"sine",.1);}
+  }catch(e){/* Sound is optional on devices without Web Audio support. */}
+ }
  function interactSurvivalStation(item){
-  if(!item)return false;let message="";stationActionKind=item.action;stationActionUntil=performance.now()+2200;
+  if(!item)return false;let message="";stationActionKind=item.action;stationActionUntil=performance.now()+2200;playStationSound(item.action);
   if(item.action==="food"){const before=survival.hunger;survival.hunger=Math.min(100,survival.hunger+38);message="You eat a handful of sweet berries. Hunger "+Math.round(before)+" → "+Math.round(survival.hunger)+".";}
   if(item.action==="water"){const before=survival.thirst;survival.thirst=Math.min(100,survival.thirst+48);message="You drink cool well water. Thirst "+Math.round(before)+" → "+Math.round(survival.thirst)+".";}
   if(item.action==="wash"){const before=survival.hygiene;survival.hygiene=Math.min(100,survival.hygiene+52);message="You wash up with clean water. Hygiene "+Math.round(before)+" → "+Math.round(survival.hygiene)+".";}
@@ -1300,6 +1315,15 @@
   const terrainY=terrainHeight(avatar.position.x,avatar.position.z);
   input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
   avatar.position.y=terrainY+jumpHeight+(moving&&jumpHeight===0?Math.abs(Math.sin(t*12))*.045:0);
+  if(performance.now()<stationActionUntil&&!moving){
+   const progress=1-(stationActionUntil-performance.now())/2200,cycle=Math.sin(Math.PI*Math.max(0,Math.min(1,progress)));
+   const active=stationActionKind,armSwing=active==="food"?.95:active==="water"?.72:active==="wash"?.9:active==="bathroom"?.28:.35;
+   armL.rotation.x=active==="wash"?-.7*cycle:active==="food"?-.25*cycle:active==="rest"?.22*cycle:armSwing*.35*cycle;
+   armR.rotation.x=active==="food"?-.95*cycle:active==="water"?-.78*cycle:active==="wash"?.72*cycle:active==="rest"?.22*cycle:.28*cycle;
+   head.rotation.x=active==="food"?.18*cycle:active==="water"?.14*cycle:active==="wash"?.2*cycle:0;
+   torso.rotation.x=active==="rest"?.1*cycle:0;
+   avatar.position.y+=active==="rest"?-.045*cycle:0;
+  }else{torso.rotation.x=0;head.rotation.x=0;}
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
   camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*4)));
  });
