@@ -67,7 +67,7 @@
  engine.setHardwareScalingLevel(window.matchMedia("(max-width: 700px)").matches?1.5:1);
  const scene=new B.Scene(engine);
  scene.clearColor=new B.Color4(.035,.065,.09,1);
- scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0032;scene.fogColor=new B.Color3(.16,.27,.29);
+ scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0024;scene.fogColor=new B.Color3(.16,.27,.29);
  const camera=new B.ArcRotateCamera("world-camera",-Math.PI/2.25,1.12,34,new B.Vector3(0,2,0),scene);
  camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=88;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
@@ -205,14 +205,14 @@
  for(let i=0;i<28;i++){const a=i*2.39996+.4,r=43+(i%5)*6.4,x=Math.cos(a)*r,z=Math.sin(a)*r;const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;if(Math.abs(lx)<8.5&&Math.abs(lz)<29)continue;if(Math.abs(x+5-z*.12)<4)continue;tree(x,z,.82+(i%4)*.13,i%3);}
  // Three discoverable landmarks establish distinct biomes beyond the starter meadow.
  // Whispering Pinewild: a denser grove with a cool, deep-green canopy.
- const pinewildCenter={x:-56,z:-28};
+ const pinewildCenter={x:-30,z:-20};
  for(let i=0;i<22;i++){const a=i*2.39996,r=4+Math.sqrt(i/22)*15,x=pinewildCenter.x+Math.cos(a)*r,z=pinewildCenter.z+Math.sin(a)*r;if(Math.abs(x+5-z*.12)<5)continue;tree(x,z,.9+(i%4)*.16,2);}
  // Frostfang Range: layered stone peaks with permanent snow crowns.
  const mountainRock=new B.PBRMaterial("frostfang granite",scene);mountainRock.albedoColor=B.Color3.FromHexString("#59636b");mountainRock.roughness=.96;
  const mountainSnow=new B.PBRMaterial("frostfang summit snow",scene);mountainSnow.albedoColor=B.Color3.FromHexString("#e4eff5");mountainSnow.roughness=.88;
- [[55,-55,18,22],[69,-63,13,17],[43,-67,12,15],[70,-43,10,13]].forEach((v,i)=>{const y=terrainHeight(v[0],v[1]);const peak=B.MeshBuilder.CreateCylinder("jagged frostfang mountain",{height:v[3],diameterTop:1.2,diameterBottom:v[2],tessellation:7},scene);peak.position.set(v[0],y+v[3]*.48,v[1]);peak.rotation.z=(i%2?-.09:.07);peak.rotation.x=(i%3-.8)*.07;peak.material=mountainRock;peak.receiveShadows=true;shadow.addShadowCaster(peak);const cap=B.MeshBuilder.CreateCylinder("snow-capped mountain summit",{height:v[3]*.43,diameterTop:.12,diameterBottom:v[2]*.48,tessellation:7},scene);cap.position.set(v[0],y+v[3]*.82,v[1]);cap.material=mountainSnow;cap.receiveShadows=true;shadow.addShadowCaster(cap);solidObstacles.push({x:v[0],z:v[1],r:v[2]*.48});});
+ [[34,-31,18,22],[47,-39,13,17],[25,-44,12,15],[49,-20,10,13]].forEach((v,i)=>{const y=terrainHeight(v[0],v[1]);const peak=B.MeshBuilder.CreateCylinder("jagged frostfang mountain",{height:v[3],diameterTop:1.2,diameterBottom:v[2],tessellation:7},scene);peak.position.set(v[0],y+v[3]*.48,v[1]);peak.rotation.z=(i%2?-.09:.07);peak.rotation.x=(i%3-.8)*.07;peak.material=mountainRock;peak.receiveShadows=true;shadow.addShadowCaster(peak);const cap=B.MeshBuilder.CreateCylinder("snow-capped mountain summit",{height:v[3]*.43,diameterTop:.12,diameterBottom:v[2]*.48,tessellation:7},scene);cap.position.set(v[0],y+v[3]*.82,v[1]);cap.material=mountainSnow;cap.receiveShadows=true;shadow.addShadowCaster(cap);solidObstacles.push({x:v[0],z:v[1],r:v[2]*.48});});
  // Whispering Hollow: a framed cave mouth with mineral lights at its entrance.
- const caveX=-55,caveZ=49,caveY=terrainHeight(caveX,caveZ);
+ const caveX=-34,caveZ=34,caveY=terrainHeight(caveX,caveZ);
  const caveStone=new B.PBRMaterial("hollow entrance stone",scene);caveStone.albedoColor=B.Color3.FromHexString("#4b5555");caveStone.roughness=.98;
  const caveDark=new B.StandardMaterial("deep cave darkness",scene);caveDark.diffuseColor=new B.Color3(.008,.015,.022);caveDark.emissiveColor=new B.Color3(.002,.006,.012);
  const caveBack=B.MeshBuilder.CreateBox("shadowed cave opening",{width:4.8,height:3.7,depth:.28},scene);caveBack.position.set(caveX,caveY+1.85,caveZ);caveBack.material=caveDark;
