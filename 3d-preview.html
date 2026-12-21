@@ -111,10 +111,16 @@
   const hillC=.8*Math.exp(-((x+17)*(x+17)+(z-31)*(z-31))/180);
    const hillD=2.4*Math.exp(-((x-57)*(x-57)+(z+48)*(z+48))/520);
    const hillE=2.1*Math.exp(-((x+58)*(x+58)+(z-53)*(z-53))/620);
+  // Broad natural landforms connect the named landmarks to the surrounding wilderness.
+  const frostfangFoothills=5.2*Math.exp(-((x-46)*(x-46)+(z+43)*(z+43))/1050);
+  const pinewildRidge=2.7*Math.exp(-((x+31)*(x+31)+(z+21)*(z+21))/760);
+  const fenBasin=-1.15*Math.exp(-((x-13)*(x-13)+(z-49)*(z-49))/520);
+  const easternUplands=3.4*Math.exp(-((x-82)*(x-82)+(z-18)*(z-18))/1450);
+  const westernRidge=2.8*Math.exp(-((x+91)*(x+91)+(z-57)*(z-57))/1250);
   const pathBlend=Math.max(0,Math.min(1,(Math.abs(x+5-z*.12)-2.2)/4));
   const riverDx=x-17,riverDz=z-3,riverA=-.35,riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz,riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
   const riverBlend=Math.max(0,Math.min(1,(Math.max(Math.abs(riverLx)-5.7,Math.abs(riverLz)-27.7)+1.2)/2.4));
-  return (rolling+hillA+hillB+hillC+hillD+hillE)*pathBlend*riverBlend;
+  return (rolling+hillA+hillB+hillC+hillD+hillE+frostfangFoothills+pinewildRidge+fenBasin+easternUplands+westernRidge)*pathBlend*riverBlend;
  }
  const ground=B.MeshBuilder.CreateGround("meadow",{width:300,height:300,subdivisions:300},scene);ground.material=grass;ground.receiveShadows=true;
  // Broad rolling hills and three soft hillocks give the meadow a visible skyline.
@@ -127,8 +133,15 @@
   const x=positions[i],y=positions[i+1],z=positions[i+2];
   const mottling=Math.sin(x*.31+z*.17)*.035+Math.cos(z*.27-x*.21)*.028+Math.sin(x*.73+z*.61)*.012;
   const damp= Math.max(0,Math.min(1,(Math.sin(x*.09)+Math.cos(z*.08)+1)*.25));
-  const base= .91+mottling-damp*.035;
-  groundColors.push(.78*base,.91*base,.72*base,1);
+  const forest=Math.max(0,1-Math.hypot(x+30,z+20)/34)*.22;
+  const fen=Math.max(0,1-Math.hypot(x-13,z-48)/27)*.3;
+  const volcanic=Math.max(0,1-Math.hypot(x-43,z+42)/31)*.25;
+  const highland=Math.max(0,Math.min(.18,y*.018));
+  const base=.91+mottling-damp*.035;
+  const red=base*(.78-forest*.22-fen*.12-volcanic*.28+highland*.1);
+  const green=base*(.91+forest*.02-fen*.13-volcanic*.31-highland*.02);
+  const blue=base*(.72-forest*.08+fen*.08-volcanic*.27+highland*.08);
+  groundColors.push(red,green,blue,1);
  }
  ground.setVerticesData(B.VertexBuffer.ColorKind,groundColors);
  grass.useVertexColors=true;
