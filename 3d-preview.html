@@ -9,7 +9,19 @@
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091321;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 #renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#07101b9c,transparent 24%,transparent 70%,#07101b9c)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}#menuToggle{position:fixed;right:12px;bottom:104px;z-index:20;min-width:112px;pointer-events:auto;touch-action:manipulation;cursor:pointer}.controls.collapsed{display:none}@media(max-width:700px){#menuToggle{right:10px;top:76px;bottom:auto}.controls{top:122px}}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}.world-status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;padding:9px 13px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728d9;color:#eaf2f4;font-size:12px;backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}.world-status strong{color:#a9e4cb}.inventory{position:fixed;right:18px;top:105px;z-index:6;padding:9px 11px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728c9;color:#dce8ef;font-size:11px;line-height:1.6;pointer-events:none}.inventory b{color:#e8d6a5}.class-info{max-width:230px;min-width:150px;font-size:10px;line-height:1.35;color:#c8d9e7;padding:5px 7px;border-left:2px solid #8fc9c2}.class-info strong{color:#e8d6a5;display:block;font-size:11px;margin-bottom:2px}#speciesSkill{border-color:#70c9bd;background:#102b35}@media(max-width:700px){.class-info{max-width:155px;min-width:120px}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:800;letter-spacing:.13em;font-size:12px;color:#e8d6a5}.subtitle{font-size:11px;color:#c5d2df;margin-top:4px}.panel{pointer-events:auto;background:#0c1728b8;border:1px solid #a7c2d755;border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0005}.quality{font-size:11px;color:#a9e4cb}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;color:#d6dfeb;max-width:240px;line-height:1.5}.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}button{border:1px solid #a6b9d877;background:#1c3151e8;color:#fff;border-radius:10px;padding:9px 12px;font:600 12px system-ui}button:active{background:#42628c}select{background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px}button[hidden]{display:none}#menuToggle{position:fixed;right:12px;bottom:104px;z-index:20;min-width:112px;pointer-events:auto;touch-action:manipulation;cursor:pointer}.controls.collapsed{display:none}@media(max-width:700px){#menuToggle{right:10px;top:76px;bottom:auto}.controls{top:122px}}.move-pad{position:fixed;left:22px;bottom:150px;width:116px;height:116px;border-radius:50%;background:#0c1728aa;border:2px solid #b8d4e077;z-index:5;touch-action:none;display:none;box-shadow:0 8px 24px #0005}.move-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#b8d4e0aa;border:1px solid #fff9;box-shadow:0 2px 10px #0006;pointer-events:none}.action-buttons{position:fixed;right:20px;bottom:155px;display:none;gap:8px;z-index:5}.action-buttons button{width:62px;height:62px;border-radius:50%;background:#172943dd;border:2px solid #b8d4e077}.center{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#e8dfc5;text-shadow:0 2px 12px #000}.center strong{font-size:clamp(18px,4vw,32px);letter-spacing:.08em}.center div{font-size:11px;letter-spacing:.2em;color:#a9d8cf;margin-top:8px}.world-status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;padding:9px 13px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728d9;color:#eaf2f4;font-size:12px;backdrop-filter:blur(12px);pointer-events:none;white-space:nowrap}.world-status strong{color:#a9e4cb}.inventory{position:fixed;right:18px;top:105px;z-index:6;padding:9px 11px;border:1px solid #a7c2d755;border-radius:12px;background:#0c1728c9;color:#dce8ef;font-size:11px;line-height:1.6;pointer-events:none}.inventory b{color:#e8d6a5}
+.survival-hud{position:fixed;left:18px;top:105px;width:220px;z-index:6;padding:10px 11px;border:1px solid #a7c2d766;border-radius:13px;background:#0c1728d9;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0005;pointer-events:none;font-size:9px;letter-spacing:.06em}
+.survival-title{font-size:10px;font-weight:800;letter-spacing:.14em;color:#e8d6a5;margin-bottom:7px}
+.meter{display:grid;grid-template-columns:49px 1fr 23px;align-items:center;gap:6px;margin:5px 0;color:#dce8ef}
+.meter b,.need b{font-size:9px;text-align:right;color:#f3ead8;font-variant-numeric:tabular-nums}
+.meter-track{height:7px;border-radius:8px;background:#344256;overflow:hidden;box-shadow:inset 0 1px 3px #0009}
+.meter-track i{display:block;height:100%;width:100%;border-radius:8px;transition:width .25s ease}
+.health-fill{background:linear-gradient(90deg,#b83e50,#ff7881)}.mana-fill{background:linear-gradient(90deg,#426fc9,#8bd8ff)}.stamina-fill{background:linear-gradient(90deg,#4a9b62,#a7e88e)}
+.needs-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-top:8px;padding-top:8px;border-top:1px solid #a7c2d733}
+.need{display:grid;grid-template-columns:1fr 22px;align-items:center;gap:4px;color:#cbd8e5}.need .meter-track{grid-column:1 / -1;height:5px}
+.hunger-fill{background:#d99a4a}.hygiene-fill{background:#8bc7ad}.thirst-fill{background:#4d9fdf}.bathroom-fill{background:#c59aeb}
+@media(max-width:700px){.survival-hud{left:10px;top:102px;width:178px;padding:8px 9px}.meter{grid-template-columns:45px 1fr 20px;gap:5px;margin:4px 0}.needs-grid{gap:6px 8px}.inventory{top:300px;right:10px;max-width:125px;font-size:10px}}
+.class-info{max-width:230px;min-width:150px;font-size:10px;line-height:1.35;color:#c8d9e7;padding:5px 7px;border-left:2px solid #8fc9c2}.class-info strong{color:#e8d6a5;display:block;font-size:11px;margin-bottom:2px}#speciesSkill{border-color:#70c9bd;background:#102b35}@media(max-width:700px){.class-info{max-width:155px;min-width:120px}}
 @media(max-width:700px){.move-pad,.action-buttons{display:flex}.hud{padding:12px}.bottom{align-items:end}.hint{max-width:145px}.panel{padding:8px}.controls{position:fixed;right:10px;top:76px;bottom:auto;width:min(56vw,230px);max-width:230px;max-height:calc(100vh - 285px);max-height:calc(100dvh - 285px);overflow-y:auto;overflow-x:hidden;align-content:flex-start;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;z-index:8}.controls select,.controls input{width:100%;max-width:100%;min-width:0}.controls button{max-width:100%;white-space:normal}.action-buttons{z-index:5}button{padding:8px 9px}.brand{font-size:10px}}
 </style>
 </head>
@@ -42,6 +54,18 @@
    <select id="seasonMode" aria-label="Season"><option value="spring">Spring</option><option value="summer" selected>Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select>
    <input id="speechText" type="text" maxlength="140" placeholder="Type a line for your character…" aria-label="Character speech preview" style="width:165px;max-width:38vw;background:#172943;color:#fff;border:1px solid #a6b9d877;border-radius:9px;padding:8px;font:12px system-ui"><button id="speakBtn">SAY IT</button><button id="interactBtn">TALK / GATHER</button><button id="mimicBtn" hidden>ANGEL MIMICRY</button><button id="curseBtn" aria-pressed="false">UNDEAD CURSE</button><button id="reset">Reset view</button>
   </div>
+ </div>
+</div>
+<div class="survival-hud" id="survivalHud" aria-label="Character status">
+ <div class="survival-title">VITALS &amp; NEEDS</div>
+ <div class="meter"><span>HEALTH</span><div class="meter-track"><i id="healthFill" class="health-fill"></i></div><b id="healthValue">100</b></div>
+ <div class="meter"><span>MANA</span><div class="meter-track"><i id="manaFill" class="mana-fill"></i></div><b id="manaValue">100</b></div>
+ <div class="meter"><span>STAMINA</span><div class="meter-track"><i id="staminaFill" class="stamina-fill"></i></div><b id="staminaValue">100</b></div>
+ <div class="needs-grid">
+  <div class="need"><span>HUNGER</span><b id="hungerValue">100</b><div class="meter-track"><i id="hungerFill" class="hunger-fill"></i></div></div>
+  <div class="need"><span>HYGIENE</span><b id="hygieneValue">100</b><div class="meter-track"><i id="hygieneFill" class="hygiene-fill"></i></div></div>
+  <div class="need"><span>THIRST</span><b id="thirstValue">100</b><div class="meter-track"><i id="thirstFill" class="thirst-fill"></i></div></div>
+  <div class="need"><span>BATHROOM</span><b id="bathroomValue">0</b><div class="meter-track"><i id="bathroomFill" class="bathroom-fill"></i></div></div>
  </div>
 </div>
 <div class="inventory" id="inventory">FIELD PACK<br><b>Wood</b> 0 · <b>Herbs</b> 0 · <b>Crystals</b> 0</div><div class="world-status" id="worldStatus">Explore the frontier · <strong>Find resources to gather</strong></div><div id="npcDialogue" style="display:none;position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:min(430px,88vw);padding:13px 16px;border:1px solid #b9d8ff88;border-radius:14px;background:rgba(9,20,38,.92);color:#f3f7ff;font:14px/1.45 system-ui;z-index:12;box-shadow:0 8px 30px #0008"><strong id="npcName" style="color:#bfe0ff">Nearby voice</strong><div id="npcLine" style="margin-top:5px"></div><small id="npcPrompt" style="display:block;margin-top:8px;color:#a9bfd8">Press E or TALK to continue</small><button id="gobtaSpeakBtn" type="button" style="display:none;margin-top:8px;padding:7px 12px;border:1px solid #9fc8ff;border-radius:8px;background:#19385a;color:#fff;font-weight:700">🔊 PLAY GOBTA'S VOICE</button><div id="npcNaming" style="display:none;margin-top:10px;gap:7px"><input id="npcNameInput" maxlength="24" placeholder="Give this being a name..." style="width:min(230px,58vw);background:#172943;color:#fff;border:1px solid #a6b9d8;border-radius:8px;padding:9px;font:13px system-ui"><button id="npcNameButton" type="button">BESTOW NAME</button></div></div><div class="move-pad" id="movePad" aria-label="Movement joystick"><div class="move-knob" id="moveKnob"></div></div><div class="action-buttons"><button id="runBtn" aria-label="Toggle run">RUN</button><button id="jumpBtn" aria-label="Jump">JUMP</button><button id="mobileInteractBtn" aria-label="Talk to nearby resident or gather resource">TALK / GATHER</button></div>
@@ -1125,6 +1149,26 @@
  pad.addEventListener("pointerup",releasePad);pad.addEventListener("pointercancel",releasePad);
  document.getElementById("runBtn").addEventListener("click",e=>{input.run=!input.run;e.currentTarget.textContent=input.run?"WALK":"RUN";});
  document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!input.jump){input.vy=7.2;input.jump=true;}});
+ const survival={health:100,mana:100,stamina:100,hunger:100,hygiene:100,thirst:100,bathroom:0};
+ const survivalEls={};["health","mana","stamina","hunger","hygiene","thirst","bathroom"].forEach(k=>{survivalEls[k+"Fill"]=document.getElementById(k+"Fill");survivalEls[k+"Value"]=document.getElementById(k+"Value");});
+ function refreshSurvival(){Object.keys(survival).forEach(k=>{const v=Math.round(survival[k]);survivalEls[k+"Fill"].style.width=v+"%";survivalEls[k+"Value"].textContent=v;});}
+ let needsClock=0;
+ function updateSurvival(dt,moving,sprinting){
+  survival.stamina=B.Scalar.Clamp(survival.stamina+(sprinting&&moving?-22:14)*dt,0,100);
+  survival.mana=B.Scalar.Clamp(survival.mana+1.1*dt,0,100);
+  if(!sprinting&&survival.hunger>15&&survival.thirst>15)survival.health=B.Scalar.Clamp(survival.health+.08*dt,0,100);
+  needsClock+=dt;
+  if(needsClock>=1){const elapsed=needsClock;needsClock=0;
+   survival.hunger=Math.max(0,survival.hunger-.035*elapsed);
+   survival.thirst=Math.max(0,survival.thirst-.06*elapsed);
+   survival.hygiene=Math.max(0,survival.hygiene-.018*elapsed);
+   survival.bathroom=Math.min(100,survival.bathroom+.055*elapsed);
+   if(survival.hunger<=0||survival.thirst<=0)survival.health=Math.max(0,survival.health-.35*elapsed);
+   if(survival.bathroom>=90)survival.hygiene=Math.max(0,survival.hygiene-.08*elapsed);
+   refreshSurvival();
+  }
+ }
+ refreshSurvival();
  let lastFrame=performance.now();let nextBlinkAt=2.5;
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
@@ -1154,7 +1198,9 @@
   let mx=input.x+gamepad.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   let mz=input.y+gamepad.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
   const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
-  const moving=mag>.08,speed=(input.run||gamepad.run||keys.shift?10:5.5);
+  const wantsRun=!!(input.run||gamepad.run||keys.shift),sprinting=wantsRun&&survival.stamina>1;
+  const moving=mag>.08,speed=(sprinting?10:5.5);
+  updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
   playerGaitPhase+=moving?mag*speed*dt*2.15:0;
   const gait=moving?Math.sin(playerGaitPhase)*.68:0;
