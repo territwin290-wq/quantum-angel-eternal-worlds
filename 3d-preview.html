@@ -93,7 +93,7 @@
  scene.clearColor=new B.Color4(.035,.065,.09,1);
  scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.00138;scene.fogColor=new B.Color3(.16,.27,.29);
  const camera=new B.ArcRotateCamera("world-camera",-Math.PI/2.25,1.12,34,new B.Vector3(0,2,0),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=112;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=112;camera.lowerBetaLimit=.28;camera.upperBetaLimit=1.48;camera.allowUpsideDown=false;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
  const sun=new B.DirectionalLight("late-afternoon-sun",new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(18,30,-14);sun.intensity=2.0;
  const isMobile=window.matchMedia("(max-width: 700px)").matches;
@@ -1714,7 +1714,7 @@
  try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;undeadCursed=savedCharacter.undeadCursed===true;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
  document.getElementById("race").value=startingRace;
  updateCurseButton();applyRace(undeadCursed?"Skeleton":startingRace);
- document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=48;});
+ document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=48;camera.lowerBetaLimit=.28;camera.upperBetaLimit=1.48;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
  setQuality("auto");quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
