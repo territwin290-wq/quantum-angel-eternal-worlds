@@ -298,6 +298,27 @@
  const mountainRock=new B.PBRMaterial("frostfang granite",scene);mountainRock.albedoColor=B.Color3.FromHexString("#59636b");mountainRock.roughness=.96;
  const mountainSnow=new B.PBRMaterial("frostfang summit snow",scene);mountainSnow.albedoColor=B.Color3.FromHexString("#e4eff5");mountainSnow.roughness=.88;
  [[42,-37,15,17],[55,-45,11,13],[33,-50,10,12],[57,-26,8,10]].forEach((v,i)=>{const y=terrainHeight(v[0],v[1]);const peak=B.MeshBuilder.CreateCylinder("jagged frostfang mountain",{height:v[3],diameterTop:1.2,diameterBottom:v[2],tessellation:7},scene);peak.position.set(v[0],y+v[3]*.48,v[1]);peak.rotation.z=(i%2?-.09:.07);peak.rotation.x=(i%3-.8)*.07;peak.material=mountainRock;peak.receiveShadows=true;shadow.addShadowCaster(peak);const cap=B.MeshBuilder.CreateCylinder("snow-capped mountain summit",{height:v[3]*.43,diameterTop:.12,diameterBottom:v[2]*.48,tessellation:7},scene);cap.position.set(v[0],y+v[3]*.82,v[1]);cap.material=mountainSnow;cap.receiveShadows=true;shadow.addShadowCaster(cap);solidObstacles.push({x:v[0],z:v[1],r:v[2]*.48});});
+ // Northwall visible skyline: a broad, unmistakable mountain chain facing the starting meadow.
+ const northwallRock=new B.PBRMaterial("northwall dark granite",scene);northwallRock.albedoColor=B.Color3.FromHexString("#46545d");northwallRock.roughness=.97;
+ const northwallSnow=new B.PBRMaterial("northwall snow and ice",scene);northwallSnow.albedoColor=B.Color3.FromHexString("#dce8ed");northwallSnow.roughness=.9;
+ const northwallPeaks=[[-62,91,25,37],[-43,86,31,47],[-18,94,27,42],[8,88,34,52],[36,96,29,44],[59,91,24,36],[77,105,22,34]];
+ northwallPeaks.forEach((v,i)=>{
+  const x=v[0],z=v[1],base=terrainHeight(x,z),radius=v[2],height=v[3];
+  const peak=B.MeshBuilder.CreateCylinder("northwall jagged mountain",{height,diameterTop:.8+i%3*.45,diameterBottom:radius*2,tessellation:7},scene);
+  peak.position.set(x,base+height*.47,z);peak.rotation.z=(i%2?-.13:.1);peak.rotation.x=(i%3-1)*.075;peak.rotation.y=i*.37;peak.material=northwallRock;peak.receiveShadows=true;shadow.addShadowCaster(peak);
+  const snowcap=B.MeshBuilder.CreateCylinder("northwall snow crown",{height:height*.38,diameterTop:.15,diameterBottom:radius*.88,tessellation:7},scene);
+  snowcap.position.set(x,base+height*.84,z);snowcap.rotation.copyFrom(peak.rotation);snowcap.material=northwallSnow;snowcap.receiveShadows=true;shadow.addShadowCaster(snowcap);
+  for(let j=0;j<2;j++){
+   const spur=B.MeshBuilder.CreateCylinder("broken mountain spur",{height:height*(.38+j*.08),diameterTop:.35,diameterBottom:radius*(.55+j*.12),tessellation:6},scene);
+   spur.position.set(x+(j?radius*.55:-radius*.48),base+height*(.22+j*.06),z+(j?3:-2));spur.rotation.z=(j?-.18:.16);spur.rotation.x=.09;spur.material=northwallRock;spur.receiveShadows=true;shadow.addShadowCaster(spur);
+  }
+ });
+ // Near-meadow stone shelves add visible terrain definition before the distant peaks.
+ for(let i=0;i<24;i++){
+  const side=i%2?1:-1,x=side*(24+(i%6)*4.2),z=30+Math.floor(i/2)*5.2,y=terrainHeight(x,z);
+  const shelf=B.MeshBuilder.CreatePolyhedron("meadow foothill stone shelf",{type:i%3===0?2:1,size:1.4+(i%4)*.55},scene);
+  shelf.position.set(x,y+.45,z);shelf.scaling.set(1.8,1.1,1.45);shelf.rotation.y=i*1.17;shelf.material=rockMats[i%rockMats.length];shelf.receiveShadows=true;shadow.addShadowCaster(shelf);
+ }
  // Whispering Hollow: a framed cave mouth with mineral lights at its entrance.
  const caveX=-34,caveZ=34,caveY=terrainHeight(caveX,caveZ);
  const caveStone=new B.PBRMaterial("hollow entrance stone",scene);caveStone.albedoColor=B.Color3.FromHexString("#4b5555");caveStone.roughness=.98;
