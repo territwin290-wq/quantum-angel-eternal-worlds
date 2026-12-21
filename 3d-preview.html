@@ -1007,7 +1007,7 @@
  npcNameInput.addEventListener("keydown",e=>{if(e.key==="Enter")bestowNpcName();});
  function nearestFrontierInteractable(){let found=null,best=Infinity;for(const item of frontierInteractables){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
  function interactWithFrontier(item){if(!item)return false;npcName.textContent=item.name;npcLine.textContent=item.description;npcNaming.style.display="none";gobtaSpeakBtn.style.display="none";npcDialogue.style.display="block";status.textContent="You are inspecting: "+item.name;gatherMessageUntil=performance.now()+6500;return true;}
- function interactWithWorld(){const m=nearestMind();if(m){speakWithMind(m);return;}const place=nearestFrontierInteractable();if(place){interactWithFrontier(place);return;}npcDialogue.style.display="none";gatherResource();}
+ function interactWithWorld(){const m=nearestMind();if(m){speakWithMind(m);return;}const station=nearestSurvivalStation();if(station){interactSurvivalStation(station);return;}const place=nearestFrontierInteractable();if(place){interactWithFrontier(place);return;}npcDialogue.style.display="none";gatherResource();}
  document.getElementById("mobileInteractBtn").addEventListener("click",interactWithWorld);
  document.getElementById("interactBtn").addEventListener("click",interactWithWorld);
  window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)interactWithWorld();});
@@ -1151,6 +1151,46 @@
  document.getElementById("jumpBtn").addEventListener("pointerdown",e=>{e.preventDefault();if(!input.jump){input.vy=7.2;input.jump=true;}});
  const survival={health:100,mana:100,stamina:100,hunger:100,hygiene:100,thirst:100,bathroom:0};
  const survivalEls={};["health","mana","stamina","hunger","hygiene","thirst","bathroom"].forEach(k=>{survivalEls[k+"Fill"]=document.getElementById(k+"Fill");survivalEls[k+"Value"]=document.getElementById(k+"Value");});
+
+ const survivalStations=[];
+ const stationWood=mat("survival station timber","#765034",.92),stationCloth=mat("survival station canvas","#c4a66f",.98),stationMetal=mat("survival station iron","#424d55",.48),stationGlow=mat("clean water glow","#65c9e7",.24);
+ function stationBox(name,x,y,z,w,h,d,material){const m=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadow.addShadowCaster(m);return m;}
+ function stationCylinder(name,x,y,z,h,diameter,material){const m=B.MeshBuilder.CreateCylinder(name,{height:h,diameter,tessellation:12},scene);m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadow.addShadowCaster(m);return m;}
+ function addSurvivalStation(id,name,x,z,description,action){survivalStations.push({id,name,x,z,radius:3.6,description,action});}
+ // A small wayfarer rest stop sits beside the starting meadow.
+ const restX=7,restZ=13,restY=terrainHeight(restX,restZ);
+ stationBox("wayfarer berry basket",restX-3,restY+.48,restZ-2,.95,.62,.82,stationWood);
+ const berryMat=mat("ripe frontier berries","#b52f42",.42);for(let i=0;i<9;i++){const b=B.MeshBuilder.CreateSphere("ripe red berry",{diameter:.24,segments:10},scene);b.position.set(restX-3+(Math.random()-.5)*.66,restY+.82+Math.random()*.12,restZ-2+(Math.random()-.5)*.52);b.material=berryMat;}
+ addSurvivalStation("berry-basket","Berry Basket",restX-3,restZ-2,"A basket of freshly gathered red berries. A handful should settle an empty stomach.","food");
+ stationCylinder("well stone base",restX+2,restY+.48,restZ-2,.9,2.05,stationMetal);
+ const wellWater=B.MeshBuilder.CreateCylinder("clear water in well",{height:.06,diameter:1.55,tessellation:24},scene);wellWater.position.set(restX+2,restY+.91,restZ-2);wellWater.material=stationGlow;
+ for(const dx of [-.82,.82])stationCylinder("well timber upright",restX+2+dx,restY+1.55,restZ-2,1.35,.14,stationWood);
+ stationBox("well crossbeam",restX+2,restY+2.25,restZ-2,2,.16,.2,stationWood);
+ stationCylinder("well crank axle",restX+2,restY+1.95,restZ-2,.16,.42,stationMetal);
+ addSurvivalStation("frontier-well","Freshwater Well",restX+2,restZ-2,"Cool, clear water rests below the wooden well frame. Take a moment to drink.","water");
+ stationCylinder("wash basin",restX-3,restY+.38,restZ+2,.55,1.5,stationMetal);
+ const basinWater=B.MeshBuilder.CreateCylinder("wash basin water",{height:.045,diameter:1.2,tessellation:20},scene);basinWater.position.set(restX-3,restY+.68,restZ+2);basinWater.material=stationGlow;
+ stationBox("folded clean towel",restX-3,restY+.86,restZ+2.75,.65,.12,.38,stationCloth);
+ addSurvivalStation("wash-basin","Wash Basin",restX-3,restZ+2,"A basin of clean water and a folded towel. A proper wash will freshen you up.","wash");
+ stationBox("frontier outhouse",restX+2,restY+1.25,restZ+2,1.8,2.5,1.7,stationWood);
+ stationBox("outhouse roof",restX+2,restY+2.62,restZ+2,2.15,.2,2.05,stationCloth);
+ stationBox("outhouse door",restX+2,restY+1.12,restZ+1.12,.78,1.95,.08,stationMetal);
+ addSurvivalStation("outhouse","Frontier Outhouse",restX+2,restZ+2,"A small but mercifully private outhouse. Best not to leave this need unattended.","bathroom");
+ stationBox("rest stop bedroll",restX,restY+.28,restZ+5,2.35,.35,1.15,stationCloth);
+ stationBox("bedroll pillow",restX,restY+.52,restZ+4.55,.72,.3,.48,stationCloth);
+ stationBox("bedroll canopy",restX,restY+2.25,restZ+5,3.1,.16,2.3,stationCloth);
+ for(const dx of [-1.4,1.4])stationCylinder("bedroll canopy support",restX+dx,restY+1.15,restZ+5,2.3,.12,stationWood);
+ addSurvivalStation("bedroll","Wayfarer's Bedroll",restX,restZ+5,"A dry bedroll beneath a canvas shelter. Rest here to recover your stamina and a little health.","rest");
+ function nearestSurvivalStation(){let found=null,best=Infinity;for(const item of survivalStations){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
+ function interactSurvivalStation(item){
+  if(!item)return false;let message="";
+  if(item.action==="food"){const before=survival.hunger;survival.hunger=Math.min(100,survival.hunger+38);message="You eat a handful of sweet berries. Hunger "+Math.round(before)+" → "+Math.round(survival.hunger)+".";}
+  if(item.action==="water"){const before=survival.thirst;survival.thirst=Math.min(100,survival.thirst+48);message="You drink cool well water. Thirst "+Math.round(before)+" → "+Math.round(survival.thirst)+".";}
+  if(item.action==="wash"){const before=survival.hygiene;survival.hygiene=Math.min(100,survival.hygiene+52);message="You wash up with clean water. Hygiene "+Math.round(before)+" → "+Math.round(survival.hygiene)+".";}
+  if(item.action==="bathroom"){const before=survival.bathroom;survival.bathroom=0;message="You take care of business. Bathroom need "+Math.round(before)+" → 0.";}
+  if(item.action==="rest"){const before=survival.stamina;survival.stamina=Math.min(100,survival.stamina+65);survival.health=Math.min(100,survival.health+12);message="You rest on the bedroll. Stamina "+Math.round(before)+" → "+Math.round(survival.stamina)+", health +12.";}
+  refreshSurvival();npcName.textContent=item.name;npcLine.textContent=message;npcPrompt.textContent="A little care goes a long way on the frontier.";npcNaming.style.display="none";gobtaSpeakBtn.style.display="none";npcDialogue.style.display="block";status.textContent=message;gatherMessageUntil=performance.now()+5200;return true;
+ }
  function refreshSurvival(){Object.keys(survival).forEach(k=>{const v=Math.round(survival[k]);survivalEls[k+"Fill"].style.width=v+"%";survivalEls[k+"Value"].textContent=v;});}
  let needsClock=0;
  function updateSurvival(dt,moving,sprinting){
@@ -1176,8 +1216,8 @@
   cloudBanks.forEach((cloud,i)=>{cloud.position.x+=dt*(.42+(i%3)*.12);if(cloud.position.x>92)cloud.position.x=-92-(i%4)*5;cloud.position.y+=Math.sin(t*.12+i*.8)*dt*.035;});
   resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;if(node.type==="herbs"){node.root.getChildMeshes().filter(m=>m.name==="herb pickup halo"||m.name==="herb pickup sparkle").forEach((m,i)=>{m.position.y=(i===0?1.05:1.35)+Math.sin(t*2.4+node.phase)*.07;m.rotation.y=t*.55+node.phase;});}});
   const nearby=findNearestResource();
-  const nearbyPlace=nearestFrontierInteractable();
-  if(performance.now()>gatherMessageUntil)status.innerHTML=nearbyPlace?'Nearby: <strong>'+nearbyPlace.name+'</strong> · Press <strong>E</strong> or TALK':'Explore the frontier · <strong>Find resources to gather</strong>';
+  const nearbyStation=nearestSurvivalStation(),nearbyPlace=nearestFrontierInteractable();
+  if(performance.now()>gatherMessageUntil)status.innerHTML=nearbyStation?'Nearby: <strong>'+nearbyStation.name+'</strong> · Press <strong>E</strong> or TALK':nearbyPlace?'Nearby: <strong>'+nearbyPlace.name+'</strong> · Press <strong>E</strong> or TALK':nearby?'Nearby: <strong>'+resourceLabels[nearby.type]+'</strong> · Press <strong>E</strong> or GATHER':'Explore the frontier · <strong>Find resources to gather</strong>';
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
