@@ -1263,15 +1263,17 @@
   // Camera-relative player locomotion. Input was being read and animated,
   // but its direction was never applied to the avatar's world position.
   if(moving){
-   const forwardX=Math.sin(camera.alpha),forwardZ=Math.cos(camera.alpha);
-   const rightX=Math.cos(camera.alpha),rightZ=-Math.sin(camera.alpha);
-   const moveX=rightX*mx+forwardX*mz,moveZ=rightZ*mx+forwardZ*mz;
-   const nextX=B.Scalar.Clamp(avatar.position.x+moveX*speed*dt,-76,76);
-   const nextZ=B.Scalar.Clamp(avatar.position.z+moveZ*speed*dt,-76,76);
-   avatar.position.x=nextX;
-   avatar.position.z=nextZ;
-   avatar.position.y=terrainHeight(nextX,nextZ);
-   avatar.rotation.y=Math.atan2(moveX,moveZ);
+   const cameraForward=camera.getDirection(B.Axis.Z);
+   cameraForward.y=0;cameraForward.normalize();
+   const cameraRight=camera.getDirection(B.Axis.X);
+   cameraRight.y=0;cameraRight.normalize();
+   const moveVector=cameraRight.scale(mx).add(cameraForward.scale(mz));
+   if(moveVector.lengthSquared()>1)moveVector.normalize();
+   avatar.position.addInPlace(moveVector.scale(speed*dt));
+   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-76,76);
+   avatar.position.z=B.Scalar.Clamp(avatar.position.z,-76,76);
+   avatar.position.y=terrainHeight(avatar.position.x,avatar.position.z);
+   avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
   }
   updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
