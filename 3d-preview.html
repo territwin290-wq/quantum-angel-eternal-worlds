@@ -301,7 +301,7 @@
  // Northwall visible skyline: a broad, unmistakable mountain chain facing the starting meadow.
  const northwallRock=new B.PBRMaterial("northwall dark granite",scene);northwallRock.albedoColor=B.Color3.FromHexString("#46545d");northwallRock.roughness=.97;
  const northwallSnow=new B.PBRMaterial("northwall snow and ice",scene);northwallSnow.albedoColor=B.Color3.FromHexString("#dce8ed");northwallSnow.roughness=.9;
- const northwallPeaks=[[-68,151,20,27],[-47,145,25,34],[-19,154,22,31],[9,148,27,39],[39,157,23,33],[65,151,19,26],[86,164,18,25]];
+ const northwallPeaks=[[-66,91,15,20],[-45,86,19,26],[-20,96,17,23],[5,89,21,29],[31,98,18,25],[55,91,15,20],[75,104,14,18]];
  northwallPeaks.forEach((v,i)=>{
   const x=v[0],z=v[1],base=terrainHeight(x,z),radius=v[2],height=v[3];
   const peak=B.MeshBuilder.CreateCylinder("northwall jagged mountain",{height,diameterTop:.8+i%3*.45,diameterBottom:radius*2,tessellation:7},scene);
@@ -309,7 +309,7 @@
   const snowcap=B.MeshBuilder.CreateCylinder("northwall snow crown",{height:height*.38,diameterTop:.15,diameterBottom:radius*.88,tessellation:7},scene);
   snowcap.position.set(x,base+height*.84,z);snowcap.rotation.copyFrom(peak.rotation);snowcap.material=northwallSnow;snowcap.receiveShadows=true;shadow.addShadowCaster(snowcap);
   for(let j=0;j<2;j++){
-   const spur=B.MeshBuilder.CreateCylinder("broken mountain spur",{height:height*(.38+j*.08),diameterTop:.35,diameterBottom:radius*(.55+j*.12),tessellation:6},scene);
+   const spur=B.MeshBuilder.CreateCylinder("broken mountain spur",{height:height*(.32+j*.07),diameterTop:.3,diameterBottom:radius*(.38+j*.1),tessellation:6},scene);
    spur.position.set(x+(j?radius*.55:-radius*.48),base+height*(.22+j*.06),z+(j?3:-2));spur.rotation.z=(j?-.18:.16);spur.rotation.x=.09;spur.material=northwallRock;spur.receiveShadows=true;shadow.addShadowCaster(spur);
   }
  });
