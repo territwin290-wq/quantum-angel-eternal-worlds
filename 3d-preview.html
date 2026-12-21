@@ -222,6 +222,45 @@
  for(const side of [-1,1]){const shard=B.MeshBuilder.CreatePolyhedron("glowing cave crystal",{type:1,size:.62},scene);shard.position.set(caveX+side*3.6,caveY+.8,caveZ+.15);shard.scaling.set(.62,1.55,.62);shard.material=caveCrystalMat;shadow.addShadowCaster(shard);}
  frontierInteractables.push({id:"whispering-hollow",name:"Whispering Hollow",x:caveX,z:caveZ+3.8,radius:5.2,description:"A dark cave mouth opens beneath a crown of ancient stone. Blue crystals hum softly beside the entrance. The air carries a faint sound from somewhere deep within. The passage is not explored yet."});
 
+// Biome identity pass: original volcanic highlands, enchanted maze-woods and a haunted hollow.
+ // Embercrown Range: dark volcanic stone, glowing lava seams and a distant fire-lit summit.
+ const emberRock=new B.PBRMaterial("embercrown volcanic basalt",scene);emberRock.albedoColor=B.Color3.FromHexString("#292b30");emberRock.roughness=.94;
+ const emberGlow=new B.StandardMaterial("molten ember seams",scene);emberGlow.diffuseColor=new B.Color3(.95,.16,.025);emberGlow.emissiveColor=new B.Color3(.95,.075,.008);
+ const emberGold=new B.StandardMaterial("molten summit glow",scene);emberGold.diffuseColor=new B.Color3(1,.34,.045);emberGold.emissiveColor=new B.Color3(.9,.19,.018);
+ // Re-skin the four existing peaks as a volcanic range rather than ordinary snowy mountains.
+ scene.meshes.filter(m=>m.name==="jagged frostfang mountain").forEach(m=>m.material=emberRock);
+ scene.meshes.filter(m=>m.name==="snow-capped mountain summit").forEach(m=>{m.material=emberGold;m.scaling.y=1.18;});
+ [[29,-30,7.5],[39,-35,6.2],[22,-42,5.4],[45,-24,4.8],[35,-47,4.2]].forEach((p,i)=>{
+  const seam=B.MeshBuilder.CreateTube("glowing lava fissure",{path:[new B.Vector3(p[0]-p[2]*.48,terrainHeight(p[0],p[1])+.18,p[1]-p[2]*.2),new B.Vector3(p[0]-.8,terrainHeight(p[0],p[1])+.28,p[1]+.1),new B.Vector3(p[0]+p[2]*.42,terrainHeight(p[0],p[1])+.16,p[1]+p[2]*.24)],radius:.12+i%2*.055,tessellation:6},scene);seam.material=emberGlow;
+  const vent=B.MeshBuilder.CreateCylinder("volcanic vent rock ring",{height:.7,diameterTop:2.2,diameterBottom:2.8,tessellation:7},scene);vent.position.set(p[0],terrainHeight(p[0],p[1])+.3,p[1]);vent.material=emberRock;
+  const lava=B.MeshBuilder.CreateCylinder("glowing lava vent",{height:.08,diameter:1.35,tessellation:16},scene);lava.position.set(p[0],terrainHeight(p[0],p[1])+.69,p[1]);lava.material=emberGlow;
+ });
+ const summitFire=new B.PointLight("embercrown summit firelight",new B.Vector3(39,12,-35),scene);summitFire.diffuse=new B.Color3(1,.22,.045);summitFire.intensity=1.15;summitFire.range=34;
+ // Murmuring Maze: a denser, enchanted woodland with softly glowing waystones and fungi.
+ const mazeStone=new B.StandardMaterial("murmuring maze waystone",scene);mazeStone.diffuseColor=new B.Color3(.16,.23,.2);mazeStone.emissiveColor=new B.Color3(.018,.07,.045);
+ const mazeGlow=new B.StandardMaterial("murmuring maze teal runes",scene);mazeGlow.diffuseColor=new B.Color3(.12,.9,.68);mazeGlow.emissiveColor=new B.Color3(.08,.75,.48);
+ const mushroomMat=new B.StandardMaterial("enchanted mushroom caps",scene);mushroomMat.diffuseColor=new B.Color3(.48,.2,.78);mushroomMat.emissiveColor=new B.Color3(.24,.07,.52);
+ for(let i=0;i<9;i++){
+  const a=i*2.39996,rad=7+(i%3)*3,x=-30+Math.cos(a)*rad,z=-20+Math.sin(a)*rad,y=terrainHeight(x,z);
+  const stone=B.MeshBuilder.CreateBox("ancient forest waystone",{width:1.1,height:2.1+(i%3)*.35,depth:.7},scene);stone.position.set(x,y+1,z);stone.rotation.y=a*.3;stone.material=mazeStone;
+  const rune=B.MeshBuilder.CreateBox("glowing forest rune",{width:.12,height:.85,depth:.05},scene);rune.parent=stone;rune.position.set(0,.1,-.38);rune.material=mazeGlow;
+  if(i%2===0){const stem=B.MeshBuilder.CreateCylinder("glowing forest mushroom stem",{height:.5,diameter:.16},scene);stem.position.set(x+1,y+.25,z+.7);stem.material=mazeGlow;const cap=B.MeshBuilder.CreateSphere("enchanted mushroom cap",{diameter:.72,segments:10},scene);cap.position.set(x+1,y+.58,z+.7);cap.scaling.y=.48;cap.material=mushroomMat;}
+ }
+ const mazeLight=new B.PointLight("maze heart glow",new B.Vector3(-30,4,-20),scene);mazeLight.diffuse=new B.Color3(.1,.85,.58);mazeLight.intensity=.75;mazeLight.range=27;
+ // Gloamfen: a haunted wetland beyond the hollow, marked by dead trees and eerie spirit lights.
+ const deadWood=new B.PBRMaterial("gloamfen deadwood",scene);deadWood.albedoColor=B.Color3.FromHexString("#292b2b");deadWood.roughness=1;
+ const wispMat=new B.StandardMaterial("gloamfen wandering spirit",scene);wispMat.diffuseColor=new B.Color3(.34,.72,.68);wispMat.emissiveColor=new B.Color3(.18,.8,.72);wispMat.alpha=.82;
+ for(let i=0;i<8;i++){
+  const a=i*2.39996,rad=6+(i%3)*4,x=13+Math.cos(a)*rad,z=48+Math.sin(a)*rad,y=terrainHeight(x,z);
+  const trunk=B.MeshBuilder.CreateCylinder("crooked dead swamp tree",{height:5.4+(i%3)*.8,diameterTop:.18,diameterBottom:.62,tessellation:7},scene);trunk.position.set(x,y+2.7,z);trunk.rotation.z=Math.cos(a)*.19;trunk.rotation.x=Math.sin(a)*.17;trunk.material=deadWood;
+  for(let j=0;j<2;j++){const branch=B.MeshBuilder.CreateCylinder("gnarled dead branch",{height:2.7,diameterTop:.06,diameterBottom:.22,tessellation:6},scene);branch.position.set(x+(j?-.7:.7),y+4.3,z);branch.rotation.z=j?-.85:.85;branch.rotation.x=.2;branch.material=deadWood;}
+  const wisp=B.MeshBuilder.CreateSphere("floating fen wisp",{diameter:.55,segments:10},scene);wisp.position.set(x+.8,y+1.3+(i%3)*.5,z+.5);wisp.material=wispMat;
+ }
+ const fenLight=new B.PointLight("gloamfen spectral glow",new B.Vector3(13,3,48),scene);fenLight.diffuse=new B.Color3(.15,.75,.68);fenLight.intensity=.9;fenLight.range=25;
+ frontierInteractables.push({id:"murmuring-maze",name:"Murmuring Maze",x:-30,z:-20,radius:6,description:"A strange woodland of looping trails, rune-marked stones and luminous mushrooms. The trees seem to rearrange themselves when nobody is watching."});
+ frontierInteractables.push({id:"embercrown-range",name:"Embercrown Range",x:38,z:-34,radius:7,description:"A harsh volcanic mountain range of black rock, glowing fissures and vents that breathe heat. Something enormous may sleep beneath the summit."});
+ frontierInteractables.push({id:"gloamfen",name:"Gloamfen",x:13,z:48,radius:6,description:"A drowned, silent hollow where crooked dead trees lean over dark ground and pale spirits drift between their roots."});
+
 // Low, layered shrubs bring depth to the forest floor and move with the same breeze.
  const windBushes=[];
  for(let i=0;i<72;i++){
