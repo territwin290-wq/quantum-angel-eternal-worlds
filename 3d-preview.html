@@ -158,7 +158,8 @@
  }
 
  // Layered trees with a reusable silhouette and real cast shadows.
- const windTrees=[],treeSnowCaps=[],shelterTrees=[],solidObstacles=[];
+
+ const frontierInteractables=[]; const windTrees=[],treeSnowCaps=[],shelterTrees=[],solidObstacles=[];
  function tree(x,z,s=1,species=0){
   const root=new B.TransformNode("detailed ancient tree",scene);root.position.set(x,0,z);
   solidObstacles.push({x,z,r:1.45*s+.55});windTrees.push(root);shelterTrees.push(root);
@@ -265,7 +266,8 @@
   const crate=B.MeshBuilder.CreateBox("abandoned cargo crate",{size:.82},scene);crate.position.set(wx+1.7,wy+.42,wz+.25);crate.rotation.y=.35;crate.material=crateMat;crate.receiveShadows=true;shadow.addShadowCaster(crate);
   const barrel=B.MeshBuilder.CreateCylinder("forgotten supply barrel",{height:.92,diameter:.62,tessellation:12},scene);barrel.position.set(wx-1.9,wy+.46,wz+1.25);barrel.material=woodMat;barrel.receiveShadows=true;shadow.addShadowCaster(barrel);
   for(let i=0;i<5;i++){const plank=B.MeshBuilder.CreateBox("scattered broken wagon plank",{width:.95+Math.random()*.7,height:.07,depth:.16},scene);plank.position.set(wx-1.4+Math.random()*3,wy+.07,wz-1.4+Math.random()*2.8);plank.rotation.y=Math.random()*Math.PI;plank.rotation.z=(Math.random()-.5)*.12;plank.material=woodMat;plank.receiveShadows=true;shadow.addShadowCaster(plank);}
-  solidObstacles.push({x:wx,z:wz,r:1.85},{x:wx+1.7,z:wz+.25,r:.62},{x:wx-1.9,z:wz+1.25,r:.48});
+
+  frontierInteractables.push({id:"frontier-wagon",name:"Abandoned Frontier Wagon",x:wx,z:wz,radius:4.2,description:"The caravan has seen better days. One wheel is damaged, the front board is cracked, and cargo is scattered across the meadow. It could be repaired with timber and iron."});  solidObstacles.push({x:wx,z:wz,r:1.85},{x:wx+1.7,z:wz+.25,r:.62},{x:wx-1.9,z:wz+1.25,r:.48});
  }
  // A tiny roadside repair camp gives the abandoned caravan a believable history.
  {
@@ -307,7 +309,8 @@
   // A small lantern suggests the camp was once used after dark.
   const lanternMat=new B.StandardMaterial("warm lantern glass",scene);lanternMat.diffuseColor=new B.Color3(1,.62,.2);lanternMat.emissiveColor=new B.Color3(.35,.16,.035);
   const lantern=B.MeshBuilder.CreateSphere("unlit roadside lantern",{diameter:.28,segments:10},scene);lantern.position.set(cx+.95,cy+2.45,cz-1.1);lantern.material=lanternMat;lantern.receiveShadows=true;
-  solidObstacles.push({x:cx,z:cz,r:2.1},{x:cx-2.5,z:cz+.2,r:.55});
+
+  frontierInteractables.push({id:"repair-camp",name:"Wagon Repair Camp",x:cx,z:cz,radius:4.5,description:"A small roadside shelter with a workbench, tools and supplies. The sign reads: WAGON REPAIR CAMP. Someone was trying to get that wagon moving again."});  solidObstacles.push({x:cx,z:cz,r:2.1},{x:cx-2.5,z:cz+.2,r:.55});
  }
  const rippleMat=new B.StandardMaterial("river ripple",scene);rippleMat.diffuseColor=new B.Color3(.55,.88,.9);rippleMat.emissiveColor=new B.Color3(.2,.48,.55);rippleMat.alpha=.5;
  const ripples=[];for(let i=0;i<12;i++){const ripple=B.MeshBuilder.CreateTorus("river travelling wave",{diameter:1.25+(i%3)*.28,thickness:.045,tessellation:32},scene);const localX=-3.1+(i%4)*2.05,localZ=-24+Math.floor(i/4)*16;const worldX=17+Math.cos(-.35)*localX+Math.sin(-.35)*localZ,worldZ=3-Math.sin(-.35)*localX+Math.cos(-.35)*localZ;ripple.position.set(worldX,.085,worldZ);ripple.rotation.x=Math.PI/2;ripple.material=rippleMat;ripples.push({mesh:ripple,phase:i*.72,base:1+(i%3)*.12,localX,localZ});}
@@ -916,7 +919,9 @@
  function bestowNpcName(){if(!namingMind)return;const m=namingMind,p=m.prior,chosen=npcNameInput.value.trim().replace(/[<>]/g,"").slice(0,24);if(chosen.length<2){npcPrompt.textContent="Choose a name with at least two characters.";return;}if(m.named){npcPrompt.textContent="This being already carries a name.";return;}m.name=chosen;m.named=true;m.growth=1;m.level=2;p.givenName=chosen;p.nameGrowth=1;p.level=2;p.trust=Math.min(5,(p.trust||0)+1);p.memories=p.memories||[];p.memories.push({event:"The player bestowed the name "+chosen+"; the naming awakened latent potential.",at:Date.now()});npcMemory[m.id]=p;saveNpcMemory();m.root.name=chosen+" · "+m.species;npcName.textContent=chosen+" · "+m.species;npcLine.textContent="... "+chosen+"? You gave me a name. Something inside me has awakened. I feel stronger... and I will remember this gift.";npcNaming.style.display="none";npcPrompt.textContent="NAME AWAKENING · Level 2 · Growth 1 · Trust "+p.trust.toFixed(1);namingMind=null;status.textContent=chosen+" has awakened through the gift of a name!";gatherMessageUntil=performance.now()+6000;}
  npcNameButton.addEventListener("click",bestowNpcName);
  npcNameInput.addEventListener("keydown",e=>{if(e.key==="Enter")bestowNpcName();});
- function interactWithWorld(){const m=nearestMind();if(m){speakWithMind(m);return;}npcDialogue.style.display="none";gatherResource();}
+ function nearestFrontierInteractable(){let found=null,best=Infinity;for(const item of frontierInteractables){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
+ function interactWithFrontier(item){if(!item)return false;npcName.textContent=item.name;npcLine.textContent=item.description;npcNaming.style.display="none";gobtaSpeakBtn.style.display="none";npcDialogue.style.display="block";status.textContent="You are inspecting: "+item.name;gatherMessageUntil=performance.now()+6500;return true;}
+ function interactWithWorld(){const m=nearestMind();if(m){speakWithMind(m);return;}const place=nearestFrontierInteractable();if(place){interactWithFrontier(place);return;}npcDialogue.style.display="none";gatherResource();}
  document.getElementById("mobileInteractBtn").addEventListener("click",interactWithWorld);
  document.getElementById("interactBtn").addEventListener("click",interactWithWorld);
  window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!e.repeat)interactWithWorld();});
@@ -1065,7 +1070,8 @@
   cloudBanks.forEach((cloud,i)=>{cloud.position.x+=dt*(.42+(i%3)*.12);if(cloud.position.x>52)cloud.position.x=-52-(i%4)*5;cloud.position.y+=Math.sin(t*.12+i*.8)*dt*.035;});
   resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;if(node.type==="herbs"){node.root.getChildMeshes().filter(m=>m.name==="herb pickup halo"||m.name==="herb pickup sparkle").forEach((m,i)=>{m.position.y=(i===0?1.05:1.35)+Math.sin(t*2.4+node.phase)*.07;m.rotation.y=t*.55+node.phase;});}});
   const nearby=findNearestResource();
-  if(performance.now()>gatherMessageUntil)status.innerHTML=nearby?'Nearby: <strong>'+resourceLabels[nearby.type]+'</strong> · Press <strong>E</strong> or GATHER':'Explore the frontier · <strong>Find resources to gather</strong>';
+  const nearbyPlace=nearestFrontierInteractable();
+  if(performance.now()>gatherMessageUntil)status.innerHTML=nearbyPlace?'Nearby: <strong>'+nearbyPlace.name+'</strong> · Press <strong>E</strong> or TALK':'Explore the frontier · <strong>Find resources to gather</strong>';
   const gust=Math.sin(t*.37)*.55+Math.sin(t*.91)*.25;
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
