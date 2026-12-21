@@ -898,7 +898,7 @@
    const preferred=voices.find(v=>/^en(-|_)?(CA|US|GB)/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
    if(preferred)utterance.voice=preferred;
    utterance.lang=preferred?preferred.lang:"en-CA";
-   utterance.rate=1.02;utterance.pitch=1.18;utterance.volume=1;
+   utterance.rate=0.98;utterance.pitch=0.92;utterance.volume=1;
    m.speakingUntil=performance.now()+Math.max(1400,line.length*65);
    m.reactionUntil=performance.now()+1800;
    utterance.onend=()=>{m.speakingUntil=0;};
