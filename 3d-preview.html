@@ -1185,18 +1185,22 @@
  function nearestSurvivalStation(){let found=null,best=Infinity;for(const item of survivalStations){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
  let stationAudio=null;
  function playStationSound(kind){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{
-   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   if(!stationAudio)stationAudio=new AC();if(stationAudio.state==="suspended")stationAudio.resume();
-   const ctx=stationAudio,now=ctx.currentTime;
-   const tone=(freq,endFreq,duration,volume,type="sine",delay=0)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(35,endFreq),now+delay+duration);g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(volume,now+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+duration+.04);};
-   const noise=(duration,volume,filterFreq,delay=0)=>{const count=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<count;i++)data[i]=(Math.random()*2-1)*(1-i/count);const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buffer;filter.type="lowpass";filter.frequency.value=filterFreq;gain.gain.setValueAtTime(volume,now+delay);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(now+delay);};
-   if(kind==="food"){noise(.19,.13,1800);tone(460,310,.12,.035,"triangle",.16);noise(.13,.08,1300,.34);}
-   if(kind==="water"){tone(620,420,.24,.045,"sine");tone(480,330,.27,.035,"sine",.22);noise(.22,.045,950,.08);}
-   if(kind==="wash"){noise(.42,.12,1450);tone(520,680,.22,.025,"sine",.12);noise(.3,.07,1200,.48);}
-   if(kind==="bathroom"){tone(155,58,.34,.11,"sine");noise(.18,.12,420,.19);tone(95,48,.5,.09,"sine",.34);noise(.5,.14,680,.76);tone(440,180,.42,.055,"sine",.9);}
-   if(kind==="rest"){noise(.42,.045,500);tone(190,145,.48,.025,"sine",.1);}
-  }catch(e){/* Sound is optional on devices without Web Audio support. */}
+   if(!stationAudio)stationAudio=new AC();
+   const ctx=stationAudio;
+   const play=()=>{
+    const now=ctx.currentTime;
+    const tone=(f,end,dur,vol,type,delay)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),now+delay+dur);g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(vol,now+delay+.02);g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+dur+.05);};
+    const hiss=(dur,vol,freq,delay)=>{const n=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),filt=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;filt.type="lowpass";filt.frequency.value=freq;g.gain.setValueAtTime(vol,now+delay);g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);src.connect(filt);filt.connect(g);g.connect(ctx.destination);src.start(now+delay);};
+    if(kind==="food"){hiss(.22,.3,1900,0);tone(460,300,.18,.14,"triangle",.18);hiss(.18,.2,1300,.38);}
+    if(kind==="water"){tone(620,420,.32,.16,"sine",0);tone(480,330,.32,.13,"sine",.24);hiss(.32,.2,950,.08);}
+    if(kind==="wash"){hiss(.5,.3,1450,0);tone(520,680,.25,.12,"sine",.12);hiss(.35,.2,1200,.5);}
+    if(kind==="bathroom"){tone(155,58,.4,.24,"sine",0);hiss(.22,.28,420,.2);tone(95,48,.58,.2,"sine",.38);hiss(.58,.3,680,.8);tone(440,180,.5,.14,"sine",1.05);}
+    if(kind==="rest"){hiss(.5,.15,500,0);tone(190,145,.5,.12,"sine",.1);}
+   };
+   if(ctx.state==="running")play();else ctx.resume().then(()=>{if(ctx.state==="running")play();}).catch(()=>{});
+  }catch(e){console.warn("Station sound failed",e);}
  }
  function interactSurvivalStation(item){
   if(!item)return false;let message="";stationActionKind=item.action;stationActionUntil=performance.now()+2200;playStationSound(item.action);
