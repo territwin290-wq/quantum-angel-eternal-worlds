@@ -1260,6 +1260,19 @@
   const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
   const wantsRun=!!(input.run||gamepad.run||keys.shift),sprinting=wantsRun&&survival.stamina>1;
   const moving=mag>.08,speed=(sprinting?10:5.5);
+  // Camera-relative player locomotion. Input was being read and animated,
+  // but its direction was never applied to the avatar's world position.
+  if(moving){
+   const forwardX=Math.sin(camera.alpha),forwardZ=Math.cos(camera.alpha);
+   const rightX=Math.cos(camera.alpha),rightZ=-Math.sin(camera.alpha);
+   const moveX=rightX*mx+forwardX*mz,moveZ=rightZ*mx+forwardZ*mz;
+   const nextX=B.Scalar.Clamp(avatar.position.x+moveX*speed*dt,-76,76);
+   const nextZ=B.Scalar.Clamp(avatar.position.z+moveZ*speed*dt,-76,76);
+   avatar.position.x=nextX;
+   avatar.position.z=nextZ;
+   avatar.position.y=terrainHeight(nextX,nextZ);
+   avatar.rotation.y=Math.atan2(moveX,moveZ);
+  }
   updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
   playerGaitPhase+=moving?mag*speed*dt*2.15:0;
