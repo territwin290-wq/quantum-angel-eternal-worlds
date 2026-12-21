@@ -1153,6 +1153,7 @@
  const survivalEls={};["health","mana","stamina","hunger","hygiene","thirst","bathroom"].forEach(k=>{survivalEls[k+"Fill"]=document.getElementById(k+"Fill");survivalEls[k+"Value"]=document.getElementById(k+"Value");});
 
  const survivalStations=[];
+ let stationActionUntil=0,stationActionKind="";
  const stationWood=mat("survival station timber","#765034",.92),stationCloth=mat("survival station canvas","#c4a66f",.98),stationMetal=mat("survival station iron","#424d55",.48),stationGlow=mat("clean water glow","#65c9e7",.24);
  function stationBox(name,x,y,z,w,h,d,material){const m=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadow.addShadowCaster(m);return m;}
  function stationCylinder(name,x,y,z,h,diameter,material){const m=B.MeshBuilder.CreateCylinder(name,{height:h,diameter,tessellation:12},scene);m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadow.addShadowCaster(m);return m;}
@@ -1183,7 +1184,7 @@
  addSurvivalStation("bedroll","Wayfarer's Bedroll",restX,restZ+5,"A dry bedroll beneath a canvas shelter. Rest here to recover your stamina and a little health.","rest");
  function nearestSurvivalStation(){let found=null,best=Infinity;for(const item of survivalStations){const d=Math.hypot(avatar.position.x-item.x,avatar.position.z-item.z);if(d<item.radius&&d<best){best=d;found=item;}}return found;}
  function interactSurvivalStation(item){
-  if(!item)return false;let message="";
+  if(!item)return false;let message="";stationActionKind=item.action;stationActionUntil=performance.now()+2200;
   if(item.action==="food"){const before=survival.hunger;survival.hunger=Math.min(100,survival.hunger+38);message="You eat a handful of sweet berries. Hunger "+Math.round(before)+" → "+Math.round(survival.hunger)+".";}
   if(item.action==="water"){const before=survival.thirst;survival.thirst=Math.min(100,survival.thirst+48);message="You drink cool well water. Thirst "+Math.round(before)+" → "+Math.round(survival.thirst)+".";}
   if(item.action==="wash"){const before=survival.hygiene;survival.hygiene=Math.min(100,survival.hygiene+52);message="You wash up with clean water. Hygiene "+Math.round(before)+" → "+Math.round(survival.hygiene)+".";}
@@ -1246,6 +1247,7 @@
   const gait=moving?Math.sin(playerGaitPhase)*.68:0;
   wingL.rotation.z=-.55+Math.sin(t*2)*.06;wingR.rotation.z=.55-Math.sin(t*2)*.06;
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legLPivot.rotation.x=-gait;legRPivot.rotation.x=gait;
+  if(performance.now()<stationActionUntil&&!moving){const p=1-Math.max(0,(stationActionUntil-performance.now())/2200),wave=Math.sin(p*Math.PI);avatar.rotation.z=stationActionKind==="rest"?.08*wave:stationActionKind==="bathroom"?.035*wave:0;head.rotation.x=stationActionKind==="wash"?.12*wave:stationActionKind==="water"?.08*wave:0;armL.rotation.x=stationActionKind==="wash"?-.85*wave:stationActionKind==="water"?-.48*wave:stationActionKind==="rest"?.2*wave:stationActionKind==="bathroom"?.12*wave:.08*wave;armR.rotation.x=stationActionKind==="food"?-.95*wave:stationActionKind==="water"?-.62*wave:stationActionKind==="wash"?.65*wave:stationActionKind==="rest"?.16*wave:stationActionKind==="bathroom"?.12*wave:.08*wave;}else if(performance.now()>=stationActionUntil){avatar.rotation.z=0;head.rotation.x=0;}
   bootL.rotation.x=Math.max(0,gait)*.38;bootR.rotation.x=Math.max(0,-gait)*.38;
   if(moving){avatar.rotation.z=0;head.rotation.x=0;}
   feathers.forEach((feather,i)=>{feather.rotation.x=Math.sin(t*2+i*.35)*.035;});
