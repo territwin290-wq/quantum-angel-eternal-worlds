@@ -203,6 +203,25 @@
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3));
  // Outer forest belt expands the playable horizon beyond the original meadow.
  for(let i=0;i<28;i++){const a=i*2.39996+.4,r=43+(i%5)*6.4,x=Math.cos(a)*r,z=Math.sin(a)*r;const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;if(Math.abs(lx)<8.5&&Math.abs(lz)<29)continue;if(Math.abs(x+5-z*.12)<4)continue;tree(x,z,.82+(i%4)*.13,i%3);}
+ // Three discoverable landmarks establish distinct biomes beyond the starter meadow.
+ // Whispering Pinewild: a denser grove with a cool, deep-green canopy.
+ const pinewildCenter={x:-56,z:-28};
+ for(let i=0;i<22;i++){const a=i*2.39996,r=4+Math.sqrt(i/22)*15,x=pinewildCenter.x+Math.cos(a)*r,z=pinewildCenter.z+Math.sin(a)*r;if(Math.abs(x+5-z*.12)<5)continue;tree(x,z,.9+(i%4)*.16,2);}
+ // Frostfang Range: layered stone peaks with permanent snow crowns.
+ const mountainRock=new B.PBRMaterial("frostfang granite",scene);mountainRock.albedoColor=B.Color3.FromHexString("#59636b");mountainRock.roughness=.96;
+ const mountainSnow=new B.PBRMaterial("frostfang summit snow",scene);mountainSnow.albedoColor=B.Color3.FromHexString("#e4eff5");mountainSnow.roughness=.88;
+ [[55,-55,18,22],[69,-63,13,17],[43,-67,12,15],[70,-43,10,13]].forEach((v,i)=>{const y=terrainHeight(v[0],v[1]);const peak=B.MeshBuilder.CreateCylinder("jagged frostfang mountain",{height:v[3],diameterTop:1.2,diameterBottom:v[2],tessellation:7},scene);peak.position.set(v[0],y+v[3]*.48,v[1]);peak.rotation.z=(i%2?-.09:.07);peak.rotation.x=(i%3-.8)*.07;peak.material=mountainRock;peak.receiveShadows=true;shadow.addShadowCaster(peak);const cap=B.MeshBuilder.CreateCylinder("snow-capped mountain summit",{height:v[3]*.43,diameterTop:.12,diameterBottom:v[2]*.48,tessellation:7},scene);cap.position.set(v[0],y+v[3]*.82,v[1]);cap.material=mountainSnow;cap.receiveShadows=true;shadow.addShadowCaster(cap);solidObstacles.push({x:v[0],z:v[1],r:v[2]*.48});});
+ // Whispering Hollow: a framed cave mouth with mineral lights at its entrance.
+ const caveX=-55,caveZ=49,caveY=terrainHeight(caveX,caveZ);
+ const caveStone=new B.PBRMaterial("hollow entrance stone",scene);caveStone.albedoColor=B.Color3.FromHexString("#4b5555");caveStone.roughness=.98;
+ const caveDark=new B.StandardMaterial("deep cave darkness",scene);caveDark.diffuseColor=new B.Color3(.008,.015,.022);caveDark.emissiveColor=new B.Color3(.002,.006,.012);
+ const caveBack=B.MeshBuilder.CreateBox("shadowed cave opening",{width:4.8,height:3.7,depth:.28},scene);caveBack.position.set(caveX,caveY+1.85,caveZ);caveBack.material=caveDark;
+ for(const side of [-1,1]){const pillar=B.MeshBuilder.CreateCylinder("hollow entrance pillar",{height:4.2,diameterTop:1.05,diameterBottom:1.5,tessellation:7},scene);pillar.position.set(caveX+side*2.55,caveY+2.05,caveZ);pillar.material=caveStone;shadow.addShadowCaster(pillar);solidObstacles.push({x:caveX+side*2.55,z:caveZ,r:1.05});}
+ const caveLintel=B.MeshBuilder.CreateBox("rough cave stone lintel",{width:6.1,height:1.15,depth:1.25},scene);caveLintel.position.set(caveX,caveY+4.05,caveZ);caveLintel.rotation.z=-.035;caveLintel.material=caveStone;shadow.addShadowCaster(caveLintel);
+ const caveCrystalMat=new B.StandardMaterial("hollow crystal glow",scene);caveCrystalMat.diffuseColor=new B.Color3(.18,.75,.88);caveCrystalMat.emissiveColor=new B.Color3(.08,.48,.68);
+ for(const side of [-1,1]){const shard=B.MeshBuilder.CreatePolyhedron("glowing cave crystal",{type:1,size:.62},scene);shard.position.set(caveX+side*3.6,caveY+.8,caveZ+.15);shard.scaling.set(.62,1.55,.62);shard.material=caveCrystalMat;shadow.addShadowCaster(shard);}
+ frontierInteractables.push({id:"whispering-hollow",name:"Whispering Hollow",x:caveX,z:caveZ+3.8,radius:5.2,description:"A dark cave mouth opens beneath a crown of ancient stone. Blue crystals hum softly beside the entrance. The air carries a faint sound from somewhere deep within. The passage is not explored yet."});
+
 // Low, layered shrubs bring depth to the forest floor and move with the same breeze.
  const windBushes=[];
  for(let i=0;i<72;i++){
