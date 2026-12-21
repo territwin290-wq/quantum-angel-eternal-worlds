@@ -1189,15 +1189,37 @@
   try{
    if(!stationAudio)stationAudio=new AC();
    const ctx=stationAudio;
+   const tone=(freq,end,dur,vol,type,delay=0)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime+delay);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),ctx.currentTime+delay+dur);g.gain.setValueAtTime(.0001,ctx.currentTime+delay);g.gain.exponentialRampToValueAtTime(vol,ctx.currentTime+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+delay+dur);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+dur+.04);
+   };
+   const noise=(dur,vol,filterType,frequency,delay=0)=>{
+    const n=Math.max(1,Math.floor(ctx.sampleRate*dur)),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
+    for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,.65);
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;filter.type=filterType;filter.frequency.value=frequency;gain.gain.setValueAtTime(.0001,ctx.currentTime+delay);gain.gain.linearRampToValueAtTime(vol,ctx.currentTime+delay+.035);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+delay+dur);src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(ctx.currentTime+delay);
+   };
    const play=()=>{
-    const now=ctx.currentTime;
-    const tone=(f,end,dur,vol,type,delay)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,now+delay);o.frequency.exponentialRampToValueAtTime(Math.max(35,end),now+delay+dur);g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(vol,now+delay+.02);g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+dur+.05);};
-    const hiss=(dur,vol,freq,delay)=>{const n=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),filt=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;filt.type="lowpass";filt.frequency.value=freq;g.gain.setValueAtTime(vol,now+delay);g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);src.connect(filt);filt.connect(g);g.connect(ctx.destination);src.start(now+delay);};
-    if(kind==="food"){hiss(.22,.3,1900,0);tone(460,300,.18,.14,"triangle",.18);hiss(.18,.2,1300,.38);}
-    if(kind==="water"){tone(620,420,.32,.16,"sine",0);tone(480,330,.32,.13,"sine",.24);hiss(.32,.2,950,.08);}
-    if(kind==="wash"){hiss(.5,.3,1450,0);tone(520,680,.25,.12,"sine",.12);hiss(.35,.2,1200,.5);}
-    if(kind==="bathroom"){tone(155,58,.4,.24,"sine",0);hiss(.22,.28,420,.2);tone(95,48,.58,.2,"sine",.38);hiss(.58,.3,680,.8);tone(440,180,.5,.14,"sine",1.05);}
-    if(kind==="rest"){hiss(.5,.15,500,0);tone(190,145,.5,.12,"sine",.1);}
+    if(kind==="food"){
+     // Dry berry bites, followed by two crisp chews.
+     noise(.11,.24,"highpass",1700,0);tone(760,390,.09,.09,"triangle",.08);
+     noise(.13,.2,"highpass",2100,.32);tone(540,280,.12,.07,"triangle",.4);
+     noise(.1,.16,"highpass",1500,.68);
+    }else if(kind==="water"){
+     // A hollow pour and a few bright liquid glugs.
+     noise(.58,.2,"bandpass",850,0);tone(410,250,.28,.11,"sine",.05);
+     tone(290,190,.2,.09,"sine",.28);tone(520,350,.22,.08,"sine",.53);
+    }else if(kind==="wash"){
+     // Broad splashes and brisk rubbing swishes.
+     noise(.22,.27,"highpass",2600,0);noise(.28,.2,"bandpass",1250,.26);
+     noise(.2,.25,"highpass",3100,.62);noise(.3,.18,"bandpass",900,.9);
+    }else if(kind==="bathroom"){
+     // A low cistern fill, rushing flush and bright pipe resonance.
+     tone(125,82,.38,.12,"sine",0);noise(.85,.28,"lowpass",720,.28);
+     tone(360,620,.34,.08,"sine",.72);noise(.5,.17,"highpass",1800,1.05);
+    }else if(kind==="rest"){
+     // Slow, soft breathing and a gentle settling chime.
+     noise(.72,.055,"lowpass",260,0);tone(174,146,.72,.07,"sine",.12);
+     noise(.8,.045,"lowpass",220,.92);tone(392,523,.55,.055,"sine",1.05);
+    }
    };
    if(ctx.state==="running")play();else ctx.resume().then(()=>{if(ctx.state==="running")play();}).catch(()=>{});
   }catch(e){console.warn("Station sound failed",e);}
@@ -1283,16 +1305,31 @@
   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;legLPivot.rotation.x=-gait;legRPivot.rotation.x=gait;
   if(performance.now()<stationActionUntil){
    const progress=1-(stationActionUntil-performance.now())/2200;
-   const cycle=.5+.5*Math.sin(progress*Math.PI*5);
+   const gesture=Math.sin(Math.PI*progress),pulse=.5-.5*Math.cos(progress*Math.PI*4);
    const active=stationActionKind;
-   avatar.rotation.z=active==="rest" ? .12*cycle : 0;
-   armL.rotation.z=-.18-(active==="wash" ? .95 : active==="food" ? .5 : active==="rest" ? .12 : .38)*cycle;
-   armR.rotation.z=.18+(active==="food" ? 1.05 : active==="water" ? .9 : active==="wash" ? .9 : active==="rest" ? .12 : .38)*cycle;
-   armL.rotation.x=active==="wash" ? -.8*cycle : active==="water" ? -.35*cycle : .12*cycle;
-   armR.rotation.x=active==="food" ? -.9*cycle : active==="water" ? -.75*cycle : active==="wash" ? .7*cycle : .12*cycle;
-   head.rotation.x=active==="food" ? .22*cycle : active==="water" ? .2*cycle : active==="wash" ? .24*cycle : 0;
-   torso.rotation.x=active==="rest" ? .16*cycle : 0;
-  }else{avatar.rotation.z=0;torso.rotation.x=0;head.rotation.x=0;armL.rotation.z=-.18;armR.rotation.z=.18;}
+   // Keep the root planted. Each activity has its own upper-body gesture.
+   if(active==="food"){
+    armR.rotation.x=-.15-1.05*gesture;armL.rotation.x=.08+.16*pulse;
+    armR.rotation.z=.18+.12*gesture;head.rotation.x=.16*gesture;torso.rotation.x=-.035*gesture;
+   }else if(active==="water"){
+    armR.rotation.x=-.95*gesture;armL.rotation.x=.04;
+    armR.rotation.z=.12*gesture;head.rotation.x=.2*gesture;torso.rotation.x=-.025*gesture;
+   }else if(active==="wash"){
+    armL.rotation.x=-.45-.5*pulse;armR.rotation.x=-.45-.5*pulse;
+    armL.rotation.z=-.62-.18*pulse;armR.rotation.z=.62+.18*pulse;
+    head.rotation.x=.08*pulse;torso.rotation.x=0;
+   }else if(active==="bathroom"){
+    armL.rotation.x=-.12*gesture;armR.rotation.x=-.12*gesture;
+    armL.rotation.z=-.24;armR.rotation.z=.24;head.rotation.x=.04*gesture;torso.rotation.x=.025*gesture;
+   }else if(active==="rest"){
+    armL.rotation.x=.12;armR.rotation.x=.12;armL.rotation.z=-.1;armR.rotation.z=.1;
+    head.rotation.x=.12*gesture;torso.rotation.x=.12*gesture;
+   }
+  }else{
+   avatar.rotation.z=0;torso.rotation.x=0;head.rotation.x=0;
+   armL.rotation.z=-.18;armR.rotation.z=.18;
+   armL.rotation.x=gait*.65;armR.rotation.x=-gait*.65;
+  }
 
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
   camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*4)));
