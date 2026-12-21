@@ -91,9 +91,9 @@
  engine.setHardwareScalingLevel(window.matchMedia("(max-width: 700px)").matches?1.5:1);
  const scene=new B.Scene(engine);
  scene.clearColor=new B.Color4(.035,.065,.09,1);
- scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0024;scene.fogColor=new B.Color3(.16,.27,.29);
+ scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.00165;scene.fogColor=new B.Color3(.16,.27,.29);
  const camera=new B.ArcRotateCamera("world-camera",-Math.PI/2.25,1.12,34,new B.Vector3(0,2,0),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=88;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=112;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
  const sun=new B.DirectionalLight("late-afternoon-sun",new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(18,30,-14);sun.intensity=2.0;
  const isMobile=window.matchMedia("(max-width: 700px)").matches;
@@ -116,7 +116,7 @@
   const riverBlend=Math.max(0,Math.min(1,(Math.max(Math.abs(riverLx)-5.7,Math.abs(riverLz)-27.7)+1.2)/2.4));
   return (rolling+hillA+hillB+hillC+hillD+hillE)*pathBlend*riverBlend;
  }
- const ground=B.MeshBuilder.CreateGround("meadow",{width:180,height:180,subdivisions:180},scene);ground.material=grass;ground.receiveShadows=true;
+ const ground=B.MeshBuilder.CreateGround("meadow",{width:300,height:300,subdivisions:300},scene);ground.material=grass;ground.receiveShadows=true;
  // Broad rolling hills and three soft hillocks give the meadow a visible skyline.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=terrainHeight(x,z);}
@@ -156,8 +156,8 @@
   const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.42+Math.random()*.55},scene);
   rock.position.set(x,y+.16,z);rock.scaling.set(1.3+Math.random(),.65+Math.random()*.5,1+Math.random()*.65);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
  }
- const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:145,subdivisions:4},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
- const riverFlowTexture=new B.DynamicTexture("river flow texture",{width:256,height:256},scene,false);const flowCtx=riverFlowTexture.getContext();flowCtx.fillStyle="#ffffff";flowCtx.fillRect(0,0,256,256);for(let row=0;row<13;row++){const y=row*22+7;flowCtx.beginPath();flowCtx.moveTo(-20,y);for(let x=0;x<=280;x+=8)flowCtx.lineTo(x,y+Math.sin(x*.035+row*.9)*3.2+Math.sin(x*.012+row)*2);flowCtx.strokeStyle=row%3===0?"rgba(45,150,165,.22)":"rgba(75,175,185,.12)";flowCtx.lineWidth=row%3===0?2:1;flowCtx.stroke();}riverFlowTexture.update();riverFlowTexture.wrapU=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.uScale=1;riverFlowTexture.vScale=2;riverFlowTexture.level=.42;const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:40},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;water.albedoTexture=riverFlowTexture;water.roughness=.22;water.metallic=.04;water.reflectivityColor=new B.Color3(.38,.52,.56);
+ const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:245,subdivisions:8},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
+ const riverFlowTexture=new B.DynamicTexture("river flow texture",{width:256,height:256},scene,false);const flowCtx=riverFlowTexture.getContext();flowCtx.fillStyle="#ffffff";flowCtx.fillRect(0,0,256,256);for(let row=0;row<13;row++){const y=row*22+7;flowCtx.beginPath();flowCtx.moveTo(-20,y);for(let x=0;x<=280;x+=8)flowCtx.lineTo(x,y+Math.sin(x*.035+row*.9)*3.2+Math.sin(x*.012+row)*2);flowCtx.strokeStyle=row%3===0?"rgba(45,150,165,.22)":"rgba(75,175,185,.12)";flowCtx.lineWidth=row%3===0?2:1;flowCtx.stroke();}riverFlowTexture.update();riverFlowTexture.wrapU=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.uScale=1;riverFlowTexture.vScale=2;riverFlowTexture.level=.42;const river=B.MeshBuilder.CreateGround("river",{width:11,height:85,subdivisions:64},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;water.albedoTexture=riverFlowTexture;water.roughness=.22;water.metallic=.04;water.reflectivityColor=new B.Color3(.38,.52,.56);
  // Soft sandy banks follow the river's rotation and the rolling terrain.
  const riverBankMat=new B.PBRMaterial("riverbank damp sand",scene);riverBankMat.albedoColor=B.Color3.FromHexString("#a18b62");riverBankMat.roughness=.98;
  const riverPebbleMat=new B.PBRMaterial("riverbank pebbles",scene);riverPebbleMat.albedoColor=B.Color3.FromHexString("#77786c");riverPebbleMat.roughness=.94;
@@ -227,6 +227,32 @@
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3));
  // Outer forest belt expands the playable horizon beyond the original meadow.
  for(let i=0;i<28;i++){const a=i*2.39996+.4,r=43+(i%5)*6.4,x=Math.cos(a)*r,z=Math.sin(a)*r;const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;if(Math.abs(lx)<8.5&&Math.abs(lz)<29)continue;if(Math.abs(x+5-z*.12)<4)continue;tree(x,z,.82+(i%4)*.13,i%3);}
+ // Outer wilderness: distant tree belts, clearings and rough ground extend the frontier.
+ for(let i=0;i<58;i++){
+  const a=i*2.39996+.73,r=91+(i%7)*5.7,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;
+  if(Math.abs(lx)<9&&Math.abs(lz)<44)continue;
+  if(Math.abs(x+5-z*.12)<5.5)continue;
+  tree(x,z,.9+(i%5)*.14,(i%4===0)?2:i%3);
+ }
+ // Remote northern pine belt.
+ for(let i=0;i<27;i++){
+  const a=i*2.39996+.2,r=5+Math.sqrt(i/27)*23,x=-8+Math.cos(a)*r,z=104+Math.sin(a)*r;
+  tree(x,z,.95+(i%4)*.17,2);
+ }
+ // Sparse grass and boulders add detail to the newly reachable outer slopes.
+ for(let i=0;i<150;i++){
+  const a=i*2.39996+.4,r=88+Math.sqrt(i/150)*43,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(Math.abs(x+5-z*.12)<5||Math.abs(x-17)<9)continue;
+  const y=terrainHeight(x,z);
+  if(i%3!==0){
+   const tuft=grassBladeSources[i%3].createInstance("outer frontier grass");
+   tuft.position.set(x,y+.43,z);tuft.rotation.y=a;const scale=.75+Math.random()*.7;tuft.scaling.set(scale,scale,scale);
+  }else{
+   const boulder=B.MeshBuilder.CreatePolyhedron("distant weathered boulder",{type:1,size:.55+Math.random()*.85},scene);
+   boulder.position.set(x,y+.2,z);boulder.scaling.set(1.4,.8,1.2);boulder.rotation.y=a;boulder.material=rockMats[i%rockMats.length];boulder.receiveShadows=true;
+  }
+ }
  // Three discoverable landmarks establish distinct biomes beyond the starter meadow.
  // Whispering Pinewild: a denser grove with a cool, deep-green canopy.
  const pinewildCenter={x:-30,z:-20};
@@ -520,7 +546,7 @@
    const rainyWeather=weatherKind==="rain";
    const pace=fleeing?3.2:animal.speed*(coldSeason?.24:rainyWeather?.18:.35)+(coldSeason||rainyWeather?0:.25*Math.sin(t*.8+animal.phase));
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
-   animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-76,76);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-76,76);
+   animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-136,136);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-136,136);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
    const centerGround=terrainHeight(animal.root.position.x,animal.root.position.z);animal.root.position.y=centerGround+.02;animal.legs.forEach(leg=>{const footGround=terrainHeight(animal.root.position.x+leg.side*.29,animal.root.position.z+leg.front*.34);leg.mesh.position.y=1.36+(footGround-centerGround);});
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
@@ -1264,7 +1290,7 @@
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
    windBushes.forEach((bush)=>{bush.root.rotation.z=Math.sin(t*.82+bush.phase)*windStrength*bush.lean+gust*windStrength*.035;bush.root.rotation.x=Math.cos(t*.68+bush.phase)*windStrength*bush.lean*.48;});
-  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){if(m.id==="gobta-comic-relief"){vx=dx;vz=dz;}else{vx=-dx;vz=-dz;}len=Math.hypot(vx,vz);}if(len>.2){const approach=m.id==="gobta-comic-relief"&&dist<5?.16:(dist<5?1.15:.32);m.root.position.x+=vx/len*dt*approach;m.root.position.z+=vz/len*dt*approach;m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-76,76);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-76,76);const blinkNow=t>m.nextBlink;const blink=blinkNow?Math.max(0,1-Math.min(1,(t-m.nextBlink)/.16)):0;if(blinkNow&&t>m.nextBlink+.18)m.nextBlink=t+2.2+Math.abs(Math.sin(t*1.31+m.phase))*3.2;m.eyes.forEach(eye=>{eye.scaling.y=1-.9*blink;});if(m.kind==="gobta"){const talking=performance.now()<m.speakingUntil,reacting=performance.now()<m.reactionUntil,near=dist<5;m.mouth.scaling.y=talking ? .3+Math.abs(Math.sin(t*19))*.95 : reacting ? .52 : .32;m.mouth.scaling.x=reacting?1.7:1.45;m.brows.forEach((b,j)=>{b.rotation.z=(j===0?-.12:.12)+(reacting?-.18:near?.08*Math.sin(t*2):0);b.position.y=.105+(reacting?.035:0);});m.head.rotation.z=reacting?Math.sin(t*3)*.045:near?Math.sin(t*1.8)*.025:Math.sin(t*.7+m.phase)*.012;}const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
+  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){if(m.id==="gobta-comic-relief"){vx=dx;vz=dz;}else{vx=-dx;vz=-dz;}len=Math.hypot(vx,vz);}if(len>.2){const approach=m.id==="gobta-comic-relief"&&dist<5?.16:(dist<5?1.15:.32);m.root.position.x+=vx/len*dt*approach;m.root.position.z+=vz/len*dt*approach;m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-136,136);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-136,136);const blinkNow=t>m.nextBlink;const blink=blinkNow?Math.max(0,1-Math.min(1,(t-m.nextBlink)/.16)):0;if(blinkNow&&t>m.nextBlink+.18)m.nextBlink=t+2.2+Math.abs(Math.sin(t*1.31+m.phase))*3.2;m.eyes.forEach(eye=>{eye.scaling.y=1-.9*blink;});if(m.kind==="gobta"){const talking=performance.now()<m.speakingUntil,reacting=performance.now()<m.reactionUntil,near=dist<5;m.mouth.scaling.y=talking ? .3+Math.abs(Math.sin(t*19))*.95 : reacting ? .52 : .32;m.mouth.scaling.x=reacting?1.7:1.45;m.brows.forEach((b,j)=>{b.rotation.z=(j===0?-.12:.12)+(reacting?-.18:near?.08*Math.sin(t*2):0);b.position.y=.105+(reacting?.035:0);});m.head.rotation.z=reacting?Math.sin(t*3)*.045:near?Math.sin(t*1.8)*.025:Math.sin(t*.7+m.phase)*.012;}const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
   if(!nearestMind()&&performance.now()>gatherMessageUntil&&npcDialogue.style.display==="block")npcDialogue.style.display="none";
   updateWildlife(t,dt);
   updateRabbits(t,dt);
@@ -1292,8 +1318,8 @@
    const moveVector=cameraRight.scale(mx).add(cameraForward.scale(mz));
    if(moveVector.lengthSquared()>1)moveVector.normalize();
    avatar.position.addInPlace(moveVector.scale(speed*dt));
-   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-76,76);
-   avatar.position.z=B.Scalar.Clamp(avatar.position.z,-76,76);
+   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-136,136);
+   avatar.position.z=B.Scalar.Clamp(avatar.position.z,-136,136);
    avatar.position.y=terrainHeight(avatar.position.x,avatar.position.z);
    avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
   }
