@@ -69,7 +69,7 @@
  scene.clearColor=new B.Color4(.035,.065,.09,1);
  scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.0032;scene.fogColor=new B.Color3(.16,.27,.29);
  const camera=new B.ArcRotateCamera("world-camera",-Math.PI/2.25,1.12,34,new B.Vector3(0,2,0),scene);
- camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=55;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
+ camera.attachControl(canvas,true);camera.lowerRadiusLimit=12;camera.upperRadiusLimit=88;camera.wheelDeltaPercentage=.01;camera.panningSensibility=65;camera.inertia=.82;
  const hemi=new B.HemisphericLight("sky-fill",new B.Vector3(0,1,0),scene);hemi.intensity=.7;hemi.groundColor=new B.Color3(.15,.19,.16);
  const sun=new B.DirectionalLight("late-afternoon-sun",new B.Vector3(-.55,-1,.35),scene);sun.position=new B.Vector3(18,30,-14);sun.intensity=2.0;
  const isMobile=window.matchMedia("(max-width: 700px)").matches;
@@ -85,12 +85,14 @@
   const hillA=1.45*Math.exp(-((x+27)*(x+27)+(z+19)*(z+19))/210);
   const hillB=1.15*Math.exp(-((x-23)*(x-23)+(z-24)*(z-24))/260);
   const hillC=.8*Math.exp(-((x+17)*(x+17)+(z-31)*(z-31))/180);
+   const hillD=2.4*Math.exp(-((x-57)*(x-57)+(z+48)*(z+48))/520);
+   const hillE=2.1*Math.exp(-((x+58)*(x+58)+(z-53)*(z-53))/620);
   const pathBlend=Math.max(0,Math.min(1,(Math.abs(x+5-z*.12)-2.2)/4));
   const riverDx=x-17,riverDz=z-3,riverA=-.35,riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz,riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
   const riverBlend=Math.max(0,Math.min(1,(Math.max(Math.abs(riverLx)-5.7,Math.abs(riverLz)-27.7)+1.2)/2.4));
-  return (rolling+hillA+hillB+hillC)*pathBlend*riverBlend;
+  return (rolling+hillA+hillB+hillC+hillD+hillE)*pathBlend*riverBlend;
  }
- const ground=B.MeshBuilder.CreateGround("meadow",{width:100,height:100,subdivisions:120},scene);ground.material=grass;ground.receiveShadows=true;
+ const ground=B.MeshBuilder.CreateGround("meadow",{width:180,height:180,subdivisions:180},scene);ground.material=grass;ground.receiveShadows=true;
  // Broad rolling hills and three soft hillocks give the meadow a visible skyline.
  const positions=ground.getVerticesData(B.VertexBuffer.PositionKind);
  for(let i=0;i<positions.length;i+=3){const x=positions[i],z=positions[i+2];positions[i+1]=terrainHeight(x,z);}
@@ -110,8 +112,8 @@
  // Clearly visible meadow clumps. Reuse instanced blade meshes to keep draw calls low.
  const grassBladeMats=["#47783e","#659447","#83a653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.02,.03,.015);return m;});
  const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.position.y=-1000;return mesh;});
- for(let i=0;i<72;i++){
-  const angle=i*2.39996,radius=5+Math.sqrt(i/72)*31;
+ for(let i=0;i<210;i++){
+  const angle=i*2.39996,radius=5+Math.sqrt(i/210)*76;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<4.5||Math.abs(x-17)<8||Math.abs(z)<2&&Math.abs(x+5)<9)continue;
   const y=terrainHeight(x,z);
@@ -123,14 +125,14 @@
   }
  }
  const rockMats=["#68736d","#81877d","#555f5d"].map((c,i)=>{const m=new B.PBRMaterial("weathered fieldstone "+i,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=.96;return m;});
- for(let i=0;i<32;i++){
-  const angle=i*2.1,radius=8+Math.sqrt(i/32)*34,x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+ for(let i=0;i<100;i++){
+  const angle=i*2.1,radius=8+Math.sqrt(i/100)*76,x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<5||Math.abs(x-17)<8||(x>-34&&x<-20&&z>3&&z<17))continue;
   const y=terrainHeight(x,z);
   const rock=B.MeshBuilder.CreatePolyhedron("weathered meadow rock",{type:1,size:.42+Math.random()*.55},scene);
   rock.position.set(x,y+.16,z);rock.scaling.set(1.3+Math.random(),.65+Math.random()*.5,1+Math.random()*.65);rock.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);rock.material=rockMats[i%rockMats.length];rock.receiveShadows=true;
  }
- const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:75,subdivisions:2},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
+ const pathMesh=B.MeshBuilder.CreateGround("winding path",{width:5,height:145,subdivisions:4},scene);pathMesh.position.set(-5,.06,0);pathMesh.rotation.y=.12;pathMesh.material=path;pathMesh.receiveShadows=true;
  const riverFlowTexture=new B.DynamicTexture("river flow texture",{width:256,height:256},scene,false);const flowCtx=riverFlowTexture.getContext();flowCtx.fillStyle="#ffffff";flowCtx.fillRect(0,0,256,256);for(let row=0;row<13;row++){const y=row*22+7;flowCtx.beginPath();flowCtx.moveTo(-20,y);for(let x=0;x<=280;x+=8)flowCtx.lineTo(x,y+Math.sin(x*.035+row*.9)*3.2+Math.sin(x*.012+row)*2);flowCtx.strokeStyle=row%3===0?"rgba(45,150,165,.22)":"rgba(75,175,185,.12)";flowCtx.lineWidth=row%3===0?2:1;flowCtx.stroke();}riverFlowTexture.update();riverFlowTexture.wrapU=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.wrapV=B.Texture.WRAP_ADDRESSMODE;riverFlowTexture.uScale=1;riverFlowTexture.vScale=2;riverFlowTexture.level=.42;const river=B.MeshBuilder.CreateGround("river",{width:11,height:55,subdivisions:40},scene);river.position.set(17,.02,3);river.rotation.y=-.35;river.material=water;water.albedoTexture=riverFlowTexture;water.roughness=.22;water.metallic=.04;water.reflectivityColor=new B.Color3(.38,.52,.56);
  // Soft sandy banks follow the river's rotation and the rolling terrain.
  const riverBankMat=new B.PBRMaterial("riverbank damp sand",scene);riverBankMat.albedoColor=B.Color3.FromHexString("#a18b62");riverBankMat.roughness=.98;
@@ -199,11 +201,13 @@
   return root
  }
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3));
+ // Outer forest belt expands the playable horizon beyond the original meadow.
+ for(let i=0;i<28;i++){const a=i*2.39996+.4,r=43+(i%5)*6.4,x=Math.cos(a)*r,z=Math.sin(a)*r;const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;if(Math.abs(lx)<8.5&&Math.abs(lz)<29)continue;if(Math.abs(x+5-z*.12)<4)continue;tree(x,z,.82+(i%4)*.13,i%3);}
 // Low, layered shrubs bring depth to the forest floor and move with the same breeze.
  const windBushes=[];
- for(let i=0;i<30;i++){
+ for(let i=0;i<72;i++){
   let x=0,z=0,tries=0;
-  do{x=-29+Math.random()*58;z=-29+Math.random()*58;tries++;}
+  do{x=-78+Math.random()*156;z=-78+Math.random()*156;tries++;}
   while(tries<35&&(Math.abs(x+5)<4.5||Math.abs(x-17)<8||Math.hypot(x-9,z+9)<6||Math.hypot(x,z)<5));
   const bush=new B.TransformNode("breeze-swaying meadow shrub",scene);bush.position.set(x,0,z);
   const size=.72+Math.random()*.62,shade=i%3===0?leaf2:leaf;
@@ -218,8 +222,8 @@
 
 // Seasonal ground cover and autumn leaf fall. Keep counts modest for mobile GPUs.
  const seasonalGroundSnow=[];
- for(let i=0;i<34;i++){
-  const x=-34+Math.random()*68,z=-34+Math.random()*68;
+ for(let i=0;i<80;i++){
+  const x=-78+Math.random()*156,z=-78+Math.random()*156;
   if(Math.abs(x+5)<4.2||Math.abs(x-17)<7.2)continue;
   const y=Math.sin(x*.13)*.32+Math.cos(z*.16)*.24+Math.sin((x+z)*.08)*.18;
   const patch=B.MeshBuilder.CreateSphere("winter meadow snow patch",{diameter:1,segments:7},scene);
@@ -229,10 +233,10 @@
  const autumnLeafMat=new B.StandardMaterial("falling autumn leaf material",scene);
  autumnLeafMat.diffuseColor=new B.Color3(.72,.29,.075);autumnLeafMat.emissiveColor=new B.Color3(.12,.035,.005);
  const autumnLeaves=[];
- for(let i=0;i<22;i++){
+ for(let i=0;i<42;i++){
   const leafMesh=B.MeshBuilder.CreatePolyhedron("drifting autumn leaf",{type:1,size:.13},scene);
   leafMesh.scaling.set(1.5,.45,.8);leafMesh.material=autumnLeafMat;
-  leafMesh.position.set(-28+Math.random()*56,2+Math.random()*7,-28+Math.random()*56);
+  leafMesh.position.set(-75+Math.random()*150,2+Math.random()*7,-75+Math.random()*150);
   leafMesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
   leafMesh.isVisible=false;autumnLeaves.push(leafMesh);
  }
@@ -434,7 +438,7 @@
    const rainyWeather=weatherKind==="rain";
    const pace=fleeing?3.2:animal.speed*(coldSeason?.24:rainyWeather?.18:.35)+(coldSeason||rainyWeather?0:.25*Math.sin(t*.8+animal.phase));
    animal.root.position.x+=vx*pace*dt;animal.root.position.z+=vz*pace*dt;
-   animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-36,36);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-36,36);
+   animal.root.position.x=B.Scalar.Clamp(animal.root.position.x,-76,76);animal.root.position.z=B.Scalar.Clamp(animal.root.position.z,-76,76);
    const grazerLand=keepAnimalOnLand(animal.root.position.x,animal.root.position.z);animal.root.position.x=grazerLand.x;animal.root.position.z=grazerLand.z;
    const centerGround=terrainHeight(animal.root.position.x,animal.root.position.z);animal.root.position.y=centerGround+.02;animal.legs.forEach(leg=>{const footGround=terrainHeight(animal.root.position.x+leg.side*.29,animal.root.position.z+leg.front*.34);leg.mesh.position.y=1.36+(footGround-centerGround);});
    if(pace>.7)animal.root.rotation.y=Math.atan2(vx,vz);
@@ -548,7 +552,7 @@
    const response=Math.min(1,dt*(fleeing?4.5:1.8));
    rabbit.vx+=(desiredX-rabbit.vx)*response;rabbit.vz+=(desiredZ-rabbit.vz)*response;
    rabbit.root.position.x+=rabbit.vx*dt;rabbit.root.position.z+=rabbit.vz*dt;
-   rabbit.root.position.x=B.Scalar.Clamp(rabbit.root.position.x,-34,34);rabbit.root.position.z=B.Scalar.Clamp(rabbit.root.position.z,-34,34);
+   rabbit.root.position.x=B.Scalar.Clamp(rabbit.root.position.x,-76,76);rabbit.root.position.z=B.Scalar.Clamp(rabbit.root.position.z,-76,76);
    const rabbitLand=keepAnimalOnLand(rabbit.root.position.x,rabbit.root.position.z);rabbit.root.position.x=rabbitLand.x;rabbit.root.position.z=rabbitLand.z;
    const speed=Math.hypot(rabbit.vx,rabbit.vz);
    const moving=speed>.12;
@@ -1067,7 +1071,7 @@
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
   updateSky(t);
-  cloudBanks.forEach((cloud,i)=>{cloud.position.x+=dt*(.42+(i%3)*.12);if(cloud.position.x>52)cloud.position.x=-52-(i%4)*5;cloud.position.y+=Math.sin(t*.12+i*.8)*dt*.035;});
+  cloudBanks.forEach((cloud,i)=>{cloud.position.x+=dt*(.42+(i%3)*.12);if(cloud.position.x>92)cloud.position.x=-92-(i%4)*5;cloud.position.y+=Math.sin(t*.12+i*.8)*dt*.035;});
   resourceNodes.forEach(node=>{if(!node.active)return;node.root.position.y=terrainHeight(node.root.position.x,node.root.position.z)+.04+Math.sin(t*1.8+node.phase)*.055;node.root.rotation.y=Math.sin(t*.55+node.phase)*.12;if(node.type==="crystals")node.root.rotation.y+=dt*.24;if(node.type==="herbs"){node.root.getChildMeshes().filter(m=>m.name==="herb pickup halo"||m.name==="herb pickup sparkle").forEach((m,i)=>{m.position.y=(i===0?1.05:1.35)+Math.sin(t*2.4+node.phase)*.07;m.rotation.y=t*.55+node.phase;});}});
   const nearby=findNearestResource();
   const nearbyPlace=nearestFrontierInteractable();
@@ -1076,7 +1080,7 @@
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
    windBushes.forEach((bush)=>{bush.root.rotation.z=Math.sin(t*.82+bush.phase)*windStrength*bush.lean+gust*windStrength*.035;bush.root.rotation.x=Math.cos(t*.68+bush.phase)*windStrength*bush.lean*.48;});
-  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){if(m.id==="gobta-comic-relief"){vx=dx;vz=dz;}else{vx=-dx;vz=-dz;}len=Math.hypot(vx,vz);}if(len>.2){const approach=m.id==="gobta-comic-relief"&&dist<5?.16:(dist<5?1.15:.32);m.root.position.x+=vx/len*dt*approach;m.root.position.z+=vz/len*dt*approach;m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-34,34);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-34,34);const blinkNow=t>m.nextBlink;const blink=blinkNow?Math.max(0,1-Math.min(1,(t-m.nextBlink)/.16)):0;if(blinkNow&&t>m.nextBlink+.18)m.nextBlink=t+2.2+Math.abs(Math.sin(t*1.31+m.phase))*3.2;m.eyes.forEach(eye=>{eye.scaling.y=1-.9*blink;});if(m.kind==="gobta"){const talking=performance.now()<m.speakingUntil,reacting=performance.now()<m.reactionUntil,near=dist<5;m.mouth.scaling.y=talking ? .3+Math.abs(Math.sin(t*19))*.95 : reacting ? .52 : .32;m.mouth.scaling.x=reacting?1.7:1.45;m.brows.forEach((b,j)=>{b.rotation.z=(j===0?-.12:.12)+(reacting?-.18:near?.08*Math.sin(t*2):0);b.position.y=.105+(reacting?.035:0);});m.head.rotation.z=reacting?Math.sin(t*3)*.045:near?Math.sin(t*1.8)*.025:Math.sin(t*.7+m.phase)*.012;}const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
+  livingMinds.forEach((m,i)=>{const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz);if(t>m.nextThought){m.nextThought=t+4+Math.random()*5;m.goalX=m.homeX+Math.sin(t*.17+m.phase)*2.5;m.goalZ=m.homeZ+Math.cos(t*.13+m.phase)*2.5;}let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);if(dist<5){if(m.id==="gobta-comic-relief"){vx=dx;vz=dz;}else{vx=-dx;vz=-dz;}len=Math.hypot(vx,vz);}if(len>.2){const approach=m.id==="gobta-comic-relief"&&dist<5?.16:(dist<5?1.15:.32);m.root.position.x+=vx/len*dt*approach;m.root.position.z+=vz/len*dt*approach;m.root.rotation.y=Math.atan2(vx,vz);}m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);m.root.position.x=B.Scalar.Clamp(m.root.position.x,-76,76);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-76,76);const blinkNow=t>m.nextBlink;const blink=blinkNow?Math.max(0,1-Math.min(1,(t-m.nextBlink)/.16)):0;if(blinkNow&&t>m.nextBlink+.18)m.nextBlink=t+2.2+Math.abs(Math.sin(t*1.31+m.phase))*3.2;m.eyes.forEach(eye=>{eye.scaling.y=1-.9*blink;});if(m.kind==="gobta"){const talking=performance.now()<m.speakingUntil,reacting=performance.now()<m.reactionUntil,near=dist<5;m.mouth.scaling.y=talking ? .3+Math.abs(Math.sin(t*19))*.95 : reacting ? .52 : .32;m.mouth.scaling.x=reacting?1.7:1.45;m.brows.forEach((b,j)=>{b.rotation.z=(j===0?-.12:.12)+(reacting?-.18:near?.08*Math.sin(t*2):0);b.position.y=.105+(reacting?.035:0);});m.head.rotation.z=reacting?Math.sin(t*3)*.045:near?Math.sin(t*1.8)*.025:Math.sin(t*.7+m.phase)*.012;}const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
   if(!nearestMind()&&performance.now()>gatherMessageUntil&&npcDialogue.style.display==="block")npcDialogue.style.display="none";
   updateWildlife(t,dt);
   updateRabbits(t,dt);
@@ -1146,8 +1150,8 @@
   if(moving){avatar.rotation.y=Math.atan2(mx,mz);}
   const sceneryBlock=resolveSceneryCollision(oldX,oldZ,oldX+(moving?mx*speed*dt:0),oldZ+(moving?mz*speed*dt:0));
   const riverBlock=constrainPlayerAtRiver(sceneryBlock.x,sceneryBlock.z);
-  avatar.position.x=B.Scalar.Clamp(riverBlock.x,-42,42);avatar.position.z=B.Scalar.Clamp(riverBlock.z,-42,42);
-  const terrainY=Math.sin(avatar.position.x*.105)*.48+Math.cos(avatar.position.z*.12)*.38+Math.sin((avatar.position.x+avatar.position.z)*.24)*.13+Math.cos((avatar.position.x-avatar.position.z)*.19)*.1;
+  avatar.position.x=B.Scalar.Clamp(riverBlock.x,-78,78);avatar.position.z=B.Scalar.Clamp(riverBlock.z,-78,78);
+  const terrainY=terrainHeight(avatar.position.x,avatar.position.z);
   input.vy-=18*dt;let jumpHeight=(avatar.position.y-terrainY);jumpHeight=Math.max(0,jumpHeight+input.vy*dt);if(jumpHeight<=0){jumpHeight=0;input.vy=0;input.jump=false;}
   avatar.position.y=terrainY+jumpHeight+(moving&&jumpHeight===0?Math.abs(Math.sin(t*12))*.045:0);
   const target=new B.Vector3(avatar.position.x,avatar.position.y+2.1,avatar.position.z);
@@ -1449,7 +1453,7 @@
  try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;undeadCursed=savedCharacter.undeadCursed===true;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
  document.getElementById("race").value=startingRace;
  updateCurseButton();applyRace(undeadCursed?"Skeleton":startingRace);
- document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;});
+ document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(0,2,0));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=48;});
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
  setQuality("auto");quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
