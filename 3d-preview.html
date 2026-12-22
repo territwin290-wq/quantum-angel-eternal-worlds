@@ -401,6 +401,45 @@
   leafMesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
   leafMesh.isVisible=false;autumnLeaves.push(leafMesh);
  }
+ // Hearthmere Hamlet: medieval timber, fieldstone and thatched cottages.
+ {
+  const hx=69,hz=31;
+  const oak=new B.StandardMaterial("Hearthmere oak",scene);oak.diffuseColor=new B.Color3(.25,.16,.095);
+  const plaster=new B.StandardMaterial("Hearthmere lime plaster",scene);plaster.diffuseColor=new B.Color3(.62,.54,.39);
+  const fieldstone=new B.StandardMaterial("Hearthmere fieldstone",scene);fieldstone.diffuseColor=new B.Color3(.36,.37,.34);
+  const straw=new B.StandardMaterial("Hearthmere thatch",scene);straw.diffuseColor=new B.Color3(.48,.34,.16);
+  const glass=new B.StandardMaterial("Hearthmere window glass",scene);glass.diffuseColor=new B.Color3(.12,.2,.2);glass.emissiveColor=new B.Color3(.025,.045,.04);
+  function cottage(name,x,z){
+   const y=terrainHeight(x,z),root=new B.TransformNode(name+" cottage",scene);root.position.set(x,y,z);
+   const part=(mesh,px,py,pz,material)=>{mesh.parent=root;mesh.position.set(px,py,pz);mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);return mesh;};
+   part(B.MeshBuilder.CreateBox(name+" stone foundation",{width:4.8,height:.65,depth:4.35},scene),0,.33,0,fieldstone);
+   part(B.MeshBuilder.CreateBox(name+" plaster walls",{width:4.35,height:3.05,depth:3.95},scene),0,2.12,0,plaster);
+   for(const side of [-1,1]){
+    part(B.MeshBuilder.CreateBox(name+" oak corner post",{width:.2,height:3.12,depth:.2},scene),side*2.08,2.12,side*1.88,oak);
+    const roof=part(B.MeshBuilder.CreateBox(name+" thatched roof slope",{width:2.65,height:.2,depth:4.65},scene),side*1.18,4.0,0,straw);roof.rotation.z=side*.53;
+   }
+   part(B.MeshBuilder.CreateBox(name+" front beam",{width:4.45,height:.2,depth:.18},scene),0,3.55,-2.02,oak);
+   part(B.MeshBuilder.CreateBox(name+" oak door",{width:1.05,height:2.15,depth:.13},scene),.55,1.72,-2.04,oak);
+   for(const wx of [-1.35,1.48]){
+    part(B.MeshBuilder.CreateBox(name+" window frame",{width:.76,height:.88,depth:.12},scene),wx,2.25,-2.04,oak);
+    part(B.MeshBuilder.CreateBox(name+" dark window",{width:.55,height:.66,depth:.05},scene),wx,2.25,-2.12,glass);
+    part(B.MeshBuilder.CreateBox(name+" window crossbar",{width:.07,height:.7,depth:.07},scene),wx,2.25,-2.17,oak);
+   }
+   part(B.MeshBuilder.CreateBox(name+" stone chimney",{width:.72,height:1.65,depth:.72},scene),1.25,4.35,.85,fieldstone);
+   solidObstacles.push({x,z,r:3.35});
+  }
+  cottage("Baker's Cottage",hx,hz);
+  cottage("Miller's Cottage",hx+12,hz+7);
+  cottage("Hearthkeeper's House",hx-11,hz+13);
+  const wx=hx+1,wz=hz+9,wy=terrainHeight(wx,wz);
+  const well=B.MeshBuilder.CreateCylinder("Hearthmere communal stone well",{height:1.05,diameter:2.15,tessellation:12},scene);well.position.set(wx,wy+.52,wz);well.material=fieldstone;well.receiveShadows=true;shadow.addShadowCaster(well);
+  const wellWater=B.MeshBuilder.CreateCylinder("water in Hearthmere well",{height:.05,diameter:1.65,tessellation:16},scene);wellWater.position.set(wx,wy+.94,wz);wellWater.material=water;
+  for(const dx of [-.85,.85]){const post=B.MeshBuilder.CreateCylinder("well timber upright",{height:2.2,diameter:.16,tessellation:8},scene);post.position.set(wx+dx,wy+1.55,wz);post.material=oak;shadow.addShadowCaster(post);}
+  const sign=B.MeshBuilder.CreateBox("Hearthmere village sign",{width:1.8,height:.85,depth:.14},scene);sign.position.set(hx-5,terrainHeight(hx-5,hz-5)+2,hz-5);sign.material=oak;shadow.addShadowCaster(sign);
+  const signpost=B.MeshBuilder.CreateCylinder("Hearthmere signpost",{height:2.2,diameter:.16,tessellation:8},scene);signpost.position.set(hx-5,terrainHeight(hx-5,hz-5)+1.1,hz-5);signpost.material=oak;
+  frontierInteractables.push({id:"hearthmere-hamlet",name:"Hearthmere Hamlet",x:hx,z:hz,radius:22,description:"A quiet medieval hamlet of timber-framed cottages, thatched roofs and a shared stone well. Its villagers live by farming, craft and trade."});
+  solidObstacles.push({x:wx,z:wz,r:1.55});
+ }
  // Ancient ruin stones and a small gateway.
  for(let i=0;i<7;i++){const ruinX=4+i*1.65,ruinZ=-7-Math.sin(i)*1.6;solidObstacles.push({x:ruinX,z:ruinZ,r:1.35});const p=B.MeshBuilder.CreateBox("ruin pillar",{width:1.2,height:3.5+(i%3)*.6,depth:1.2},scene);p.position.set(ruinX,.9,ruinZ);p.rotation.z=(i%2?.06:-.05);p.material=stone;p.receiveShadows=true;shadow.addShadowCaster(p)}
  const arch=B.MeshBuilder.CreateTorus("gateway ring",{diameter:7,thickness:.35,tessellation:48},scene);arch.position.set(9,4,-9);arch.rotation.x=Math.PI/2;arch.material=gold;shadow.addShadowCaster(arch);
