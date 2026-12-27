@@ -68,6 +68,12 @@
   <div class="need"><span>BATHROOM</span><b id="bathroomValue">0</b><div class="meter-track"><i id="bathroomFill" class="bathroom-fill"></i></div></div>
  </div>
 </div>
+<div id="spellPanel" style="position:fixed;right:12px;bottom:18px;z-index:16;width:min(265px,72vw);padding:11px;border:1px solid #8ad9ef99;border-radius:14px;background:rgba(13,24,39,.94);color:#eaf8ff;font:12px/1.4 system-ui;box-shadow:0 10px 30px #0008;pointer-events:auto">
+ <strong style="color:#9ceaff;letter-spacing:.08em">SPELLBOOK</strong>
+ <select id="spellSelect" aria-label="Choose spell" style="width:100%;margin:7px 0"><option value="arcane">Arcane Bolt · 12 mana</option><option value="revelio">Revelio · 18 mana</option><option value="lumos">Lumos · 8 mana</option></select>
+ <button id="castSpellBtn" type="button" style="width:100%;background:#234b68;border-color:#8ad9ef">CAST SPELL</button>
+ <small id="spellInfo" style="display:block;margin-top:6px;color:#b8d5e5">Select a spell and cast it. Mana regenerates over time.</small>
+</div>
 <div id="builderPanel" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,90vw);max-height:78vh;overflow:auto;z-index:30;padding:15px;border:1px solid #c8b27b99;border-radius:16px;background:rgba(20,25,28,.96);color:#f5eedc;box-shadow:0 16px 55px #000b;font:13px/1.45 system-ui;pointer-events:auto">
  <strong style="font-size:17px;color:#e9d49a">CRAFT &amp; CONSTRUCTION</strong><p id="builderInfo">Choose a blueprint, then place it on suitable ground.</p>
  <label for="blueprintSelect">Blueprint</label><select id="blueprintSelect" style="display:block;width:100%;margin:6px 0 10px"><option value="shelter">Timber shelter · 1 wood</option><option value="workbench">Crafting workbench · 1 wood</option><option value="watchtower" disabled>Timber watchtower · Research required</option><option value="foundation">Timber foundation · 1 wood</option><option value="wall">Timber wall · 1 wood</option><option value="doorway">Doorway frame · 1 wood</option><option value="window">Window wall · 1 wood</option><option value="roof">Thatched roof section · 1 wood</option></select>
@@ -1430,6 +1436,35 @@
   }
  }
  refreshSurvival();
+
+ // First spellcraft foundation: an original spellbook with mana costs and visible effects.
+ const spellSelect=document.getElementById("spellSelect"),spellInfo=document.getElementById("spellInfo"),castSpellBtn=document.getElementById("castSpellBtn");
+ let lumosLight=null,lumosOrb=null;
+ const spellGlow=new B.StandardMaterial("arcane spell glow",scene);spellGlow.diffuseColor=new B.Color3(.2,.72,1);spellGlow.emissiveColor=new B.Color3(.18,.68,1);spellGlow.specularColor=new B.Color3(.5,.9,1);
+ function spendMana(amount){if(survival.mana<amount){spellInfo.textContent="Not enough mana. Wait for it to regenerate.";return false;}survival.mana-=amount;refreshSurvival();return true;}
+ function castSpell(){
+  const spell=spellSelect.value;
+  if(spell==="lumos"){
+   if(lumosLight){lumosLight.dispose();lumosOrb.dispose();lumosLight=null;lumosOrb=null;spellInfo.textContent="Lumos extinguished.";return;}
+   if(!spendMana(8))return;
+   lumosLight=new B.PointLight("Lumos companion light",new B.Vector3(0,2.1,0),scene);lumosLight.parent=avatar;lumosLight.intensity=1.15;lumosLight.range=17;lumosLight.diffuse=new B.Color3(.55,.82,1);
+   lumosOrb=B.MeshBuilder.CreateSphere("Lumos floating mote",{diameter:.22,segments:12},scene);lumosOrb.parent=avatar;lumosOrb.position.set(.35,2.15,.35);lumosOrb.material=spellGlow;
+   spellInfo.textContent="Lumos is shining beside you. Cast again to extinguish it.";return;
+  }
+  const cost=spell==="revelio"?18:12;if(!spendMana(cost))return;
+  if(spell==="revelio"){
+   const ring=B.MeshBuilder.CreateTorus("Revelio discovery pulse",{diameter:2,thickness:.09,tessellation:64},scene);ring.position.set(avatar.position.x,terrainHeight(avatar.position.x,avatar.position.z)+.18,avatar.position.z);ring.rotation.x=Math.PI/2;ring.material=spellGlow;
+   const start=performance.now();const pulse=scene.onBeforeRenderObservable.add(()=>{const p=Math.min(1,(performance.now()-start)/1050);ring.scaling.setAll(.1+p*17);if(p>=1){scene.onBeforeRenderObservable.remove(pulse);ring.dispose();}});
+   spellInfo.textContent="Revelio sends a discovery pulse through the nearby world.";return;
+  }
+  const ray=camera.getForwardRay(70),pick=scene.pickWithRay(ray,m=>m===ground),target=pick&&pick.hit&&pick.pickedPoint?pick.pickedPoint:avatar.position.add(camera.getForwardRay(22).direction.scale(22));
+  const bolt=B.MeshBuilder.CreateSphere("Arcane Bolt projectile",{diameter:.42,segments:12},scene);bolt.position=avatar.position.add(new B.Vector3(0,1.65,0));bolt.material=spellGlow;
+  const from=bolt.position.clone(),to=target.clone().add(new B.Vector3(0,1,0)),start=performance.now(),duration=460;
+  const travel=scene.onBeforeRenderObservable.add(()=>{const p=Math.min(1,(performance.now()-start)/duration);bolt.position=B.Vector3.Lerp(from,to,p);bolt.scaling.setAll(1+Math.sin(p*Math.PI)*.65);if(p>=1){scene.onBeforeRenderObservable.remove(travel);const burst=B.MeshBuilder.CreateSphere("Arcane Bolt impact",{diameter:1.1,segments:10},scene);burst.position.copyFrom(to);burst.material=spellGlow;const born=performance.now();const fade=scene.onBeforeRenderObservable.add(()=>{const q=Math.min(1,(performance.now()-born)/280);burst.scaling.setAll(1+q*2);if(q>=1){scene.onBeforeRenderObservable.remove(fade);burst.dispose();}});bolt.dispose();}});
+  spellInfo.textContent="Arcane Bolt cast. Aim with the camera to direct its flight.";
+ }
+ castSpellBtn.addEventListener("click",castSpell);
+
  let lastFrame=performance.now();let nextBlinkAt=2.5;
  scene.onBeforeRenderObservable.add(()=>{
   const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;const t=now*.001;riverFlowTexture.vOffset=(riverFlowTexture.vOffset-dt*.075)%1;
