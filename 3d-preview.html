@@ -1878,7 +1878,8 @@
  mimicBtn.addEventListener("click",()=>{angelMimic=!angelMimic;applyRace("Slime");});
  curseBtn.addEventListener("click",()=>{undeadCursed=!undeadCursed;angelMimic=false;updateCurseButton();applyRace(undeadCursed?"Skeleton":document.getElementById("race").value);});
  let startingRace=document.getElementById("race").value;
- try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];if(supported.includes(savedCharacter.race))startingRace=savedCharacter.race;undeadCursed=savedCharacter.undeadCursed===true;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
+ try{const savedCharacter=JSON.parse(localStorage.getItem("eternalWorldsCharacter")||"null");if(savedCharacter){const supported=["Human","Angel","Lamia","Slime","Dragonkin","Skeleton","Ghost"];// Always begin in the ordinary Human form; Angel remains available in the race selector. Do not let an older saved Angel form overwrite the current default.
+ undeadCursed=false;const brand=document.querySelector(".brand");if(brand)brand.textContent="QUANTUM ANGEL ∞ · "+savedCharacter.name+" · "+savedCharacter.race;}}catch(e){}
  document.getElementById("race").value=startingRace;
  updateCurseButton();applyRace(undeadCursed?"Skeleton":startingRace);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(avatar.position.x,avatar.position.y+1.12,avatar.position.z));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;camera.lowerBetaLimit=.28;camera.upperBetaLimit=1.48;});
