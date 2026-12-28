@@ -1070,14 +1070,34 @@
   if(type==="shelter"){
    for(const dx of [-1.6,1.6])for(const dz of [-1.35,1.35])part(B.MeshBuilder.CreateCylinder("shelter oak support",{height:2.8,diameter:.2,tessellation:8},scene),dx,1.4,dz,buildOak);
    for(const dz of [-1.35,1.35])part(B.MeshBuilder.CreateBox("shelter roof tie beam",{width:3.5,height:.18,depth:.18},scene),0,2.48,dz,buildOak);
-   // A proper pitched gable roof replaces the old flat canopy.
-   const left=part(B.MeshBuilder.CreateBox("pitched thatch roof left",{width:4.35,height:.2,depth:2.35},scene),0,3.05,-.92,buildCanvas);left.rotation.x=-.48;
-   const right=part(B.MeshBuilder.CreateBox("pitched thatch roof right",{width:4.35,height:.2,depth:2.35},scene),0,3.05,.92,buildCanvas);right.rotation.x=.48;
-   part(B.MeshBuilder.CreateBox("shelter oak roof ridge",{width:4.5,height:.2,depth:.22},scene),0,3.58,0,buildOak);
-   for(const dx of [-1.9,1.9])for(const dz of [-.85,.85]){
-    const rafter=part(B.MeshBuilder.CreateCylinder("visible roof rafter",{height:2.45,diameter:.12,tessellation:7},scene),dx,3.04,dz,buildOak);rafter.rotation.x=dz<0?-.48:.48;
+   // Gable roof: two independent planes meet at a raised ridge and fall toward both eaves.
+   for(const dx of [-1.6,1.6])for(const dz of [-1.35,1.35]){
+    const footing=part(B.MeshBuilder.CreateBox("shelter stone footing",{width:.42,height:.34,depth:.42},scene),dx,.17,dz,buildStone);
    }
-   for(const dz of [-1.98,1.98])part(B.MeshBuilder.CreateBox("thick thatch roof edge",{width:4.5,height:.22,depth:.18},scene),0,2.98,dz,buildCanvas);
+   const left=part(B.MeshBuilder.CreateBox("gable thatch left slope",{width:4.45,height:.22,depth:2.5},scene),0,3.05,-.94,buildCanvas);left.rotation.x=-.48;
+   const right=part(B.MeshBuilder.CreateBox("gable thatch right slope",{width:4.45,height:.22,depth:2.5},scene),0,3.05,.94,buildCanvas);right.rotation.x=.48;
+   part(B.MeshBuilder.CreateBox("continuous oak ridge beam",{width:4.65,height:.24,depth:.24},scene),0,3.63,0,buildOak);
+   for(const dx of [-1.9,-.95,0,.95,1.9]){
+    for(const side of [-1,1]){
+     const rafter=part(B.MeshBuilder.CreateCylinder("gable roof exposed rafter",{height:2.62,diameter:.105,tessellation:8},scene),dx,3.04,side*.94,buildOak);
+     rafter.rotation.x=side<0?-.48:.48;
+    }
+   }
+   for(const dz of [-2.13,2.13]){
+    part(B.MeshBuilder.CreateBox("thick thatch eave trim",{width:4.62,height:.24,depth:.2},scene),0,2.48,dz,buildCanvas);
+   }
+   for(const dx of [-2.22,2.22]){
+    for(const side of [-1,1]){
+     const verge=part(B.MeshBuilder.CreateBox("gable verge trim",{width:.16,height:.2,depth:2.55},scene),dx,3.05,side*.94,buildOak);
+     verge.rotation.x=side<0?-.48:.48;
+    }
+   }
+   // Triangular gable end framing makes the roof profile read clearly from either path.
+   for(const endZ of [-1.22,1.22]){
+    const post=part(B.MeshBuilder.CreateBox("gable center king post",{width:.16,height:1.1,depth:.16},scene),0,2.95,endZ,buildOak);
+    const braceL=part(B.MeshBuilder.CreateCylinder("gable diagonal brace",{height:2.0,diameter:.12,tessellation:7},scene),-.78,3.0,endZ,buildOak);braceL.rotation.z=-.55;
+    const braceR=part(B.MeshBuilder.CreateCylinder("gable diagonal brace",{height:2.0,diameter:.12,tessellation:7},scene),.78,3.0,endZ,buildOak);braceR.rotation.z=.55;
+   }
   }else if(type==="workbench"){
    part(B.MeshBuilder.CreateBox("workbench oak top",{width:2.5,height:.2,depth:1.15},scene),0,1.05,0,buildOak);
    for(const dx of [-1,1])for(const dz of [-.4,.4])part(B.MeshBuilder.CreateBox("workbench sturdy leg",{width:.16,height:1,depth:.16},scene),dx,.5,dz,buildOak);
