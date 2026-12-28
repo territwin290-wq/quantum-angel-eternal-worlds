@@ -606,7 +606,7 @@
  function resolveSceneryCollision(fromX,fromZ,toX,toZ){
   const obstacles=solidObstacles.slice();
   wildlife.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:1.05}));
-  rabbits.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:.78}));
+  rabbits.forEach(a=>obstacles.push({x:a.root.position.x,z:a.root.position.z,r:.48}));
   let x=fromX,z=fromZ;
   const distance=Math.hypot(toX-fromX,toZ-fromZ);
   const steps=Math.max(1,Math.ceil(distance/.12));
@@ -679,7 +679,7 @@
  const rabbitFur=mat("woodland rabbit fur","#b88e68",.96),rabbitCream=mat("rabbit cream markings","#e5d2b8",.92),rabbitEye=mat("rabbit eyes","#211a17",.5);
  const rabbits=[];
  function createRabbit(x,z,phase){
-  const root=new B.TransformNode("woodland rabbit",scene);root.position.set(x,terrainHeight(x,z),z);
+  const root=new B.TransformNode("woodland rabbit",scene);root.position.set(x,terrainHeight(x,z),z);root.scaling.setAll(.62); // Small wild rabbit, scaled against the roughly 2-unit human height.
   const body=B.MeshBuilder.CreateSphere("rabbit body",{diameter:.82,segments:16},scene);body.parent=root;body.position.set(0,.49,-.06);body.scaling.set(.76,.66,1.12);body.material=rabbitFur;
   const chest=B.MeshBuilder.CreateSphere("rabbit chest",{diameter:.46,segments:16},scene);chest.parent=root;chest.position.set(0,.44,.25);chest.scaling.set(.9,1.08,.9);chest.material=rabbitCream;
   const haunches=[];
