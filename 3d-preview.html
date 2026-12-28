@@ -1557,12 +1557,23 @@
    cameraRight.y=0;cameraRight.normalize();
    const moveVector=cameraRight.scale(mx).add(cameraForward.scale(mz));
    if(moveVector.lengthSquared()>1)moveVector.normalize();
-   avatar.position.addInPlace(moveVector.scale(speed*dt));
-   avatar.position.x=B.Scalar.Clamp(avatar.position.x,-210,210);
-   avatar.position.z=B.Scalar.Clamp(avatar.position.z,-210,210);
-   avatar.position.y=terrainHeight(avatar.position.x,avatar.position.z);
-   avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
+   const nextX=B.Scalar.Clamp(avatar.position.x+moveVector.x*speed*dt,-210,210);
+   const nextZ=B.Scalar.Clamp(avatar.position.z+moveVector.z*speed*dt,-210,210);
+   // The river is a real water obstacle for now, not a walkable ground tile.
+   // Keep the player on the current bank until a bridge or swimming system is added.
+   const riverDx=nextX-17,riverDz=nextZ-3,riverA=-.35;
+   const riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz;
+   const riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
+   const insideRiver=Math.abs(riverLx)<5.65&&Math.abs(riverLz)<27.6;
+   if(!insideRiver){
+    avatar.position.x=nextX;avatar.position.z=nextZ;
+    avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
+   }
   }
+  // Re-seat the avatar on the sampled terrain every frame, including idle frames.
+  // This prevents accumulated vertical drift and keeps the feet above the ground mesh.
+  const sampledGroundY=terrainHeight(avatar.position.x,avatar.position.z);
+  avatar.position.y=sampledGroundY;
   updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
   playerGaitPhase+=moving?mag*speed*dt*2.15:0;
