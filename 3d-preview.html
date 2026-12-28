@@ -249,6 +249,8 @@
     [.15,6.25,.1,3.05],[1.0,5.9,-.65,2.35],[-.95,5.85,.65,2.45]
    ];
    clusters.forEach((v,j)=>{const crown=B.MeshBuilder.CreateSphere("layered canopy cluster",{diameter:v[3]*s,segments:18},scene);crown.parent=root;crown.position.set(v[0]*s,v[1]*s,v[2]*s);crown.scaling.y=species===1?1.22:(j===0?.82:1.04);crown.scaling.x=species===1?.78:1;crown.material=j%3===0?leaf2:leaf;pieces.push(crown);});
+   // Extra outer foliage lobes break the rounded blob silhouette into a layered, leafy crown.
+   for(let j=0;j<species===2?0:6;j++){const a=j*Math.PI/3+.22,cluster=B.MeshBuilder.CreateSphere("outer leafy crown detail",{diameter:(1.35+(j%2)*.32)*s,segments:14},scene);cluster.parent=root;cluster.position.set(Math.cos(a)*1.48*s,(4.55+(j%3)*.48)*s,Math.sin(a)*1.48*s);cluster.scaling.set(.9,1.08,.9);cluster.material=j%2?leaf:leaf2;pieces.push(cluster);}
   }
   const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:4.1*s,segments:14},scene);
   snowCap.position.set(-.3*s,6.45*s,0);snowCap.scaling.y=.2;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);
@@ -256,6 +258,12 @@
   return root
  }
  [[-17,-15,1.2],[-12,-24,.9],[3,-23,1.15],[15,-20,1.3],[24,-8,1.1],[25,14,1.2],[10,23,.95],[-12,22,1.25],[-23,7,1.1],[-22,-5,.9],[2,13,.8],[8,-10,.85]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3));
+
+ // Small wildflowers add a clear foreground detail and a more varied meadow floor.
+ const flowerMats=["#f4e6b0","#e9a9a8","#a9c7e7"].map((c,i)=>{const m=new B.StandardMaterial("wildflower petal "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.emissiveColor=B.Color3.FromHexString(c).scale(.07);m.specularColor=new B.Color3(.08,.08,.08);return m;});
+ const flowerSources=flowerMats.map((m,i)=>{const f=B.MeshBuilder.CreateSphere("wildflower source "+i,{diameter:.17,segments:7},scene);f.material=m;f.position.y=-1000;return f;});
+ const flowerCount=isMobile?90:190;
+ for(let i=0;i<flowerCount;i++){const a=i*2.39996+.8,r=7+Math.sqrt(i/flowerCount)*66,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x+5)<5||Math.abs(x-17)<8)continue;const f=flowerSources[i%3].createInstance("meadow wildflower");f.position.set(x,terrainHeight(x,z)+.075,z);const q=.65+Math.random()*.75;f.scaling.set(q,q*.72,q);}
  // Outer forest belt expands the playable horizon beyond the original meadow.
  for(let i=0;i<28;i++){const a=i*2.39996+.4,r=43+(i%5)*6.4,x=Math.cos(a)*r,z=Math.sin(a)*r;const dx=x-17,dz=z-3,lx=Math.cos(-.35)*dx-Math.sin(-.35)*dz,lz=Math.sin(-.35)*dx+Math.cos(-.35)*dz;if(Math.abs(lx)<8.5&&Math.abs(lz)<29)continue;if(Math.abs(x+5-z*.12)<4)continue;tree(x,z,.82+(i%4)*.13,i%3);}
  // Outer wilderness: distant tree belts, clearings and rough ground extend the frontier.
