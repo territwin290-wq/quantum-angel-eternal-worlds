@@ -1564,9 +1564,9 @@
    const riverDx=nextX-17,riverDz=nextZ-3,riverA=-.35;
    const riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz;
    const riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
-   // Match the full visible river mesh (11 x 85), including both ends by the dead trees.
-   // A small margin prevents the player slipping through the water edge between frames.
-   const insideRiver=Math.abs(riverLx)<6.15&&Math.abs(riverLz)<43.1;
+   // Match the actual 11 x 85 river surface closely. Do not extend the blocker
+   // beyond the water ends, where it can cover the nearby walking path.
+   const insideRiver=Math.abs(riverLx)<5.55&&Math.abs(riverLz)<42.55;
    if(!insideRiver){
     avatar.position.x=nextX;avatar.position.z=nextZ;
     avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
