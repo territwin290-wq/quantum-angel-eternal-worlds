@@ -1069,8 +1069,15 @@
   const part=(mesh,px,py,pz,material)=>{mesh.parent=root;mesh.position.set(px,py,pz);mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);return mesh;};
   if(type==="shelter"){
    for(const dx of [-1.6,1.6])for(const dz of [-1.35,1.35])part(B.MeshBuilder.CreateCylinder("shelter oak support",{height:2.8,diameter:.2,tessellation:8},scene),dx,1.4,dz,buildOak);
-   const roof=part(B.MeshBuilder.CreateBox("sloped shelter thatch",{width:4,height:.18,depth:3.7},scene),0,2.85,0,buildCanvas);roof.rotation.z=-.12;
-   part(B.MeshBuilder.CreateBox("shelter crossbeam",{width:3.5,height:.18,depth:.18},scene),0,2.45,-1.35,buildOak);
+   for(const dz of [-1.35,1.35])part(B.MeshBuilder.CreateBox("shelter roof tie beam",{width:3.5,height:.18,depth:.18},scene),0,2.48,dz,buildOak);
+   // A proper pitched gable roof replaces the old flat canopy.
+   const left=part(B.MeshBuilder.CreateBox("pitched thatch roof left",{width:4.35,height:.2,depth:2.35},scene),0,3.05,-.92,buildCanvas);left.rotation.x=-.48;
+   const right=part(B.MeshBuilder.CreateBox("pitched thatch roof right",{width:4.35,height:.2,depth:2.35},scene),0,3.05,.92,buildCanvas);right.rotation.x=.48;
+   part(B.MeshBuilder.CreateBox("shelter oak roof ridge",{width:4.5,height:.2,depth:.22},scene),0,3.58,0,buildOak);
+   for(const dx of [-1.9,1.9])for(const dz of [-.85,.85]){
+    const rafter=part(B.MeshBuilder.CreateCylinder("visible roof rafter",{height:2.45,diameter:.12,tessellation:7},scene),dx,3.04,dz,buildOak);rafter.rotation.x=dz<0?-.48:.48;
+   }
+   for(const dz of [-1.98,1.98])part(B.MeshBuilder.CreateBox("thick thatch roof edge",{width:4.5,height:.22,depth:.18},scene),0,2.98,dz,buildCanvas);
   }else if(type==="workbench"){
    part(B.MeshBuilder.CreateBox("workbench oak top",{width:2.5,height:.2,depth:1.15},scene),0,1.05,0,buildOak);
    for(const dx of [-1,1])for(const dz of [-.4,.4])part(B.MeshBuilder.CreateBox("workbench sturdy leg",{width:.16,height:1,depth:.16},scene),dx,.5,dz,buildOak);
