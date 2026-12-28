@@ -250,7 +250,7 @@
    ];
    clusters.forEach((v,j)=>{const crown=B.MeshBuilder.CreateSphere("layered canopy cluster",{diameter:v[3]*s,segments:18},scene);crown.parent=root;crown.position.set(v[0]*s,v[1]*s,v[2]*s);crown.scaling.y=species===1?1.22:(j===0?.82:1.04);crown.scaling.x=species===1?.78:1;crown.material=j%3===0?leaf2:leaf;pieces.push(crown);});
    // Extra outer foliage lobes break the rounded blob silhouette into a layered, leafy crown.
-   for(let j=0;j<species===2?0:6;j++){const a=j*Math.PI/3+.22,cluster=B.MeshBuilder.CreateSphere("outer leafy crown detail",{diameter:(1.35+(j%2)*.32)*s,segments:14},scene);cluster.parent=root;cluster.position.set(Math.cos(a)*1.48*s,(4.55+(j%3)*.48)*s,Math.sin(a)*1.48*s);cluster.scaling.set(.9,1.08,.9);cluster.material=j%2?leaf:leaf2;pieces.push(cluster);}
+   for(let j=0;j<(species===2?0:6);j++){const a=j*Math.PI/3+.22,cluster=B.MeshBuilder.CreateSphere("outer leafy crown detail",{diameter:(1.35+(j%2)*.32)*s,segments:14},scene);cluster.parent=root;cluster.position.set(Math.cos(a)*1.48*s,(4.55+(j%3)*.48)*s,Math.sin(a)*1.48*s);cluster.scaling.set(.9,1.08,.9);cluster.material=j%2?leaf:leaf2;pieces.push(cluster);}
   }
   const snowCap=B.MeshBuilder.CreateSphere("seasonal tree snow cap",{diameter:4.1*s,segments:14},scene);
   snowCap.position.set(-.3*s,6.45*s,0);snowCap.scaling.y=.2;snowCap.material=seasonalSnowMat;snowCap.parent=root;snowCap.isVisible=false;treeSnowCaps.push(snowCap);
