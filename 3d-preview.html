@@ -1583,7 +1583,7 @@
 
   const target=new B.Vector3(avatar.position.x,avatar.position.y+1.12,avatar.position.z);
   // Follow the player while preserving free-look orbit (alpha/beta) and zoom (radius).
-  camera.setTarget(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*5)));
+  camera.target.copyFrom(B.Vector3.Lerp(camera.target,target,Math.min(1,dt*5)));
  });
  let angelMimic=false,undeadCursed=false;
  const mimicBtn=document.getElementById("mimicBtn"),curseBtn=document.getElementById("curseBtn");
