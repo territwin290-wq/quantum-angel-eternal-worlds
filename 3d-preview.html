@@ -1618,21 +1618,29 @@
     avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
    }
   }
-  // Re-seat the avatar on the sampled terrain every frame, including idle frames.
-  // This prevents accumulated vertical drift and keeps the feet above the ground mesh.
-  // Raycast the actual rendered meadow so the player's feet follow the
-  // triangulated terrain surface, including hills and the village approach.
-  const footRay=new B.Ray(new B.Vector3(avatar.position.x,60,avatar.position.z),new B.Vector3(0,-1,0),120);
+  // Ground the avatar against the rendered terrain at every position.
+  // Use Babylon's ground-height sampler first, then a vertical ray as a
+  // fallback. Keep analytic terrain height as a safety floor so a missed
+  // ray at a mesh edge can never drop the player below the land surface.
+  const terrainY=terrainHeight(avatar.position.x,avatar.position.z);
+  let sampledGroundY=terrainY;
+  if(typeof ground.getHeightAtCoordinates==="function"){
+   const meshGroundY=ground.getHeightAtCoordinates(avatar.position.x,avatar.position.z);
+   if(Number.isFinite(meshGroundY))sampledGroundY=Math.max(terrainY-.025,meshGroundY);
+  }
+  const footRay=new B.Ray(new B.Vector3(avatar.position.x,120,avatar.position.z),new B.Vector3(0,-1,0),240);
   const groundHit=scene.pickWithRay(footRay,m=>m===ground);
-  let sampledGroundY=groundHit&&groundHit.hit&&groundHit.pickedPoint?groundHit.pickedPoint.y:terrainHeight(avatar.position.x,avatar.position.z);
+  if(groundHit&&groundHit.hit&&groundHit.pickedPoint&&Number.isFinite(groundHit.pickedPoint.y)){
+   sampledGroundY=Math.max(sampledGroundY,groundHit.pickedPoint.y);
+  }
   // The bridge deck is a separate raised walkable surface.
-  // Convert through the bridge world matrix for broad Babylon.js compatibility.
   bridgeRoot.computeWorldMatrix(true);
   const bridgeWorldInverse=B.Matrix.Invert(bridgeRoot.getWorldMatrix());
   const bridgeLocal=B.Vector3.TransformCoordinates(new B.Vector3(avatar.position.x,0,avatar.position.z),bridgeWorldInverse);
   const onFootbridge=Math.abs(bridgeLocal.x)<6.15&&Math.abs(bridgeLocal.z)<2.4;
   if(onFootbridge)sampledGroundY=Math.max(sampledGroundY,bridgeRoot.position.y+.255);
-  avatar.position.y=sampledGroundY+.14;
+  // Keep the boot soles clear of uneven terrain and path edges.
+  avatar.position.y=sampledGroundY+.28;
   updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
   playerGaitPhase+=moving?mag*speed*dt*2.15:0;
