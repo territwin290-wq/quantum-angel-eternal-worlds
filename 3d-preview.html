@@ -437,7 +437,15 @@
    part(B.MeshBuilder.CreateBox(name+" plaster walls",{width:4.35,height:3.05,depth:3.95},scene),0,2.12,0,plaster);
    for(const side of [-1,1]){
     part(B.MeshBuilder.CreateBox(name+" oak corner post",{width:.2,height:3.12,depth:.2},scene),side*2.08,2.12,side*1.88,oak);
-    const roof=part(B.MeshBuilder.CreateBox(name+" thatched roof slope",{width:2.65,height:.2,depth:4.65},scene),side*1.18,4.0,0,straw);roof.rotation.z=side*.53;
+    const roof=part(B.MeshBuilder.CreateBox(name+" thatched roof slope",{width:2.85,height:.24,depth:4.75},scene),side*1.22,4.0,0,straw);
+    // The left and right slopes must tilt in opposite directions: both eaves lower than the ridge.
+    roof.rotation.z=-side*.53;
+   }
+   part(B.MeshBuilder.CreateBox(name+" thatch ridge cap",{width:.24,height:.28,depth:4.95},scene),0,4.72,0,straw);
+   for(const endZ of [-2.32,2.32]){
+    const peak=part(B.MeshBuilder.CreateBox(name+" gable peak post",{width:.16,height:1.15,depth:.16},scene),0,4.05,endZ,oak);
+    const braceL=part(B.MeshBuilder.CreateCylinder(name+" gable roof brace",{height:2.45,diameter:.13,tessellation:8},scene),-.95,4.02,endZ,oak);braceL.rotation.z=.48;
+    const braceR=part(B.MeshBuilder.CreateCylinder(name+" gable roof brace",{height:2.45,diameter:.13,tessellation:8},scene),.95,4.02,endZ,oak);braceR.rotation.z=-.48;
    }
    part(B.MeshBuilder.CreateBox(name+" front beam",{width:4.45,height:.2,depth:.18},scene),0,3.55,-2.02,oak);
    part(B.MeshBuilder.CreateBox(name+" oak door",{width:1.05,height:2.15,depth:.13},scene),.55,1.72,-2.04,oak);
