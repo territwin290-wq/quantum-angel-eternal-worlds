@@ -1259,6 +1259,12 @@
   };
   const mind={id,name,species,temperament,traits,lines,root,torso,neck,head,eyes,mouth,brows,limbs,prior,kind,phase:Math.random()*6.28,homeX:x,homeZ:z,goalX:x,goalZ:z,nextThought:0,nextBlink:2+Math.random()*3,speakingUntil:0,reactionUntil:0,wanderRadius:kind==="human"?5.5:2.5,routine:residentRoutines[id]||null,idleUntil:0};
   mind.growth=prior.nameGrowth||0;mind.level=prior.level||1;mind.named=!!prior.givenName;
+  if(kind==="human"){
+   const bubble=B.MeshBuilder.CreatePlane(name+" social speech bubble",{width:2.65,height:.66},scene);bubble.parent=root;bubble.position.set(0,2.35,0);bubble.billboardMode=B.Mesh.BILLBOARDMODE_ALL;bubble.isPickable=false;bubble.isVisible=false;
+   const texture=new B.DynamicTexture(name+" social speech texture",{width:512,height:128},scene,false);texture.hasAlpha=true;
+   const bubbleMat=new B.StandardMaterial(name+" social bubble material",scene);bubbleMat.diffuseTexture=texture;bubbleMat.opacityTexture=texture;bubbleMat.emissiveColor=new B.Color3(.9,.86,.72);bubbleMat.disableLighting=true;bubble.material=bubble;
+   mind.socialBubble=bubble;mind.socialTexture=texture;mind.socialBubbleUntil=0;
+  }
   livingMinds.push(mind);return mind;
  }
  const goblinMind=makeMind("goblin-scout-01","Grik","Goblin","wary but curious",["resourceful","proud","easily startled"],["Easy, tall-one. Grik has no wish to fight today.","You walk loudly. The forest hears you long before I do.","I trade useful things. But first, tell me why I should trust you."],-11,-3,"goblin");
@@ -1272,6 +1278,31 @@
   makeMind("hearthmere-rowan","Rowan","Human","watchful, honourable and protective",["village guard","brave","fair"],["I keep an eye on the road. Travellers bring stories, and sometimes trouble.","The forest is beautiful, but don't mistake quiet for safe.","If you see smoke beyond the ridge, come tell me."],76,27,"human"),
   makeMind("hearthmere-tilda","Tilda","Human","cheerful, sociable and sharp-witted",["innkeeper","storyteller","welcoming"],["There's always room at our table for a traveller with a good story.","Adventurers come through here chasing glory. Most leave chasing supper.","Stay a while. The road will still be there tomorrow."],70,39,"human")
  ];
+ // NPC-to-NPC social life: residents remember familiar faces and occasionally stop for a real conversation.
+ const npcSocialMemory=npcMemory.__relationships||(npcMemory.__relationships={});
+ let nextNpcSocialCheck=0;
+ const residentChatter={
+  "hearthmere-elowen":["Bram, the ovens are busy today. Could you spare a little flour?","Tilda says the travellers loved yesterday's honey rolls.","I saved you a warm loaf. You always forget to eat when you work."],
+  "hearthmere-bram":["The mill wheel sounds better after your repairs, Rowan.","Elowen, I can bring you fresh flour before sunrise.","Mara, do you know a good salve for aching hands?"],
+  "hearthmere-mara":["Elowen, I found a herb that might make your tea even better.","Rowan, keep an eye out for silverleaf near the old trees.","Bram, you should rest those hands before they give you trouble."],
+  "hearthmere-rowan":["Bram, the western road is holding up. Good work.","Tilda, any strangers asking too many questions lately?","Mara, I will walk the herb trail with you if the forest gets rough."],
+  "hearthmere-tilda":["Elowen, save me two of those honey rolls. The good ones.","Rowan, you look like you need a hot meal and a chair.","Bram, the travellers keep asking about your mill. You're becoming famous."]
+ };
+ function beginResidentConversation(a,b,t){
+  const pair=[a.id,b.id].sort().join("|"),record=npcSocialMemory[pair]||(npcSocialMemory[pair]={talks:0,affinity:0,lastTalk:0});
+  record.talks++;record.affinity=Math.min(10,(record.affinity||0)+.15);record.lastTalk=Date.now();
+  npcMemory[a.id]=a.prior;npcMemory[b.id]=b.prior;
+  if(record.talks%4===0){a.prior.memories=a.prior.memories||[];a.prior.memories.push({event:"Shared a conversation with "+b.name+". Their friendship is growing.",at:Date.now()});if(a.prior.memories.length>12)a.prior.memories.shift();}
+  saveNpcMemory();
+  const lines=residentChatter[a.id]||["How are things going today?","It is good to see a familiar face.","Have you heard the latest village news?"];
+  const line=lines[Math.floor(Math.random()*lines.length)];
+  a.socialUntil=t+3.8;b.socialUntil=t+3.8;a.socialPartner=b;b.socialPartner=a;
+  a.socialLine=line;b.socialLine="Indeed. It is good to have neighbours who look out for one another.";
+  a.root.rotation.y=Math.atan2(b.root.position.x-a.root.position.x,b.root.position.z-a.root.position.z);
+  b.root.rotation.y=Math.atan2(a.root.position.x-b.root.position.x,a.root.position.z-b.root.position.z);
+  if(a.socialBubble){a.socialTexture.getContext().clearRect(0,0,512,128);a.socialTexture.getContext().fillStyle="rgba(18,31,38,.92)";a.socialTexture.getContext().beginPath();a.socialTexture.getContext().roundRect(8,8,496,108,22);a.socialTexture.getContext().fill();a.socialTexture.getContext().fillStyle="#fff4d6";a.socialTexture.getContext().font="bold 25px system-ui";a.socialTexture.getContext().textAlign="center";a.socialTexture.drawText(line.length>48?line.slice(0,45)+"…":line,256,75,"bold 25px system-ui","#fff4d6","transparent",true);a.socialTexture.update();a.socialBubble.isVisible=true;}
+  a.socialBubbleUntil=t+3.8;
+ }
  function nearestMind(){let found=null,best=4.6;livingMinds.forEach(m=>{const d=B.Vector3.Distance(m.root.position,avatar.position);if(d<best){best=d;found=m;}});return found;}
  const npcNaming=document.getElementById("npcNaming"),npcNameInput=document.getElementById("npcNameInput"),npcNameButton=document.getElementById("npcNameButton");
  let namingMind=null;
@@ -1594,6 +1625,18 @@
   windTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(t*.72+i*1.7)*windStrength*.16+gust*windStrength*.075;tree.rotation.x=Math.cos(t*.54+i*1.3)*windStrength*.085;});
   windFlowers.forEach((flower,i)=>{flower.rotation.z=Math.sin(t*1.5+i*.8)*windStrength*.48+gust*windStrength*.2;flower.rotation.x=Math.cos(t*1.1+i*.63)*windStrength*.16;});
    windBushes.forEach((bush)=>{bush.root.rotation.z=Math.sin(t*.82+bush.phase)*windStrength*bush.lean+gust*windStrength*.035;bush.root.rotation.x=Math.cos(t*.68+bush.phase)*windStrength*bush.lean*.48;});
+  if(t>nextNpcSocialCheck){
+   nextNpcSocialCheck=t+2.5;
+   for(let i=0;i<hearthmereResidents.length;i++){
+    const a=hearthmereResidents[i];if(t<(a.socialUntil||0)||Math.hypot(avatar.position.x-a.root.position.x,avatar.position.z-a.root.position.z)<7)continue;
+    for(let j=i+1;j<hearthmereResidents.length;j++){
+     const b=hearthmereResidents[j];if(t<(b.socialUntil||0)||Math.hypot(avatar.position.x-b.root.position.x,avatar.position.z-b.root.position.z)<7)continue;
+     const gap=Math.hypot(a.root.position.x-b.root.position.x,a.root.position.z-b.root.position.z);
+     if(gap<4.2&&Math.random()<.42){beginResidentConversation(a,b,t);break;}
+    }
+    if(t<(a.socialUntil||0))break;
+   }
+  }
   livingMinds.forEach((m,i)=>{
    const dx=avatar.position.x-m.root.position.x,dz=avatar.position.z-m.root.position.z,dist=Math.hypot(dx,dz),playerClose=dist<5;
    if(t>m.nextThought){
@@ -1609,6 +1652,8 @@
     }
    }
    let vx=m.goalX-m.root.position.x,vz=m.goalZ-m.root.position.z,len=Math.hypot(vx,vz);
+   const chatting=t<(m.socialUntil||0)&&!playerClose;
+   if(chatting&&m.socialPartner){vx=0;vz=0;len=0;}
    if(playerClose){
     if(m.kind==="gobta"){vx=dx;vz=dz;len=Math.hypot(vx,vz);}
     else if(m.routine){vx=0;vz=0;len=0;m.root.rotation.y=Math.atan2(dx,dz);}
@@ -1621,6 +1666,8 @@
    }else if(m.routine&&!playerClose){
     m.root.rotation.y+=Math.sin(t*.7+m.phase)*dt*.12;
    }
+   if(m.socialBubble)m.socialBubble.isVisible=t<(m.socialBubbleUntil||0)&&!playerClose;
+   if(chatting&&m.socialPartner){const p=m.socialPartner;m.root.rotation.y=Math.atan2(p.root.position.x-m.root.position.x,p.root.position.z-m.root.position.z);if(m.head)m.head.rotation.y=Math.sin(t*2.4+m.phase)*.045;}
    m.root.position.y=terrainHeight(m.root.position.x,m.root.position.z);
    m.root.position.x=B.Scalar.Clamp(m.root.position.x,-210,210);m.root.position.z=B.Scalar.Clamp(m.root.position.z,-210,210);
    const blinkNow=t>m.nextBlink;const blink=blinkNow?Math.max(0,1-Math.min(1,(t-m.nextBlink)/.16)):0;if(blinkNow&&t>m.nextBlink+.18)m.nextBlink=t+2.2+Math.abs(Math.sin(t*1.31+m.phase))*3.2;m.eyes.forEach(eye=>{eye.scaling.y=1-.9*blink;});if(m.kind==="gobta"){const talking=performance.now()<m.speakingUntil,reacting=performance.now()<m.reactionUntil,near=dist<5;m.mouth.scaling.y=talking ? .3+Math.abs(Math.sin(t*19))*.95 : reacting ? .52 : .32;m.mouth.scaling.x=reacting?1.7:1.45;m.brows.forEach((b,j)=>{b.rotation.z=(j===0?-.12:.12)+(reacting?-.18:near?.08*Math.sin(t*2):0);b.position.y=.105+(reacting?.035:0);});m.head.rotation.z=reacting?Math.sin(t*3)*.045:near?Math.sin(t*1.8)*.025:Math.sin(t*.7+m.phase)*.012;}const moving=len>.2&&dist>=5||dist<5;const stride=m.kind==="wolf"?1.35:1.75;const gait=moving?Math.sin(t*stride+m.phase):Math.sin(t*.8+m.phase)*.025;if(m.kind==="goblin"||m.kind==="gobta"||m.kind==="human"){const swing=moving?.48:.025;const limbPhase=[1,-1,-1,1];m.limbs.forEach((pivot,j)=>{pivot.rotation.x=gait*swing*limbPhase[j];});m.torso.position.y=.91+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.055:Math.sin(t*.9+m.phase)*.012);m.head.position.y=1.62+(moving?Math.abs(Math.sin(t*stride*2+m.phase))*.045:Math.sin(t*.9+m.phase)*.01);m.root.rotation.z=moving?Math.sin(t*stride+m.phase)*.035:Math.sin(t*.7+m.phase)*.012;}else{m.limbs.forEach((limb,j)=>{limb.rotation.x=gait*.52*(j%2===0?1:-1);});m.torso.position.y=.53+Math.abs(gait)*.035;}});
