@@ -1601,18 +1601,19 @@
    if(moveVector.lengthSquared()>1)moveVector.normalize();
    const nextX=B.Scalar.Clamp(avatar.position.x+moveVector.x*speed*dt,-210,210);
    const nextZ=B.Scalar.Clamp(avatar.position.z+moveVector.z*speed*dt,-210,210);
-   // The river is a real water obstacle for now, not a walkable ground tile.
-   // Keep the player on the current bank until a bridge or swimming system is added.
+   // Test the actual bridge footprint in bridge-local coordinates so the
+   // walkable opening always matches the rendered deck, not a guessed river strip.
+   bridgeRoot.computeWorldMatrix(true);
+   const bridgeInverse=B.Matrix.Invert(bridgeRoot.getWorldMatrix());
+   const nextBridgeLocal=B.Vector3.TransformCoordinates(new B.Vector3(nextX,0,nextZ),bridgeInverse);
+   const onBridge=Math.abs(nextBridgeLocal.x)<6.05&&Math.abs(nextBridgeLocal.z)<2.5;
+   // The river collision follows the real 11 x 85 water surface and leaves
+   // both river ends clear. The bridge is the only walkable crossing.
    const riverDx=nextX-17,riverDz=nextZ-3,riverA=-.35;
    const riverLx=Math.cos(riverA)*riverDx-Math.sin(riverA)*riverDz;
    const riverLz=Math.sin(riverA)*riverDx+Math.cos(riverA)*riverDz;
-   // Match the actual 11 x 85 river surface closely. Do not extend the blocker
-   // beyond the water ends, where it can cover the nearby walking path.
    const insideRiver=Math.abs(riverLx)<5.55&&Math.abs(riverLz)<42.55;
-   // The meadow road meets the river at its southern tip. Keep that narrow
-   // road corridor open so the player can cross the new footbridge.
-   const pathBridgeCrossing=Math.abs(riverLz-41.5)<2.75&&Math.abs(riverLx)<6.45;
-   if(!insideRiver||pathBridgeCrossing){
+   if(!insideRiver||onBridge){
     avatar.position.x=nextX;avatar.position.z=nextZ;
     avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
    }
