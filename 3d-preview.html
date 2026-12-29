@@ -209,6 +209,18 @@
   for(let j=-2;j<=2;j++){const post=B.MeshBuilder.CreateBox("footbridge handrail post",{width:.2,height:1.15,depth:.2},scene);post.parent=bridgeRoot;post.position.set(j*2.8,.62,side*2.48);post.material=bark;shadow.addShadowCaster(post);}
  }
  for(const side of [-1,1]){
+  // Dedicated raised approach path from the bridge exit to Hearthmere village.
+  const villagePathLeft=[],villagePathRight=[];
+  const pathStartX=3+Math.cos(-.35)*6.12,pathStartZ=41.5-Math.sin(-.35)*6.12;
+  const pathControlX=37,pathControlZ=48,pathEndX=66,pathEndZ=34;
+  for(let i=0;i<=48;i++){
+   const u=i/48,v=1-u,x=v*v*pathStartX+2*v*u*pathControlX+u*u*pathEndX,z=v*v*pathStartZ+2*v*u*pathControlZ+u*u*pathEndZ;
+   const dx=2*v*(pathControlX-pathStartX)+2*u*(pathEndX-pathControlX),dz=2*v*(pathControlZ-pathStartZ)+2*u*(pathEndZ-pathControlZ),len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
+   const blend=Math.min(1,i/8),y=.255*(1-blend)+(terrainHeight(x,z)+.12)*blend;
+   villagePathLeft.push(new B.Vector3(x+px*3.1,y,z+pz*3.1));villagePathRight.push(new B.Vector3(x-px*3.1,y,z-pz*3.1));
+  }
+  const villageApproachPath=B.MeshBuilder.CreateRibbon("Hearthmere bridge to village path",{pathArray:[villagePathLeft,villagePathRight],sideOrientation:B.Mesh.DOUBLESIDE},scene);
+  villageApproachPath.material=path;villageApproachPath.receiveShadows=true;villageApproachPath.isPickable=true;shadow.addShadowCaster(villageApproachPath);
   const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:1.55,height:53,subdivisions:24},scene);
   bank.position.set(17+Math.cos(-.35)*side*7.65,0,3-Math.sin(-.35)*side*7.65);bank.rotation.y=-.35;bank.material=riverBankMat;bank.receiveShadows=true;
   const bp=bank.getVerticesData(B.VertexBuffer.PositionKind);
@@ -1629,7 +1641,7 @@
    if(Number.isFinite(meshGroundY))sampledGroundY=Math.max(terrainY-.025,meshGroundY);
   }
   const footRay=new B.Ray(new B.Vector3(avatar.position.x,120,avatar.position.z),new B.Vector3(0,-1,0),240);
-  const groundHit=scene.pickWithRay(footRay,m=>m===ground);
+  const groundHit=scene.pickWithRay(footRay,m=>m===ground||m===villageApproachPath);
   if(groundHit&&groundHit.hit&&groundHit.pickedPoint&&Number.isFinite(groundHit.pickedPoint.y)){
    sampledGroundY=Math.max(sampledGroundY,groundHit.pickedPoint.y);
   }
