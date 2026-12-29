@@ -196,16 +196,17 @@
  const riverBankMeshes=[];
  // A timber footbridge carries the meadow road over the river's southern tip.
  const bridgeRoot=new B.TransformNode("Hearthmere river footbridge",scene);
- bridgeRoot.position.set(0,.22,41);
- bridgeRoot.rotation.y=.12;
- const bridgeDeck=B.MeshBuilder.CreateBox("footbridge oak deck",{width:5.2,height:.42,depth:12.5},scene);
+ bridgeRoot.position.set(3,0,41.5);
+ // The river runs diagonally. Rotate the bridge across its channel, not along it.
+ bridgeRoot.rotation.y=-.35;
+ const bridgeDeck=B.MeshBuilder.CreateBox("footbridge oak deck",{width:12.5,height:.42,depth:5.2},scene);
  bridgeDeck.parent=bridgeRoot;bridgeDeck.position.y=0;bridgeDeck.material=bark;bridgeDeck.receiveShadows=true;shadow.addShadowCaster(bridgeDeck);
- const bridgeTop=B.MeshBuilder.CreateBox("footbridge walking planks",{width:4.9,height:.09,depth:12.25},scene);
+ const bridgeTop=B.MeshBuilder.CreateBox("footbridge walking planks",{width:12.25,height:.09,depth:4.9},scene);
  bridgeTop.parent=bridgeRoot;bridgeTop.position.y=.255;bridgeTop.material=path;bridgeTop.receiveShadows=true;
  for(const side of [-1,1]){
-  const rail=B.MeshBuilder.CreateBox("footbridge timber handrail",{width:.16,height:.9,depth:12.5},scene);
-  rail.parent=bridgeRoot;rail.position.set(side*2.48,.68,0);rail.material=bark;shadow.addShadowCaster(rail);
-  for(let j=-2;j<=2;j++){const post=B.MeshBuilder.CreateBox("footbridge handrail post",{width:.2,height:1.15,depth:.2},scene);post.parent=bridgeRoot;post.position.set(side*2.48,.62,j*2.8);post.material=bark;shadow.addShadowCaster(post);}
+  const rail=B.MeshBuilder.CreateBox("footbridge timber handrail",{width:12.5,height:.9,depth:.16},scene);
+  rail.parent=bridgeRoot;rail.position.set(0,.68,side*2.48);rail.material=bark;shadow.addShadowCaster(rail);
+  for(let j=-2;j<=2;j++){const post=B.MeshBuilder.CreateBox("footbridge handrail post",{width:.2,height:1.15,depth:.2},scene);post.parent=bridgeRoot;post.position.set(j*2.8,.62,side*2.48);post.material=bark;shadow.addShadowCaster(post);}
  }
  for(const side of [-1,1]){
   const bank=B.MeshBuilder.CreateGround("curved meadow riverbank",{width:1.55,height:53,subdivisions:24},scene);
@@ -1610,7 +1611,7 @@
    const insideRiver=Math.abs(riverLx)<5.55&&Math.abs(riverLz)<42.55;
    // The meadow road meets the river at its southern tip. Keep that narrow
    // road corridor open so the player can cross the new footbridge.
-   const pathBridgeCrossing=Math.abs(nextX+5-nextZ*.12)<3.5&&riverLz>36.5&&riverLz<48;
+   const pathBridgeCrossing=Math.abs(riverLz-41.5)<2.75&&Math.abs(riverLx)<6.45;
    if(!insideRiver||pathBridgeCrossing){
     avatar.position.x=nextX;avatar.position.z=nextZ;
     avatar.rotation.y=Math.atan2(moveVector.x,moveVector.z);
@@ -1618,11 +1619,16 @@
   }
   // Re-seat the avatar on the sampled terrain every frame, including idle frames.
   // This prevents accumulated vertical drift and keeps the feet above the ground mesh.
-  const sampledGroundY=terrainHeight(avatar.position.x,avatar.position.z);
-  // Keep the character's foot plane just above terrain to prevent small
-  // mesh/interpolation differences from clipping the feet into the ground.
-  const onFootbridge=Math.abs(avatar.position.x+5-avatar.position.z*.12)<3.5&&avatar.position.z>34&&avatar.position.z<49;
-  avatar.position.y=sampledGroundY+(onFootbridge?.22:.1);
+  // Raycast the actual rendered meadow so the player's feet follow the
+  // triangulated terrain surface, including hills and the village approach.
+  const footRay=new B.Ray(new B.Vector3(avatar.position.x,60,avatar.position.z),new B.Vector3(0,-1,0),120);
+  const groundHit=scene.pickWithRay(footRay,m=>m===ground);
+  let sampledGroundY=groundHit&&groundHit.hit&&groundHit.pickedPoint?groundHit.pickedPoint.y:terrainHeight(avatar.position.x,avatar.position.z);
+  // The bridge deck is a separate raised walkable surface.
+  const bridgeLocal=bridgeRoot.worldToLocal(new B.Vector3(avatar.position.x,0,avatar.position.z));
+  const onFootbridge=Math.abs(bridgeLocal.x)<6.15&&Math.abs(bridgeLocal.z)<2.4;
+  if(onFootbridge)sampledGroundY=Math.max(sampledGroundY,bridgeRoot.position.y+.255);
+  avatar.position.y=sampledGroundY+.14;
   updateSurvival(dt,moving,sprinting);
   // Drive the walk cycle from travel distance so footfalls stay in step with ground movement.
   playerGaitPhase+=moving?mag*speed*dt*2.15:0;
