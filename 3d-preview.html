@@ -1930,7 +1930,7 @@
    else{slime.scaling.set(1, .7, 1);slime.position.y=1.05;}
    // Ghost curse: the lower skeleton dissolves into a floating spectral wisp.
    ghostWisp.isVisible=ghostOrb.isVisible=cursedGhost;if(cursedGhost){legL.isVisible=legR.isVisible=bootL.isVisible=bootR.isVisible=false;pelvis.isVisible=false;avatar.position.y=.18;}
-   else avatar.position.y=0;
+   // Do not reset avatar height here: terrain grounding runs earlier in the frame.
    skeletonBone.diffuseColor=B.Color3.FromHexString(cursedSlime?"#83dce0":cursedDragon?"#c9b59b":cursedGhost?"#b9c9e8":cursedAngel?"#eee5d0":cursedLamia?"#c9d4a0":"#d8cba7");
    skeletonShadow.diffuseColor=B.Color3.FromHexString(cursedSlime?"#367f91":cursedDragon?"#74594d":cursedGhost?"#637aab":cursedAngel?"#a99fbd":cursedLamia?"#667c4c":"#786d59");
    if(cursedSlime||cursedDragon||cursedGhost||cursedAngel||cursedLamia){const tint=B.Color3.FromHexString(cursedSlime?"#7ff7f0":cursedDragon?"#ff8b54":cursedGhost?"#a8baff":cursedAngel?"#fff0a8":"#b9e66e");socketL.material.emissiveColor=tint;socketR.material.emissiveColor=tint;}
