@@ -1260,8 +1260,8 @@
   const mind={id,name,species,temperament,traits,lines,root,torso,neck,head,eyes,mouth,brows,limbs,prior,kind,phase:Math.random()*6.28,homeX:x,homeZ:z,goalX:x,goalZ:z,nextThought:0,nextBlink:2+Math.random()*3,speakingUntil:0,reactionUntil:0,wanderRadius:kind==="human"?5.5:2.5,routine:residentRoutines[id]||null,idleUntil:0};
   mind.growth=prior.nameGrowth||0;mind.level=prior.level||1;mind.named=!!prior.givenName;
   if(kind==="human"){
-   const bubble=B.MeshBuilder.CreatePlane(name+" social speech bubble",{width:2.65,height:.66},scene);bubble.parent=root;bubble.position.set(0,2.35,0);bubble.billboardMode=B.Mesh.BILLBOARDMODE_ALL;bubble.isPickable=false;bubble.isVisible=false;
-   const texture=new B.DynamicTexture(name+" social speech texture",{width:512,height:128},scene,false);texture.hasAlpha=true;
+   const bubble=B.MeshBuilder.CreatePlane(name+" social speech bubble",{width:4.5,height:1.22},scene);bubble.parent=root;bubble.position.set(0,2.85,0);bubble.billboardMode=B.Mesh.BILLBOARDMODE_ALL;bubble.isPickable=false;bubble.isVisible=false;
+   const texture=new B.DynamicTexture(name+" social speech texture",{width:1024,height:280},scene,false);texture.hasAlpha=true;
    const bubbleMat=new B.StandardMaterial(name+" social bubble material",scene);bubbleMat.diffuseTexture=texture;bubbleMat.opacityTexture=texture;bubbleMat.emissiveColor=new B.Color3(.9,.86,.72);bubbleMat.disableLighting=true;bubble.material=bubbleMat;
    mind.socialBubble=bubble;mind.socialTexture=texture;mind.socialBubbleUntil=0;
   }
@@ -1300,7 +1300,7 @@
   a.socialLine=line;b.socialLine="Indeed. It is good to have neighbours who look out for one another.";
   a.root.rotation.y=Math.atan2(b.root.position.x-a.root.position.x,b.root.position.z-a.root.position.z);
   b.root.rotation.y=Math.atan2(a.root.position.x-b.root.position.x,a.root.position.z-b.root.position.z);
-  if(a.socialBubble){a.socialTexture.getContext().clearRect(0,0,512,128);a.socialTexture.getContext().fillStyle="rgba(18,31,38,.92)";a.socialTexture.getContext().beginPath();a.socialTexture.getContext().roundRect(8,8,496,108,22);a.socialTexture.getContext().fill();a.socialTexture.getContext().fillStyle="#fff4d6";a.socialTexture.getContext().font="bold 25px system-ui";a.socialTexture.getContext().textAlign="center";a.socialTexture.drawText(line.length>48?line.slice(0,45)+"…":line,256,75,"bold 25px system-ui","#fff4d6","transparent",true);a.socialTexture.update();a.socialBubble.isVisible=true;}
+  if(a.socialBubble){const ctx=a.socialTexture.getContext();ctx.clearRect(0,0,1024,280);ctx.fillStyle="rgba(18,31,38,.96)";ctx.beginPath();ctx.roundRect(12,12,1000,256,34);ctx.fill();const words=line.split(" ");let rows=["",""];for(const word of words){const target=rows[0].length<34?0:1;rows[target]+=(rows[target]?" ":"")+word;}if(rows[1].length>38)rows[1]=rows[1].slice(0,35)+"…";a.socialTexture.drawText(rows[0],512,112,"bold 43px system-ui","#fff4d6","transparent",true);if(rows[1])a.socialTexture.drawText(rows[1],512,190,"bold 43px system-ui","#fff4d6","transparent",true);a.socialTexture.update();a.socialBubble.isVisible=true;}
   a.socialBubbleUntil=t+3.8;
  }
  function nearestMind(){let found=null,best=4.6;livingMinds.forEach(m=>{const d=B.Vector3.Distance(m.root.position,avatar.position);if(d<best){best=d;found=m;}});return found;}
