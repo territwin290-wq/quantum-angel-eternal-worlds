@@ -1625,7 +1625,10 @@
   const groundHit=scene.pickWithRay(footRay,m=>m===ground);
   let sampledGroundY=groundHit&&groundHit.hit&&groundHit.pickedPoint?groundHit.pickedPoint.y:terrainHeight(avatar.position.x,avatar.position.z);
   // The bridge deck is a separate raised walkable surface.
-  const bridgeLocal=bridgeRoot.worldToLocal(new B.Vector3(avatar.position.x,0,avatar.position.z));
+  // Convert through the bridge world matrix for broad Babylon.js compatibility.
+  bridgeRoot.computeWorldMatrix(true);
+  const bridgeWorldInverse=B.Matrix.Invert(bridgeRoot.getWorldMatrix());
+  const bridgeLocal=B.Vector3.TransformCoordinates(new B.Vector3(avatar.position.x,0,avatar.position.z),bridgeWorldInverse);
   const onFootbridge=Math.abs(bridgeLocal.x)<6.15&&Math.abs(bridgeLocal.z)<2.4;
   if(onFootbridge)sampledGroundY=Math.max(sampledGroundY,bridgeRoot.position.y+.255);
   avatar.position.y=sampledGroundY+.14;
