@@ -1262,7 +1262,7 @@
   if(kind==="human"){
    const bubble=B.MeshBuilder.CreatePlane(name+" social speech bubble",{width:2.65,height:.66},scene);bubble.parent=root;bubble.position.set(0,2.35,0);bubble.billboardMode=B.Mesh.BILLBOARDMODE_ALL;bubble.isPickable=false;bubble.isVisible=false;
    const texture=new B.DynamicTexture(name+" social speech texture",{width:512,height:128},scene,false);texture.hasAlpha=true;
-   const bubbleMat=new B.StandardMaterial(name+" social bubble material",scene);bubbleMat.diffuseTexture=texture;bubbleMat.opacityTexture=texture;bubbleMat.emissiveColor=new B.Color3(.9,.86,.72);bubbleMat.disableLighting=true;bubble.material=bubble;
+   const bubbleMat=new B.StandardMaterial(name+" social bubble material",scene);bubbleMat.diffuseTexture=texture;bubbleMat.opacityTexture=texture;bubbleMat.emissiveColor=new B.Color3(.9,.86,.72);bubbleMat.disableLighting=true;bubble.material=bubbleMat;
    mind.socialBubble=bubble;mind.socialTexture=texture;mind.socialBubbleUntil=0;
   }
   livingMinds.push(mind);return mind;
