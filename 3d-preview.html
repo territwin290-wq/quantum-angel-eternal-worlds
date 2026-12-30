@@ -1182,7 +1182,7 @@
  function makeMind(id,name,species,temperament,traits,lines,x,z,kind){
   const prior=npcMemory[id]||{trust:0,meetings:0,memories:[],mood:"curious",givenName:id==="gobta-comic-relief"?"Gobta":"",nameGrowth:0,level:1};
   const originalName=name;
-  if(kind==="human"){
+  if(kind!=="nameable-creature"&&kind!=="nameable-companion"){
    if(prior.nameGrowth){prior.memories=(prior.memories||[]).filter(v=>!String(v.event||"").includes("player bestowed the name"));prior.nameGrowth=0;if(prior.level===2)prior.level=1;}
    prior.givenName="";
    name=originalName;
