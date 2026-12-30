@@ -1,0 +1,31 @@
+name: Build Switch homebrew test
+
+on:
+  push:
+    branches:
+      - switch-homebrew-prototype
+    paths:
+      - "switch-homebrew/**"
+      - ".github/workflows/build-switch-homebrew.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Nintendo Switch homebrew
+        run: make -C switch-homebrew
+
+      - name: Upload NRO build
+        uses: actions/upload-artifact@v4
+        with:
+          name: eternal-worlds-switch-homebrew
+          path: |
+            switch-homebrew/*.nro
+            switch-homebrew/*.elf
+            switch-homebrew/*.nacp
+          if-no-files-found: error
