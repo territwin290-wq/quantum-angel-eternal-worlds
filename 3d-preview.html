@@ -1196,11 +1196,11 @@
   "hearthmere-tilda":{skin:"#e2b99a",hair:"#8c3e35",cloth:"#76506f",trim:"#d5b56e",eye:"#6f8a9a",style:"braid"}
  };
  const look=humanLooks[id]||{skin:"#c99b78",hair:"#59402f",cloth:"#80634a",trim:"#b58b55",eye:"#f3d27a",style:"short"};
- const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":kind==="gobta"?"#91a95d":kind==="human"?look.skin:"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes",kind==="human"?look.eye:"#f3d27a",.45);
+ const skinMat=mat(name+" hide",kind==="wolf"?"#777f88":kind==="gobta"?"#91a95d":kind==="renamon"?"#e8c45a":kind==="human"?look.skin:"#78934d",.94),darkMat=mat(name+" shadow","#29333b",.9),eyeMat=mat(name+" eyes",kind==="human"?look.eye:kind==="renamon"?"#bd4d91":"#f3d27a",.45);
   const torso=B.MeshBuilder.CreateCapsule(name+" torso",{height:kind==="wolf"?.9:1.05,radius:kind==="wolf"?.34:.32,tessellation:12},scene);
   torso.parent=root;torso.position.set(0,kind==="wolf"?.53:.91,0);torso.scaling.set(kind==="wolf"?1.05:1,.9,kind==="wolf"?1.35:1);torso.material=skinMat;
   const limbs=[];
-  if(kind==="goblin"||kind==="gobta"||kind==="human"){
+  if(kind==="goblin"||kind==="gobta"||kind==="human"||kind==="renamon"){
    // Rotate limbs from shoulder and hip pivots, not from the middle of each capsule.
    for(const side of [-1,1]){
     const shoulder=new B.TransformNode("goblin shoulder pivot",scene);shoulder.parent=root;shoulder.position.set(side*.36,1.32,.015);
@@ -1213,6 +1213,22 @@
   }
   const neck=B.MeshBuilder.CreateCylinder(name+" neck",{height:.4,diameterTop:.27,diameterBottom:.34,tessellation:12},scene);neck.parent=root;neck.position.set(0,1.42,kind==="wolf"?.35:0);neck.material=skinMat;
   const head=B.MeshBuilder.CreateSphere(name+" head",{diameter:kind==="wolf"?.55:.56,segments:20},scene);head.parent=root;head.position.set(0,kind==="wolf"?.84:1.62,kind==="wolf"?.42:0);head.material=skinMat;
+  if(kind==="renamon"){
+   root.scaling.set(.94,1.08,.94);
+   const gold=skinMat,cream=mat("Renamon pale fur","#f2dfb5",.92),sash=mat("Renamon waist sash","#8d3f78",.88),glove=mat("Renamon forearm wraps","#eee0c7",.9);
+   const chest=B.MeshBuilder.CreateSphere("Renamon cream chest fur",{diameter:.62,segments:14},scene);chest.parent=root;chest.position.set(0,1.02,.245);chest.scaling.set(.78,1.18,.32);chest.material=cream;
+   const waist=B.MeshBuilder.CreateBox("Renamon purple waist sash",{width:.76,height:.2,depth:.43},scene);waist.parent=root;waist.position.set(0,.65,0);waist.material=sash;
+   const panel=B.MeshBuilder.CreateBox("Renamon hanging sash panel",{width:.24,height:.56,depth:.08},scene);panel.parent=root;panel.position.set(0,.38,.24);panel.material=sash;
+   for(const side of [-1,1]){
+    const ear=B.MeshBuilder.CreateCylinder("Renamon long fox ear",{height:1.02,diameterTop:.035,diameterBottom:.19,tessellation:8},scene);ear.parent=head;ear.position.set(side*.2,.62,-.025);ear.rotation.z=side*-.13;ear.material=gold;
+    const inner=B.MeshBuilder.CreateCylinder("Renamon ear inner fur",{height:.72,diameterTop:.018,diameterBottom:.105,tessellation:8},scene);inner.parent=ear;inner.position.set(0,0,.012);inner.material=sash;
+    const armWrap=B.MeshBuilder.CreateCylinder("Renamon forearm wrap",{height:.38,diameterTop:.19,diameterBottom:.22,tessellation:10},scene);armWrap.parent=limbs[side===-1?0:2];armWrap.position.set(0,-.48,.015);armWrap.material=glove;
+   }
+   const hair=B.MeshBuilder.CreateSphere("Renamon swept head fur",{diameter:.61,segments:14},scene);hair.parent=head;hair.position.set(0,.17,-.045);hair.scaling.set(1.12,.56,1.05);hair.material=gold;
+   const fringe=B.MeshBuilder.CreateBox("Renamon forehead tuft",{width:.28,height:.34,depth:.17},scene);fringe.parent=head;fringe.position.set(0,.16,.245);fringe.rotation.x=-.2;fringe.material=gold;
+   const tail=B.MeshBuilder.CreateTube("Renamon long fox tail",{path:[new B.Vector3(0,.55,-.18),new B.Vector3(.05,.42,-.58),new B.Vector3(.2,.3,-.92),new B.Vector3(.38,.35,-1.18)],radius:.17,tessellation:10},scene);tail.parent=root;tail.material=gold;
+   const tip=B.MeshBuilder.CreateSphere("Renamon pale tail tip",{diameter:.3,segments:10},scene);tip.parent=root;tip.position.set(.38,.35,-1.18);tip.material=cream;
+  }
   if(kind==="gobta"){
    // Gobta's recognizable Tensura silhouette: small childlike hobgoblin, round face, bulbous nose and dark mohawk.
    root.scaling.set(.86,.86,.86);
@@ -1251,6 +1267,8 @@
   }else if(kind==="human"){
    const nose=B.MeshBuilder.CreateSphere(name+" nose",{diameter:.105,segments:10},scene);nose.parent=head;nose.position.set(0,-.075,.275);nose.material=darkMat;
    const mouthMat=mat(name+" mouth","#6d4038",.95),mouth=B.MeshBuilder.CreateSphere(name+" mouth",{diameter:.075,segments:10},scene);mouth.parent=head;mouth.position.set(0,-.19,.26);mouth.scaling.set(1.5,.28,.45);mouth.material=mouthMat;
+  }else if(kind==="renamon"){
+   const muzzle=B.MeshBuilder.CreateSphere("Renamon subtle fox muzzle",{diameter:.2,segments:12},scene);muzzle.parent=head;muzzle.position.set(0,-.1,.29);muzzle.scaling.set(1,.62,1.05);muzzle.material=mat("Renamon muzzle cream","#f2dfb5",.92);
   }else{
    const snout=B.MeshBuilder.CreateSphere("wolf muzzle",{diameter:.28,segments:10},scene);snout.parent=head;snout.position.set(0,-.1,.38);snout.scaling.z=1.4;snout.material=darkMat;
    for(const side of [-1,1]){const ear=B.MeshBuilder.CreateCylinder("wolf ear",{height:.3,diameterTop:0,diameterBottom:.18,tessellation:6},scene);ear.parent=head;ear.position.set(side*.18,.25,-.04);ear.material=skinMat;}
@@ -1272,6 +1290,7 @@
   }
   livingMinds.push(mind);return mind;
  }
+ const renamonMind=makeMind("digimon-renamon-01","Renamon","Fox Digimon","calm, disciplined and quietly protective",["martial artist","observant","independent","loyal"],["I am Renamon. Strength without discipline is merely noise.","The forest has many paths. The difficult part is choosing what kind of person walks them.","I train to protect those who cannot protect themselves. What path will you choose?","You have a curious energy about you, human. I would learn more before judging it."],-19,9,"renamon");
  const goblinMind=makeMind("goblin-scout-01","Grik","Goblin","wary but curious",["resourceful","proud","easily startled"],["Easy, tall-one. Grik has no wish to fight today.","You walk loudly. The forest hears you long before I do.","I trade useful things. But first, tell me why I should trust you."],-11,-3,"goblin");
  const wolfMind=makeMind("moonwolf-01","Ashfang","Moon Wolf","watchful and loyal",["protective","patient","territorial"],["I know your scent now, little wanderer. The wind carries your stories.","Do not mistake silence for emptiness. We wolves speak in the old tongue.","My pack remembers kindness. It remembers cruelty, too."],8,-9,"wolf");
  const gobtaMind=makeMind("gobta-comic-relief","Gobta","Goblin","cheerful, impulsive and spectacularly overconfident",["funny","loyal","clumsy","brave when it counts"],["Hey! I’m Gobta! I’m a goblin rider-in-training. Well... mostly training. The riding part is still a work in progress.","You need a guide? I can do that! I only got lost three times on the way here.","I may not look like much, but I’m getting stronger every day. Just you wait!","I heard there might be monsters nearby. I’m not scared! I’m just checking whether you’re scared first.","I have a battle plan: charge in, look cool, and improvise the rest. Pretty solid, right?","If things get dangerous, stay behind me! Unless it gets really dangerous. Then we can stay behind that rock together.","One day I’m going to be an amazing warrior. I’ll start by mastering this club. It keeps hitting the wrong things."],-7,-7,"gobta");
