@@ -1666,7 +1666,7 @@
    if(t>m.nextThought){
     m.nextThought=t+(m.routine?9+Math.random()*5:4+Math.random()*5);
     if(m.routine){
-     const dayPart=Math.floor((t%180)/60),stop=m.routine[dayPart];
+     const dayPart=worldSim.hour<12?0:worldSim.hour<18?1:2,stop=m.routine[dayPart];
      m.goalX=stop[0]+(Math.random()-.5)*1.8;m.goalZ=stop[1]+(Math.random()-.5)*1.8;
      m.idleUntil=t+1.5+Math.random()*3;
     }else{
@@ -2102,13 +2102,14 @@
 
  // Living World Foundation v0.1: persistent Hearthmere settlement simulation.
  const worldSimKey="eternalWorldsLivingWorld_v1";
+ const villageJobs=[{id:"hearthmere-elowen",name:"Elowen",job:"Baker",work:"food",rate:2},{id:"hearthmere-bram",name:"Bram",job:"Miller & carpenter",work:"wood",rate:1},{id:"hearthmere-mara",name:"Mara",job:"Herbalist",work:"prosperity",rate:1},{id:"hearthmere-rowan",name:"Rowan",job:"Village guard",work:"security",rate:1},{id:"hearthmere-tilda",name:"Tilda",job:"Innkeeper & trader",work:"trade",rate:1}];
  const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
  let worldSim=worldSimDefaults;
  try{const saved=JSON.parse(localStorage.getItem(worldSimKey)||"null");if(saved&&typeof saved==="object")worldSim={...worldSimDefaults,...saved,history:Array.isArray(saved.history)?saved.history.slice(-12):worldSimDefaults.history};}catch(e){}
  const worldPanel=document.createElement("div");
  worldPanel.id="livingWorldPanel";
  worldPanel.style.cssText="position:fixed;right:12px;bottom:118px;z-index:20;width:min(270px,calc(100vw - 24px));padding:11px 13px;border:1px solid #c9ad7566;border-radius:13px;background:#101b25eF;color:#f5ecd9;font:12px/1.45 system-ui;box-shadow:0 8px 30px #0008;backdrop-filter:blur(8px);pointer-events:auto";
- worldPanel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="letter-spacing:.08em;color:#e8d6a5">HEARTHMERE · LIVING WORLD</b><button id="worldPanelToggle" style="background:#344657;color:#fff;border:0;border-radius:6px;padding:3px 8px">Hide</button></div><div id="worldPanelBody"><div id="worldClock" style="margin:7px 0;color:#c5d2df"></div><div id="worldStocks" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div><div id="worldEvent" style="margin-top:8px;padding-top:7px;border-top:1px solid #ffffff25;color:#f1d69b"></div><div id="worldHistory" style="margin-top:5px;color:#c5d2df;font-size:11px"></div></div>';
+ worldPanel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="letter-spacing:.08em;color:#e8d6a5">HEARTHMERE · LIVING WORLD</b><button id="worldPanelToggle" style="background:#344657;color:#fff;border:0;border-radius:6px;padding:3px 8px">Hide</button></div><div id="worldPanelBody"><div id="worldClock" style="margin:7px 0;color:#c5d2df"></div><div id="worldStocks" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div><div style="margin-top:8px;color:#e8d6a5;font-weight:700">VILLAGE WORK</div><div id="worldJobs" style="margin-top:3px;color:#d5dfdf;font-size:11px"></div><div id="worldEvent" style="margin-top:8px;padding-top:7px;border-top:1px solid #ffffff25;color:#f1d69b"></div><div id="worldHistory" style="margin-top:5px;color:#c5d2df;font-size:11px"></div></div>';
  document.body.appendChild(worldPanel);
  const worldPanelBody=worldPanel.querySelector("#worldPanelBody");
  worldPanel.querySelector("#worldPanelToggle").addEventListener("click",e=>{const hidden=worldPanelBody.style.display==="none";worldPanelBody.style.display=hidden?"block":"none";e.currentTarget.textContent=hidden?"Hide":"Show";});
@@ -2116,11 +2117,22 @@
  function renderWorldSim(){
   worldPanel.querySelector("#worldClock").textContent="Day "+worldSim.day+" · "+String(worldSim.hour).padStart(2,"0")+":00 · "+worldSim.population+" residents";
   worldPanel.querySelector("#worldStocks").innerHTML=[["Food",worldSim.food],["Timber",worldSim.wood],["Stone",worldSim.stone],["Prosperity",worldSim.prosperity]].map(([k,v])=>'<div style="background:#ffffff12;border-radius:6px;padding:5px 7px">'+k+' <b style="float:right">'+Math.round(v)+'</b></div>').join("");
+  worldPanel.querySelector("#worldJobs").innerHTML=villageJobs.map(j=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+j.name+' · '+j.job+'</span><b>'+(j.work==="food"?"🥖":j.work==="wood"?"🪵":j.work==="prosperity"?"🌿":j.work==="security"?"🛡":"🪙")+'</b></div>').join("");
   worldPanel.querySelector("#worldEvent").textContent="◆ "+worldSim.lastEvent;
   worldPanel.querySelector("#worldHistory").textContent="Recent history: "+worldSim.history.slice(-2).join(" · ");
  }
  function advanceLivingWorld(){
   worldSim.hour++;
+  // Residents contribute through their professions as the settlement clock advances.
+  if(worldSim.hour>=6&&worldSim.hour<=18){
+   for(const job of villageJobs){
+    if(job.work==="food"&&worldSim.hour>=7&&worldSim.hour<=12)worldSim.food=Math.min(100,worldSim.food+job.rate);
+    if(job.work==="wood"&&worldSim.hour>=9&&worldSim.hour<=17)worldSim.wood=Math.min(100,worldSim.wood+job.rate);
+    if(job.work==="prosperity"&&worldSim.hour===10)worldSim.prosperity=Math.min(100,worldSim.prosperity+job.rate);
+    if(job.work==="security"&&worldSim.hour===18)worldSim.prosperity=Math.min(100,worldSim.prosperity+job.rate);
+    if(job.work==="trade"&&worldSim.hour===12){worldSim.food=Math.min(100,worldSim.food+1);worldSim.prosperity=Math.min(100,worldSim.prosperity+1);}
+   }
+  }
   if(worldSim.hour>=24){worldSim.hour=0;worldSim.day++;worldSim.food=Math.max(0,worldSim.food-5);worldSim.wood=Math.min(100,worldSim.wood+1);worldSim.prosperity=Math.max(0,Math.min(100,worldSim.prosperity+(worldSim.food>20?1:-2)));worldSim.lastEvent="A new day begins. Hearthmere's residents return to their routines.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
   if(worldSim.hour===7){worldSim.food=Math.min(100,worldSim.food+3);worldSim.lastEvent="The farmers bring fresh produce to the village stores.";}
   if(worldSim.hour===12){worldSim.food=Math.max(0,worldSim.food-2);worldSim.prosperity=Math.min(100,worldSim.prosperity+1);worldSim.lastEvent="The village gathers for the midday meal and market trade.";}
