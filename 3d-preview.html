@@ -2103,9 +2103,33 @@
  // Living World Foundation v0.1: persistent Hearthmere settlement simulation.
  const worldSimKey="eternalWorldsLivingWorld_v1";
  const villageJobs=[{id:"hearthmere-elowen",name:"Elowen",job:"Baker",work:"food",rate:2},{id:"hearthmere-bram",name:"Bram",job:"Miller & carpenter",work:"wood",rate:1},{id:"hearthmere-mara",name:"Mara",job:"Herbalist",work:"prosperity",rate:1},{id:"hearthmere-rowan",name:"Rowan",job:"Village guard",work:"security",rate:1},{id:"hearthmere-tilda",name:"Tilda",job:"Innkeeper & trader",work:"trade",rate:1}];
- const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,settlementTier:1,projects:[],history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
+ const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,settlementTier:1,projects:[],builtVisuals:[],history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
  let worldSim=worldSimDefaults;
  try{const saved=JSON.parse(localStorage.getItem(worldSimKey)||"null");if(saved&&typeof saved==="object")worldSim={...worldSimDefaults,...saved,history:Array.isArray(saved.history)?saved.history.slice(-12):worldSimDefaults.history};}catch(e){}
+ // Visible settlement landmarks: each milestone adds a real 3D structure to Hearthmere.
+ function buildSettlementLandmark(tier){
+  if(!worldSim.builtVisuals)worldSim.builtVisuals=[];
+  if(worldSim.builtVisuals.includes(tier))return;
+  const specs={
+   2:{name:"Hearthmere market shelter",x:84,z:40,w:5.2,d:4.2,h:2.8,roof:"#986a3b",wall:"#c4a875"},
+   3:{name:"Hearthmere village hall",x:91,z:30,w:7.2,d:6.1,h:4.1,roof:"#765037",wall:"#b7a17b"},
+   4:{name:"Hearthmere trade lodge",x:81,z:19,w:8.1,d:5.8,h:4.5,roof:"#66513e",wall:"#aeb6a7"}
+  };
+  const s=specs[tier];if(!s)return;
+  const root=new B.TransformNode(s.name,scene);root.position.set(s.x,terrainHeight(s.x,s.z),s.z);
+  const wallMat=new B.StandardMaterial(s.name+" walls",scene);wallMat.diffuseColor=B.Color3.FromHexString(s.wall);
+  const roofMat=new B.StandardMaterial(s.name+" roof",scene);roofMat.diffuseColor=B.Color3.FromHexString(s.roof);
+  const trimMat=new B.StandardMaterial(s.name+" timber",scene);trimMat.diffuseColor=B.Color3.FromHexString("#493321");
+  const wall=B.MeshBuilder.CreateBox(s.name+" body",{width:s.w,height:s.h,depth:s.d},scene);wall.parent=root;wall.position.y=s.h/2+.18;wall.material=wallMat;wall.receiveShadows=true;shadow.addShadowCaster(wall);
+  const roofL=B.MeshBuilder.CreateBox(s.name+" left roof",{width:s.w*.58,height:.28,depth:s.d+1.0},scene);roofL.parent=root;roofL.position.set(-s.w*.24,s.h+.48,0);roofL.rotation.z=-.48;roofL.material=roofMat;shadow.addShadowCaster(roofL);
+  const roofR=B.MeshBuilder.CreateBox(s.name+" right roof",{width:s.w*.58,height:.28,depth:s.d+1.0},scene);roofR.parent=root;roofR.position.set(s.w*.24,s.h+.48,0);roofR.rotation.z=.48;roofR.material=roofMat;shadow.addShadowCaster(roofR);
+  for(const side of [-1,1]){const post=B.MeshBuilder.CreateBox(s.name+" front post",{width:.18,height:s.h+.2,depth:.18},scene);post.parent=root;post.position.set(side*(s.w/2-.18),s.h/2+.2,-s.d/2+.08);post.material=trimMat;}
+  const door=B.MeshBuilder.CreateBox(s.name+" entrance",{width:1.15,height:2.15,depth:.14},scene);door.parent=root;door.position.set(0,1.25,-s.d/2-.08);door.material=trimMat;
+  const lampMat=new B.StandardMaterial(s.name+" lantern glow",scene);lampMat.emissiveColor=new B.Color3(1,.58,.19);lampMat.diffuseColor=new B.Color3(.8,.42,.12);
+  for(const side of [-1,1]){const lamp=B.MeshBuilder.CreateSphere(s.name+" lantern",{diameter:.3,segments:8},scene);lamp.parent=root;lamp.position.set(side*1.2,2.65,-s.d/2-.2);lamp.material=lampMat;}
+  solidObstacles.push({x:s.x,z:s.z,r:Math.max(s.w,s.d)*.68});
+  worldSim.builtVisuals.push(tier);
+ }
  const worldPanel=document.createElement("div");
  worldPanel.id="livingWorldPanel";
  worldPanel.style.cssText="position:fixed;right:12px;bottom:118px;z-index:20;width:min(270px,calc(100vw - 24px));padding:11px 13px;border:1px solid #c9ad7566;border-radius:13px;background:#101b25eF;color:#f5ecd9;font:12px/1.45 system-ui;box-shadow:0 8px 30px #0008;backdrop-filter:blur(8px);pointer-events:auto";
@@ -2138,7 +2162,7 @@
   if(worldSim.hour>=24){worldSim.hour=0;worldSim.day++;worldSim.food=Math.max(0,worldSim.food-5);worldSim.wood=Math.min(100,worldSim.wood+1);worldSim.prosperity=Math.max(0,Math.min(100,worldSim.prosperity+(worldSim.food>20?1:-2)));worldSim.lastEvent="A new day begins. Hearthmere's residents return to their routines.";
    if(worldSim.day%5===0&&worldSim.food>=35&&worldSim.prosperity>=30&&worldSim.population<20){worldSim.population++;worldSim.lastEvent="A new family has settled in Hearthmere. The village welcomes a new resident.";worldSim.history.push("Day "+worldSim.day+": Hearthmere welcomed a new resident.");}
    const nextTier=worldSim.prosperity>=75?4:worldSim.prosperity>=55?3:worldSim.prosperity>=35?2:1;
-   if(nextTier>worldSim.settlementTier){worldSim.settlementTier=nextTier;const names=["","Frontier Camp","Growing Hamlet","Prosperous Village","Regional Township"];const project=["","A shared hearth and supply shelter","A market square and expanded homes","A village hall and craft quarter","A regional trade road and civic works"][nextTier];worldSim.projects.push(project);worldSim.lastEvent="Hearthmere has grown into a "+names[nextTier]+"! A new development milestone has been reached.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
+   if(nextTier>worldSim.settlementTier){worldSim.settlementTier=nextTier;buildSettlementLandmark(nextTier);const names=["","Frontier Camp","Growing Hamlet","Prosperous Village","Regional Township"];const project=["","A shared hearth and supply shelter","A market square and expanded homes","A village hall and craft quarter","A regional trade road and civic works"][nextTier];worldSim.projects.push(project);worldSim.lastEvent="Hearthmere has grown into a "+names[nextTier]+"! A new development milestone has been reached.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
    worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
   if(worldSim.hour===7){worldSim.food=Math.min(100,worldSim.food+3);worldSim.lastEvent="The farmers bring fresh produce to the village stores.";}
   if(worldSim.hour===12){worldSim.food=Math.max(0,worldSim.food-2);worldSim.prosperity=Math.min(100,worldSim.prosperity+1);worldSim.lastEvent="The village gathers for the midday meal and market trade.";}
@@ -2147,6 +2171,7 @@
   if(worldSim.hour===7||worldSim.hour===12||worldSim.hour===18||worldSim.hour===21){worldSim.history.push("Day "+worldSim.day+", "+String(worldSim.hour).padStart(2,"0")+":00: "+worldSim.lastEvent);worldSim.history=worldSim.history.slice(-12);}
   saveWorldSim();renderWorldSim();
  }
+ for(let tier=2;tier<=worldSim.settlementTier;tier++)buildSettlementLandmark(tier);
  renderWorldSim();saveWorldSim();
  let livingWorldTick=0;
  const livingWorldObserver=scene.onBeforeRenderObservable.add(()=>{
