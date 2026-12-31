@@ -2099,6 +2099,43 @@
  document.getElementById("race").value=startingRace;
  updateCurseButton();applyRace(undeadCursed?"Skeleton":startingRace);
  document.getElementById("reset").addEventListener("click",()=>{camera.setTarget(new B.Vector3(avatar.position.x,avatar.position.y+1.12,avatar.position.z));camera.alpha=-Math.PI/2.25;camera.beta=1.12;camera.radius=34;camera.lowerBetaLimit=.28;camera.upperBetaLimit=1.48;});
+
+ // Living World Foundation v0.1: persistent Hearthmere settlement simulation.
+ const worldSimKey="eternalWorldsLivingWorld_v1";
+ const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
+ let worldSim=worldSimDefaults;
+ try{const saved=JSON.parse(localStorage.getItem(worldSimKey)||"null");if(saved&&typeof saved==="object")worldSim={...worldSimDefaults,...saved,history:Array.isArray(saved.history)?saved.history.slice(-12):worldSimDefaults.history};}catch(e){}
+ const worldPanel=document.createElement("div");
+ worldPanel.id="livingWorldPanel";
+ worldPanel.style.cssText="position:fixed;right:12px;bottom:118px;z-index:20;width:min(270px,calc(100vw - 24px));padding:11px 13px;border:1px solid #c9ad7566;border-radius:13px;background:#101b25eF;color:#f5ecd9;font:12px/1.45 system-ui;box-shadow:0 8px 30px #0008;backdrop-filter:blur(8px);pointer-events:auto";
+ worldPanel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="letter-spacing:.08em;color:#e8d6a5">HEARTHMERE · LIVING WORLD</b><button id="worldPanelToggle" style="background:#344657;color:#fff;border:0;border-radius:6px;padding:3px 8px">Hide</button></div><div id="worldPanelBody"><div id="worldClock" style="margin:7px 0;color:#c5d2df"></div><div id="worldStocks" style="display:grid;grid-template-columns:1fr 1fr;gap:4px"></div><div id="worldEvent" style="margin-top:8px;padding-top:7px;border-top:1px solid #ffffff25;color:#f1d69b"></div><div id="worldHistory" style="margin-top:5px;color:#c5d2df;font-size:11px"></div></div>';
+ document.body.appendChild(worldPanel);
+ const worldPanelBody=worldPanel.querySelector("#worldPanelBody");
+ worldPanel.querySelector("#worldPanelToggle").addEventListener("click",e=>{const hidden=worldPanelBody.style.display==="none";worldPanelBody.style.display=hidden?"block":"none";e.currentTarget.textContent=hidden?"Hide":"Show";});
+ function saveWorldSim(){try{localStorage.setItem(worldSimKey,JSON.stringify(worldSim));}catch(e){}}
+ function renderWorldSim(){
+  worldPanel.querySelector("#worldClock").textContent="Day "+worldSim.day+" · "+String(worldSim.hour).padStart(2,"0")+":00 · "+worldSim.population+" residents";
+  worldPanel.querySelector("#worldStocks").innerHTML=[["Food",worldSim.food],["Timber",worldSim.wood],["Stone",worldSim.stone],["Prosperity",worldSim.prosperity]].map(([k,v])=>'<div style="background:#ffffff12;border-radius:6px;padding:5px 7px">'+k+' <b style="float:right">'+Math.round(v)+'</b></div>').join("");
+  worldPanel.querySelector("#worldEvent").textContent="◆ "+worldSim.lastEvent;
+  worldPanel.querySelector("#worldHistory").textContent="Recent history: "+worldSim.history.slice(-2).join(" · ");
+ }
+ function advanceLivingWorld(){
+  worldSim.hour++;
+  if(worldSim.hour>=24){worldSim.hour=0;worldSim.day++;worldSim.food=Math.max(0,worldSim.food-5);worldSim.wood=Math.min(100,worldSim.wood+1);worldSim.prosperity=Math.max(0,Math.min(100,worldSim.prosperity+(worldSim.food>20?1:-2)));worldSim.lastEvent="A new day begins. Hearthmere's residents return to their routines.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
+  if(worldSim.hour===7){worldSim.food=Math.min(100,worldSim.food+3);worldSim.lastEvent="The farmers bring fresh produce to the village stores.";}
+  if(worldSim.hour===12){worldSim.food=Math.max(0,worldSim.food-2);worldSim.prosperity=Math.min(100,worldSim.prosperity+1);worldSim.lastEvent="The village gathers for the midday meal and market trade.";}
+  if(worldSim.hour===18){worldSim.wood=Math.max(0,worldSim.wood-1);worldSim.lastEvent="Craftsfolk finish the day's repairs and prepare for evening.";}
+  if(worldSim.hour===21){worldSim.lastEvent="Lanterns glow across Hearthmere as the village settles for the night.";}
+  if(worldSim.hour===7||worldSim.hour===12||worldSim.hour===18||worldSim.hour===21){worldSim.history.push("Day "+worldSim.day+", "+String(worldSim.hour).padStart(2,"0")+":00: "+worldSim.lastEvent);worldSim.history=worldSim.history.slice(-12);}
+  saveWorldSim();renderWorldSim();
+ }
+ renderWorldSim();saveWorldSim();
+ let livingWorldTick=0;
+ const livingWorldObserver=scene.onBeforeRenderObservable.add(()=>{
+  livingWorldTick+=engine.getDeltaTime()/1000;
+  if(livingWorldTick>=45){livingWorldTick=0;advanceLivingWorld();}
+ });
+
  engine.runRenderLoop(()=>{try{scene.render();}catch(error){engine.stopRenderLoop();showError(error?.message||error);}});
  window.addEventListener("resize",()=>engine.resize());
  setQuality("auto");quality.textContent="3D ONLINE · "+activeQuality.toUpperCase()+" QUALITY";
