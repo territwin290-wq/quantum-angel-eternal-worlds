@@ -2103,7 +2103,7 @@
  // Living World Foundation v0.1: persistent Hearthmere settlement simulation.
  const worldSimKey="eternalWorldsLivingWorld_v1";
  const villageJobs=[{id:"hearthmere-elowen",name:"Elowen",job:"Baker",work:"food",rate:2},{id:"hearthmere-bram",name:"Bram",job:"Miller & carpenter",work:"wood",rate:1},{id:"hearthmere-mara",name:"Mara",job:"Herbalist",work:"prosperity",rate:1},{id:"hearthmere-rowan",name:"Rowan",job:"Village guard",work:"security",rate:1},{id:"hearthmere-tilda",name:"Tilda",job:"Innkeeper & trader",work:"trade",rate:1}];
- const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,settlementTier:1,projects:[],builtVisuals:[],family:{couples:{},children:[],animalBirths:0,lastCheckDay:0},history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
+ const worldSimDefaults={day:1,hour:8,food:86,wood:54,stone:32,prosperity:22,population:5,settlementTier:1,projects:[],builtVisuals:[],family:{couples:{},children:[],animalBirths:0,animalYoung:[],lastCheckDay:0},history:["Hearthmere's first living-world ledger was opened."],lastEvent:"A calm morning in Hearthmere."};
  let worldSim=worldSimDefaults;
  try{const saved=JSON.parse(localStorage.getItem(worldSimKey)||"null");if(saved&&typeof saved==="object")worldSim={...worldSimDefaults,...saved,history:Array.isArray(saved.history)?saved.history.slice(-12):worldSimDefaults.history};}catch(e){}
  // Visible settlement landmarks: each milestone adds a real 3D structure to Hearthmere.
@@ -2149,7 +2149,13 @@
  }
  // Family life: villagers build relationships through shared conversations; wildlife pairs and raises young.
  function advanceFamilyLife(){
-  const family=worldSim.family||(worldSim.family={couples:{},children:[],animalBirths:0,lastCheckDay:0});
+  const family=worldSim.family||(worldSim.family={couples:{},children:[],animalBirths:0,animalYoung:[],lastCheckDay:0});
+  if(!family.couples)family.couples={};if(!family.children)family.children=[];if(!family.animalYoung)family.animalYoung=[];
+  if(!family.restored){
+   family.children.forEach(entry=>{if(livingMinds.some(m=>m.id===entry.id))return;const parents=entry.parents.map(id=>hearthmereResidents.find(m=>m.id===id)).filter(Boolean);const x=parents.length?parents.reduce((n,m)=>n+m.root.position.x,0)/parents.length:68,z=parents.length?parents.reduce((n,m)=>n+m.root.position.z,0)/parents.length:32;const child=makeMind(entry.id,entry.name,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],x+1,z+1,"human");child.root.scaling.set(.58,.58,.58);child.isChild=true;});
+   family.animalYoung.forEach(entry=>{if(entry.kind==="rabbit"){createRabbit(entry.x,entry.z,entry.phase);rabbits[rabbits.length-1].root.scaling.setAll(.39);rabbits[rabbits.length-1].isYoung=true;}else{createGrazer(entry.x,entry.z,entry.phase);wildlife[wildlife.length-1].root.scaling.setAll(.58);wildlife[wildlife.length-1].isYoung=true;}});
+   family.restored=true;
+  }
   if(family.lastCheckDay===worldSim.day)return;
   family.lastCheckDay=worldSim.day;
   const eligible=Object.entries(npcSocialMemory||{}).filter(([key,r])=>key.startsWith("hearthmere-")&&r.talks>=5&&r.affinity>=.7).sort((a,b)=>(b[1].affinity||0)-(a[1].affinity||0));
@@ -2170,7 +2176,7 @@
   function addWildYoung(kind,x,z,phase){
    if(kind==="rabbit"){createRabbit(x,z,phase);const baby=rabbits[rabbits.length-1];baby.root.scaling.setAll(.39);baby.isYoung=true;}
    else{createGrazer(x,z,phase);const baby=wildlife[wildlife.length-1];baby.root.scaling.setAll(.58);baby.isYoung=true;}
-   family.animalBirths=(family.animalBirths||0)+1;
+   family.animalBirths=(family.animalBirths||0)+1;family.animalYoung.push({kind,x,z,phase});
   }
   [["rabbit",rabbits,6],["deer",wildlife,9]].forEach(([kind,group,cooldown])=>{
    const last=family[kind+"LastBirthDay"]||0;if(group.length<2||worldSim.day-last<cooldown)return;
