@@ -166,7 +166,7 @@
  // Clearly visible meadow clumps. Reuse instanced blade meshes to keep draw calls low.
  const grassBladeMats=["#47783e","#659447","#83a653"].map((c,i)=>{const m=new B.StandardMaterial("meadow blade "+i,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=new B.Color3(.02,.03,.015);return m;});
  const grassBladeSources=grassBladeMats.map((material,i)=>{const mesh=B.MeshBuilder.CreatePlane("grass blade source "+i,{width:.34+i*.055,height:1.05+i*.16,sideOrientation:B.Mesh.DOUBLESIDE},scene);mesh.material=material;mesh.position.y=-1000;return mesh;});
- const grassClumpCount=isMobile?270:520;
+ const grassClumpCount=isMobile?390:680;
  for(let i=0;i<grassClumpCount;i++){
   const angle=i*2.39996,radius=5+Math.sqrt(i/210)*76;
   const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
@@ -180,7 +180,7 @@
   }
  }
  const rockMats=["#68736d","#81877d","#555f5d"].map((c,i)=>{const m=new B.PBRMaterial("weathered fieldstone "+i,scene);m.albedoColor=B.Color3.FromHexString(c);m.roughness=.96;return m;});
- for(let i=0;i<100;i++){
+ for(let i=0;i<130;i++){
   const angle=i*2.1,radius=8+Math.sqrt(i/100)*76,x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
   if(Math.abs(x+5)<5||Math.abs(x-17)<8||(x>-34&&x<-20&&z>3&&z<17))continue;
   const y=terrainHeight(x,z);
@@ -1404,7 +1404,7 @@
  // Scalable rendering profiles: preserve visual effects while respecting mobile GPUs.
  function setQuality(mode){
   activeQuality=mode==="auto"?(isMobile?"mobile":"high"):mode;
-  const profiles={mobile:{scale:isMobile?1.35:1.1,bloom:true,fxaa:true,glow:.20,vignette:true,sharpen:false},high:{scale:isMobile?1.05:.95,bloom:true,fxaa:true,glow:.32,vignette:true,sharpen:true},ultra:{scale:isMobile?1:.85,bloom:true,fxaa:true,glow:.42,vignette:true,sharpen:true}};
+  const profiles={mobile:{scale:isMobile?1.18:1.05,bloom:true,fxaa:true,glow:.24,vignette:true,sharpen:true},high:{scale:isMobile?1:.9,bloom:true,fxaa:true,glow:.34,vignette:true,sharpen:true},ultra:{scale:isMobile?.92:.78,bloom:true,fxaa:true,glow:.44,vignette:true,sharpen:true}};
   const p=profiles[activeQuality]||profiles.high;
   engine.setHardwareScalingLevel(p.scale);
   pipeline.fxaaEnabled=p.fxaa;
@@ -2147,19 +2147,29 @@
   const tierNames=["","Frontier Camp","Growing Hamlet","Prosperous Village","Regional Township"];
   worldPanel.querySelector("#worldGrowth").innerHTML='<b style="color:#e8d6a5">'+(tierNames[worldSim.settlementTier]||"Hearthmere")+'</b><div style="margin-top:3px">Development '+worldSim.prosperity+'/100 · '+worldSim.population+' residents</div><div style="font-size:11px;color:#c5d2df;margin-top:3px">'+(worldSim.projects.length?worldSim.projects.join(" · "):"Next milestone: "+(worldSim.settlementTier===1?35:worldSim.settlementTier===2?55:worldSim.settlementTier===3?75:100)+" prosperity")+'</div>';
   const familyCouples=Object.entries(worldSim.family.couples||{}).map(([key,c])=>{const a=hearthmereResidents.find(m=>m.id===c.people[0]),b=hearthmereResidents.find(m=>m.id===c.people[1]);return (a?a.name:"Villager")+" + "+(b?b.name:"Villager")+" · "+c.stage;});
-  const familyChildren=(worldSim.family.children||[]).map(c=>c.name).join(", ");
-  worldPanel.querySelector("#worldFamilies").innerHTML="<b style=\"color:#e8d6a5\">FAMILIES & WILDLIFE</b><div style=\"margin-top:3px\">"+Object.values(worldSim.family.couples||{}).filter(c=>c.stage==="married").length+" married · "+(worldSim.family.children||[]).length+" children · "+(worldSim.family.animalBirths||0)+" wild births</div>"+(familyCouples.length?"<div style=\"margin-top:5px\">"+familyCouples.join("<br>")+"</div>":"")+"<div style=\"font-size:11px;color:#c5d2df;margin-top:3px\">"+(familyChildren?"Village children: "+familyChildren+" · ":"")+"Young wildlife stays close to its family.</div>";worldPanel.querySelector("#worldEvent").textContent="◆ "+worldSim.lastEvent;
+  const familyChildren=(worldSim.family.children||[]).map(c=>c.name+" ("+(c.ageStage||"child")+", "+(c.learnedSkill||"learning")+")").join(", ");
+  worldPanel.querySelector("#worldFamilies").innerHTML="<b style=\"color:#e8d6a5\">FAMILIES & WILDLIFE</b><div style=\"margin-top:3px\">"+Object.values(worldSim.family.couples||{}).filter(c=>c.stage==="married").length+" married · "+(worldSim.family.children||[]).length+" children · "+(worldSim.family.animalBirths||0)+" wild births</div>"+(familyCouples.length?"<div style=\"margin-top:5px\">"+familyCouples.join("<br>")+"</div>":"")+"<div style=\"font-size:11px;color:#c5d2df;margin-top:3px\">"+(familyChildren?"Next generation: "+familyChildren+" · ":"")+"Young wildlife stays close to its family.</div>";worldPanel.querySelector("#worldEvent").textContent="◆ "+worldSim.lastEvent;
   worldPanel.querySelector("#worldHistory").textContent="Recent history: "+worldSim.history.slice(-2).join(" · ");
  }
  // Family life: villagers build relationships through shared conversations; wildlife pairs and raises young.
  function advanceFamilyLife(){
   const family=worldSim.family||(worldSim.family={couples:{},children:[],animalBirths:0,animalYoung:[],lastCheckDay:0});
   if(!family.couples)family.couples={};if(!family.children)family.children=[];if(!family.animalYoung)family.animalYoung=[];
+  function updateChildGrowth(entry){
+   const age=Math.max(0,worldSim.day-(entry.day||worldSim.day));entry.ageDays=age;
+   const stage=age>=24?"adult":age>=12?"teen":"child";entry.ageStage=stage;
+   const parentTraits=(entry.parents||[]).map(id=>hearthmereResidents.find(m=>m.id===id)).filter(Boolean).flatMap(m=>m.traits||[]);
+   const skill=parentTraits.includes("baker")?"Baking":parentTraits.includes("craftsman")?"Crafting":parentTraits.includes("herbalist")?"Herbalism":parentTraits.includes("guard")?"Swordplay":parentTraits.includes("trader")?"Trading":"Village skills";
+   entry.learnedSkill=entry.learnedSkill||skill;
+   const mind=livingMinds.find(m=>m.id===entry.id);
+   if(mind){const size=stage==="adult"?.92:stage==="teen"?.76:.58;mind.root.scaling.set(size,size,size);mind.isChild=stage!=="adult";mind.ageStage=stage;mind.learnedSkill=entry.learnedSkill;}
+  }
   if(!family.restored){
-   family.children.forEach(entry=>{if(livingMinds.some(m=>m.id===entry.id))return;const parents=entry.parents.map(id=>hearthmereResidents.find(m=>m.id===id)).filter(Boolean);const x=parents.length?parents.reduce((n,m)=>n+m.root.position.x,0)/parents.length:68,z=parents.length?parents.reduce((n,m)=>n+m.root.position.z,0)/parents.length:32;const child=makeMind(entry.id,entry.name,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],x+1,z+1,"human");child.root.scaling.set(.58,.58,.58);child.isChild=true;});
+   family.children.forEach(entry=>{if(livingMinds.some(m=>m.id===entry.id))return;const parents=entry.parents.map(id=>hearthmereResidents.find(m=>m.id===id)).filter(Boolean);const x=parents.length?parents.reduce((n,m)=>n+m.root.position.x,0)/parents.length:68,z=parents.length?parents.reduce((n,m)=>n+m.root.position.z,0)/parents.length:32;makeMind(entry.id,entry.name,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],x+1,z+1,"human");});
    family.animalYoung.forEach(entry=>{if(entry.kind==="rabbit"){createRabbit(entry.x,entry.z,entry.phase);const young=rabbits[rabbits.length-1];young.root.scaling.setAll(.39);young.isYoung=true;young.parentRabbit=rabbits[entry.parentIndex]||rabbits[0];}else{createGrazer(entry.x,entry.z,entry.phase);const young=wildlife[wildlife.length-1];young.root.scaling.setAll(.58);young.isYoung=true;young.parentAnimal=wildlife[entry.parentIndex]||wildlife[0];}});
    family.restored=true;
   }
+  family.children.forEach(updateChildGrowth);
   if(family.lastCheckDay===worldSim.day)return;
   family.lastCheckDay=worldSim.day;
   const eligible=Object.entries(npcSocialMemory||{}).filter(([key,r])=>key.startsWith("hearthmere-")&&r.talks>=5&&r.affinity>=.7).sort((a,b)=>(b[1].affinity||0)-(a[1].affinity||0));
@@ -2175,7 +2185,7 @@
    if(activeCouple.stage==="married"&&activeCouple.childDue&&worldSim.day>=activeCouple.childDue&&!activeCouple.childBorn){
     const names=["Alden","Lina","Robin","Mira","Tomas","Elsie","Rowan Jr."],childName=names[(family.children.length+worldSim.day)%names.length],id="hearthmere-child-"+worldSim.day+"-"+family.children.length;
     const child=makeMind(id,childName,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],(a.root.position.x+b.root.position.x)/2+1,(a.root.position.z+b.root.position.z)/2+1,"human");
-    child.root.scaling.set(.58,.58,.58);child.isChild=true;family.children.push({id,name:childName,parents:ids,day:worldSim.day});activeCouple.childBorn=true;worldSim.population++;worldSim.lastEvent=a.name+" and "+b.name+" welcomed "+childName+" into their family!";worldSim.history.push("Day "+worldSim.day+": "+childName+" was born to "+a.name+" and "+b.name+".");
+    child.root.scaling.set(.58,.58,.58);child.isChild=true;family.children.push({id,name:childName,parents:ids,day:worldSim.day,ageDays:0,ageStage:"child"});updateChildGrowth(family.children[family.children.length-1]);activeCouple.childBorn=true;worldSim.population++;worldSim.lastEvent=a.name+" and "+b.name+" welcomed "+childName+" into their family!";worldSim.history.push("Day "+worldSim.day+": "+childName+" was born to "+a.name+" and "+b.name+".");
    }
   }
   function addWildYoung(kind,x,z,phase,parents){
