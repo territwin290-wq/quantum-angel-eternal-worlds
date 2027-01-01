@@ -688,8 +688,9 @@
    let fleeing=distance<8;
    if(fleeing){const inv=1/Math.max(.01,distance);vx=dx*inv;vz=dz*inv;}
    else{
-    const hx=animal.homeX-animal.root.position.x,hz=animal.homeZ-animal.root.position.z;
-    vx+=B.Scalar.Clamp(hx*.12,-.45,.45);vz+=B.Scalar.Clamp(hz*.12,-.45,.45);
+    const homeX=animal.isYoung&&animal.parentAnimal?animal.parentAnimal.root.position.x:animal.homeX,homeZ=animal.isYoung&&animal.parentAnimal?animal.parentAnimal.root.position.z:animal.homeZ;
+    const hx=homeX-animal.root.position.x,hz=homeZ-animal.root.position.z;
+    vx+=B.Scalar.Clamp(hx*(animal.isYoung?.28:.12),-.65,.65);vz+=B.Scalar.Clamp(hz*(animal.isYoung?.28:.12),-.65,.65);
    }
    const len=Math.hypot(vx,vz)||1;vx/=len;vz/=len;
    const coldSeason=document.getElementById("seasonMode").value==="winter";
@@ -795,8 +796,9 @@
      if(nearest&&nearestD>.7){targetX=nearest.x/nearestD;targetZ=nearest.z/nearestD;}
      else{targetX=-dx/Math.max(1,distance);targetZ=-dz/Math.max(1,distance);}
     }else{
-     targetX=Math.sin(t*.12+rabbit.phase)*.45+(rabbit.homeX-rabbit.root.position.x)*.1;
-     targetZ=Math.cos(t*.12+rabbit.phase)*.45+(rabbit.homeZ-rabbit.root.position.z)*.1;
+     const homeX=rabbit.isYoung&&rabbit.parentRabbit?rabbit.parentRabbit.root.position.x:rabbit.homeX,homeZ=rabbit.isYoung&&rabbit.parentRabbit?rabbit.parentRabbit.root.position.z:rabbit.homeZ;
+     targetX=Math.sin(t*.12+rabbit.phase)*.45+(homeX-rabbit.root.position.x)*(rabbit.isYoung?.28:.1);
+     targetZ=Math.cos(t*.12+rabbit.phase)*.45+(homeZ-rabbit.root.position.z)*(rabbit.isYoung?.28:.1);
      if(rabbit.temperament==="curious"&&distance>7&&distance<14){targetX+=dx/Math.max(1,distance)*.22;targetZ+=dz/Math.max(1,distance)*.22;}
      if(rabbit.temperament==="social"){
       rabbits.forEach(other=>{if(other===rabbit)return;const ox=other.root.position.x-rabbit.root.position.x,oz=other.root.position.z-rabbit.root.position.z,d=Math.hypot(ox,oz);if(d>2.5&&d<9){targetX+=ox/d*.12;targetZ+=oz/d*.12;}});
@@ -2153,7 +2155,7 @@
   if(!family.couples)family.couples={};if(!family.children)family.children=[];if(!family.animalYoung)family.animalYoung=[];
   if(!family.restored){
    family.children.forEach(entry=>{if(livingMinds.some(m=>m.id===entry.id))return;const parents=entry.parents.map(id=>hearthmereResidents.find(m=>m.id===id)).filter(Boolean);const x=parents.length?parents.reduce((n,m)=>n+m.root.position.x,0)/parents.length:68,z=parents.length?parents.reduce((n,m)=>n+m.root.position.z,0)/parents.length:32;const child=makeMind(entry.id,entry.name,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],x+1,z+1,"human");child.root.scaling.set(.58,.58,.58);child.isChild=true;});
-   family.animalYoung.forEach(entry=>{if(entry.kind==="rabbit"){createRabbit(entry.x,entry.z,entry.phase);rabbits[rabbits.length-1].root.scaling.setAll(.39);rabbits[rabbits.length-1].isYoung=true;}else{createGrazer(entry.x,entry.z,entry.phase);wildlife[wildlife.length-1].root.scaling.setAll(.58);wildlife[wildlife.length-1].isYoung=true;}});
+   family.animalYoung.forEach(entry=>{if(entry.kind==="rabbit"){createRabbit(entry.x,entry.z,entry.phase);const young=rabbits[rabbits.length-1];young.root.scaling.setAll(.39);young.isYoung=true;young.parentRabbit=rabbits[entry.parentIndex]||rabbits[0];}else{createGrazer(entry.x,entry.z,entry.phase);const young=wildlife[wildlife.length-1];young.root.scaling.setAll(.58);young.isYoung=true;young.parentAnimal=wildlife[entry.parentIndex]||wildlife[0];}});
    family.restored=true;
   }
   if(family.lastCheckDay===worldSim.day)return;
@@ -2174,16 +2176,17 @@
     child.root.scaling.set(.58,.58,.58);child.isChild=true;family.children.push({id,name:childName,parents:ids,day:worldSim.day});activeCouple.childBorn=true;worldSim.population++;worldSim.lastEvent=a.name+" and "+b.name+" welcomed "+childName+" into their family!";worldSim.history.push("Day "+worldSim.day+": "+childName+" was born to "+a.name+" and "+b.name+".");
    }
   }
-  function addWildYoung(kind,x,z,phase){
-   if(kind==="rabbit"){createRabbit(x,z,phase);const baby=rabbits[rabbits.length-1];baby.root.scaling.setAll(.39);baby.isYoung=true;}
-   else{createGrazer(x,z,phase);const baby=wildlife[wildlife.length-1];baby.root.scaling.setAll(.58);baby.isYoung=true;}
-   family.animalBirths=(family.animalBirths||0)+1;family.animalYoung.push({kind,x,z,phase});
+  function addWildYoung(kind,x,z,phase,parents){
+   let parentIndex=0;
+   if(kind==="rabbit"){parentIndex=rabbits.indexOf(parents[0]);createRabbit(x,z,phase);const baby=rabbits[rabbits.length-1];baby.root.scaling.setAll(.39);baby.isYoung=true;baby.parentRabbit=parents[0];}
+   else{parentIndex=wildlife.indexOf(parents[0]);createGrazer(x,z,phase);const baby=wildlife[wildlife.length-1];baby.root.scaling.setAll(.58);baby.isYoung=true;baby.parentAnimal=parents[0];}
+   family.animalBirths=(family.animalBirths||0)+1;family.animalYoung.push({kind,x,z,phase,parentIndex});
   }
   [["rabbit",rabbits,6],["deer",wildlife,9]].forEach(([kind,group,cooldown])=>{
    const last=family[kind+"LastBirthDay"]||0;if(group.length<2||worldSim.day-last<cooldown)return;
    let best=null,bestD=Infinity;
    for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){if(group[i].isYoung||group[j].isYoung)continue;const d=Math.hypot(group[i].root.position.x-group[j].root.position.x,group[i].root.position.z-group[j].root.position.z);if(d<bestD){bestD=d;best=[group[i],group[j]];}}
-   if(best&&bestD<65&&Math.random()<.55){const x=(best[0].root.position.x+best[1].root.position.x)/2+(Math.random()-.5)*3,z=(best[0].root.position.z+best[1].root.position.z)/2+(Math.random()-.5)*3;addWildYoung(kind,x,z,worldSim.day*.37);family[kind+"LastBirthDay"]=worldSim.day;worldSim.lastEvent=kind==="rabbit"?"A new rabbit kit appeared in the meadow, close to its family.":"A young fawn joined the woodland herd.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
+   if(best&&bestD<65&&Math.random()<.55){const x=(best[0].root.position.x+best[1].root.position.x)/2+(Math.random()-.5)*3,z=(best[0].root.position.z+best[1].root.position.z)/2+(Math.random()-.5)*3;addWildYoung(kind,x,z,worldSim.day*.37,best);family[kind+"LastBirthDay"]=worldSim.day;worldSim.lastEvent=kind==="rabbit"?"A new rabbit kit appeared in the meadow, close to its family.":"A young fawn joined the woodland herd.";worldSim.history.push("Day "+worldSim.day+": "+worldSim.lastEvent);}
   });
  }
  function advanceLivingWorld(){
