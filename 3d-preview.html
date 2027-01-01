@@ -2162,15 +2162,16 @@
   for(const [key] of eligible){
    const ids=key.split("|");if(ids.length!==2)continue;
    const a=hearthmereResidents.find(m=>m.id===ids[0]),b=hearthmereResidents.find(m=>m.id===ids[1]);if(!a||!b)continue;
-   if(Object.values(family.couples).some(c=>c.people&&c.people.some(id=>ids.includes(id))))continue;
-   const couple=family.couples[key]||(family.couples[key]={people:ids,stage:"courting",sinceDay:worldSim.day,childDue:0});
-   if(couple.stage==="courting"&&worldSim.day-couple.sinceDay>=4){couple.stage="partners";worldSim.lastEvent=a.name+" and "+b.name+" have grown close. Their friendship has blossomed into love.";worldSim.history.push("Day "+worldSim.day+": "+a.name+" and "+b.name+" became partners.");}
-   else if(couple.stage==="partners"&&worldSim.day-couple.sinceDay>=10){couple.stage="married";couple.sinceDay=worldSim.day;worldSim.lastEvent=a.name+" and "+b.name+" celebrated a small Hearthmere wedding.";worldSim.history.push("Day "+worldSim.day+": "+a.name+" and "+b.name+" were married.");}
-   else if(couple.stage==="married"&&!couple.childDue)couple.childDue=worldSim.day+8;
-   if(couple.stage==="married"&&couple.childDue&&worldSim.day>=couple.childDue&&!couple.childBorn){
+   const couple=family.couples[key];
+   if(!couple&&Object.values(family.couples).some(c=>c.people&&c.people.some(id=>ids.includes(id))))continue;
+   const activeCouple=couple||(family.couples[key]={people:ids,stage:"courting",sinceDay:worldSim.day,childDue:0});
+   if(activeCouple.stage==="courting"&&worldSim.day-activeCouple.sinceDay>=4){activeCouple.stage="partners";activeCouple.sinceDay=worldSim.day;worldSim.lastEvent=a.name+" and "+b.name+" have grown close. Their friendship has blossomed into love.";worldSim.history.push("Day "+worldSim.day+": "+a.name+" and "+b.name+" became partners.");}
+   else if(activeCouple.stage==="partners"&&worldSim.day-activeCouple.sinceDay>=10){activeCouple.stage="married";activeCouple.sinceDay=worldSim.day;worldSim.lastEvent=a.name+" and "+b.name+" celebrated a small Hearthmere wedding.";worldSim.history.push("Day "+worldSim.day+": "+a.name+" and "+b.name+" were married.");}
+   else if(activeCouple.stage==="married"&&!activeCouple.childDue)activeCouple.childDue=worldSim.day+8;
+   if(activeCouple.stage==="married"&&activeCouple.childDue&&worldSim.day>=activeCouple.childDue&&!activeCouple.childBorn){
     const names=["Alden","Lina","Robin","Mira","Tomas","Elsie","Rowan Jr."],childName=names[(family.children.length+worldSim.day)%names.length],id="hearthmere-child-"+worldSim.day+"-"+family.children.length;
     const child=makeMind(id,childName,"Human child","bright, curious and affectionate",["village child","playful","kind"],["I love hearing stories about the world beyond Hearthmere.","When I grow up, I want to help our village."],(a.root.position.x+b.root.position.x)/2+1,(a.root.position.z+b.root.position.z)/2+1,"human");
-    child.root.scaling.set(.58,.58,.58);child.isChild=true;family.children.push({id,name:childName,parents:ids,day:worldSim.day});couple.childBorn=true;worldSim.population++;worldSim.lastEvent=a.name+" and "+b.name+" welcomed "+childName+" into their family!";worldSim.history.push("Day "+worldSim.day+": "+childName+" was born to "+a.name+" and "+b.name+".");
+    child.root.scaling.set(.58,.58,.58);child.isChild=true;family.children.push({id,name:childName,parents:ids,day:worldSim.day});activeCouple.childBorn=true;worldSim.population++;worldSim.lastEvent=a.name+" and "+b.name+" welcomed "+childName+" into their family!";worldSim.history.push("Day "+worldSim.day+": "+childName+" was born to "+a.name+" and "+b.name+".");
    }
   }
   function addWildYoung(kind,x,z,phase){
